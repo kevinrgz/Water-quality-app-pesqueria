@@ -3048,6 +3048,45 @@ with st.sidebar:
         st.warning(t("sidebar_sube_wmask_warn", LANG))
 
 # ── ENSO: gráfico y sección ─────────────────────────────
+def _mapa_enso_png(url_format, zoom=2, lat_lim=60.0):
+    """PNG global centrado en el Pacífico armado con los tiles XYZ de GEE que usa el mapa interactivo."""
+    import math
+    import requests
+    from concurrent.futures import ThreadPoolExecutor
+    from PIL import Image as PILImage, ImageDraw
+
+    n, ts = 2 ** zoom, 256
+    size = n * ts
+
+    def _tile(xy):
+        x, y = xy
+        r = requests.get(url_format.format(x=x, y=y, z=zoom), timeout=60)
+        r.raise_for_status()
+        return x, y, PILImage.open(io.BytesIO(r.content)).convert("RGBA")
+
+    lienzo = PILImage.new("RGBA", (size, size), (229, 231, 235, 255))
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for x, y, tile in pool.map(_tile, [(x, y) for x in range(n) for y in range(n)]):
+            # desplazamiento de medio mundo: centro en 180° para no partir el Pacífico
+            lienzo.alpha_composite(tile, (((x + n // 2) % n) * ts, y * ts))
+
+    def _py(lat):
+        s = math.sin(math.radians(lat))
+        return (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * size
+
+    def _px(lon):
+        return ((lon + 180.0) / 360.0 * size + size / 2) % size
+
+    top = _py(lat_lim)
+    img = lienzo.crop((0, round(top), size, round(_py(-lat_lim)))).convert("RGB")
+    ImageDraw.Draw(img).rectangle([_px(-170), _py(5) - top, _px(-120), _py(-5) - top],
+                                  outline="#EF4444", width=2)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return buf
+
+
 def _plot_enso_chart(serie_enso):
     """Gráfico Plotly interactivo de anomalía SST Niño 3.4 (hover, zoom, pan)."""
     import plotly.graph_objects as go
@@ -3364,32 +3403,9 @@ def _render_enso_section():
                              help=t("enso_pdf_preparar_help", LANG)):
                     with st.spinner(t("enso_pdf_mapas_gen", LANG)):
                         try:
-                            import urllib.request as _ureq
-                            _f_ini = f'{enso_anio}-{enso_mes:02d}-01'
-                            _f_sig = ee.Date(_f_ini).advance(1,'month').format('YYYY-MM-dd').getInfo()
-                            _sst_img = (ee.ImageCollection('NOAA/CDR/OISST/V2_1')
-                                          .filterDate(_f_ini, _f_sig).select('sst')
-                                          .map(lambda i: i.multiply(0.01).rename('SST')).mean())
-                            import datetime as _dtp
-                            _clim_end = f'{_dtp.date.today().year+1}-01-01'
-                            _clim_img = (ee.ImageCollection('NOAA/CDR/OISST/V2_1')
-                                           .filterDate('1982-01-01', _clim_end).select('sst')
-                                           .filter(ee.Filter.calendarRange(enso_mes, enso_mes, 'month'))
-                                           .map(lambda i: i.multiply(0.01).rename('SST')).mean())
-                            _anom_img = _sst_img.subtract(_clim_img).rename('SST_anom')
-                            _pal_sst  = ['313695','4575b4','74add1','abd9e9','e0f3f8',
-                                         'ffffbf','fee090','fdae61','f46d43','d73027','a50026']
-                            _pal_anom = ['313695','4575b4','74add1','abd9e9','ffffbf',
-                                         'fdae61','f46d43','d73027','a50026']
-                            _region   = ee.Geometry.BBox(-180, -60, 180, 60)
-                            _url_sst  = _sst_img.getThumbURL({
-                                'min':10,'max':32,'palette':_pal_sst,
-                                'dimensions':[900,450],'region':_region,'format':'png'})
-                            _url_anom = _anom_img.getThumbURL({
-                                'min':-4,'max':4,'palette':_pal_anom,
-                                'dimensions':[900,450],'region':_region,'format':'png'})
-                            _buf_sst  = io.BytesIO(_ureq.urlopen(_url_sst,  timeout=30).read())
-                            _buf_anom = io.BytesIO(_ureq.urlopen(_url_anom, timeout=30).read())
+                            # Mismos tiles del mapa interactivo: GEE ya los tiene calculados
+                            _buf_sst  = _mapa_enso_png(tile_urls_sst['SST (°C)'])
+                            _buf_anom = _mapa_enso_png(tile_urls_sst['Anomalía SST (°C)'])
                         except Exception as _thumb_err:
                             st.warning(f'{t("enso_pdf_mapa_error", LANG)} {_thumb_err}')
                             _buf_sst = _buf_anom = None

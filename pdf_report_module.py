@@ -1101,7 +1101,7 @@ def generar_pdf_enso(anio, mes, serie_cache=None, logo_geo_path=None, lang="es",
     if mapa_sst_buf is not None:
         story.append(Spacer(1, 0.25*cm))
         mapa_sst_buf.seek(0)
-        story.append(RLImage(mapa_sst_buf, width=15.5*cm, height=7.8*cm))
+        story.append(RLImage(mapa_sst_buf, width=15.5*cm, height=7.8*cm, kind="proportional"))
         story.append(Paragraph(
             f"<i>{t('pdf_enso_cap_sst', lang).format(periodo=periodo)}</i>",
             styles["FootnoteCentro"]
@@ -1122,7 +1122,7 @@ def generar_pdf_enso(anio, mes, serie_cache=None, logo_geo_path=None, lang="es",
     if mapa_anom_buf is not None:
         story.append(Spacer(1, 0.25*cm))
         mapa_anom_buf.seek(0)
-        story.append(RLImage(mapa_anom_buf, width=15.5*cm, height=7.8*cm))
+        story.append(RLImage(mapa_anom_buf, width=15.5*cm, height=7.8*cm, kind="proportional"))
         story.append(Paragraph(
             f"<i>{t('pdf_enso_cap_anom', lang).format(periodo=periodo)}</i>",
             styles["FootnoteCentro"]
