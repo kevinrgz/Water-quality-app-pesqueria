@@ -4600,7 +4600,12 @@ st.markdown(f"""<div class="status-row" style="margin-bottom:.8rem">
   <div class="status-item"><b>{t("pdf_temporada", LANG)}:</b> {temp}</div>
   <div class="status-badge">RF v3 · OOB ≥ 0.61</div>
 </div>""", unsafe_allow_html=True)
-st.image(buf_panel,caption=t("panel_caption", LANG),use_column_width=True)
+# Streamlit renombro use_column_width -> use_container_width y retiro el anterior;
+# la version la instala Streamlit Cloud, asi que admitimos las dos.
+try:
+    st.image(buf_panel, caption=t("panel_caption", LANG), use_container_width=True)
+except TypeError:
+    st.image(buf_panel, caption=t("panel_caption", LANG), use_column_width=True)
 
 # ── NOM-001 ALERT TABLE ──────────────────────────────────────────────────────
 st.markdown(f'<div class="sec-t">{t("nom_titulo", LANG)}</div>', unsafe_allow_html=True)
