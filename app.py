@@ -1112,16 +1112,16 @@ GEE_OK, GEE_ERROR = init_gee()
 # ── Carga modelo y CSV ─────────────────────────────────────────────────────────
 @st.cache_resource(show_spinner="Cargando modelo...")
 def load_model():
+    # El detalle del fallo viaja con el valor cacheado: escribirlo en session_state solo lo
+    # dejaria en la sesion que ejecuto la funcion, y las demas verian el error sin explicacion.
     p = os.path.join(os.path.dirname(__file__), "modelos_rf_v3.pkl")
     if not os.path.exists(p):
-        st.session_state["_model_load_error"] = f"Archivo no encontrado en: {p}"
-        return None
+        return None, f"Archivo no encontrado en: {p}"
     try:
         with open(p, "rb") as f:
-            return pickle.load(f)
+            return pickle.load(f), None
     except Exception as e:
-        st.session_state["_model_load_error"] = f"Error al cargar pickle: {type(e).__name__}: {e}"
-        return None
+        return None, f"Error al cargar pickle: {type(e).__name__}: {e}"
 
 @st.cache_data(show_spinner="Cargando datos...")
 def load_csv():
@@ -1131,7 +1131,7 @@ def load_csv():
     df["target_date"] = pd.to_datetime(df["target_date"], format="%m/%d/%Y")
     return df
 
-model_data = load_model()
+model_data, _model_err = load_model()
 df_global  = load_csv()
 
 # ── Configuración de capas espectrales disponibles ────────────────────────────
@@ -1902,7 +1902,7 @@ def generar_gif_animacion(param_key, fechas_lista, wmask_gdf, bounds, resolucion
     pts_grid_g = np.column_stack([lon_grid_g.ravel(), lat_grid_g.ravel()])
     extent_g = [lon_min, lon_max, lat_min, lat_max]
 
-    union_geom_g = wmask_gdf.geometry.unary_union
+    union_geom_g = wmask_gdf.geometry.union_all()
     mask_flat_g = np.array([union_geom_g.contains(Point(x,y)) for x,y in pts_grid_g])
     mask_2d_g = mask_flat_g.reshape(RES_G, RES_G)
 
@@ -2909,8 +2909,7 @@ components.html(
 
 
 if model_data is None:
-    _err = st.session_state.get("_model_load_error", "Unknown")
-    st.error(f'{t("error_modelo", LANG)} {_err}')
+    st.error(f'{t("error_modelo", LANG)} {_model_err}')
     st.stop()
 if df_global is None:
     st.error(t("error_csv", LANG)); st.stop()
@@ -4329,7 +4328,7 @@ if not correr:
                     wmask_serie = gpd.read_file(os.path.join(tmpdir2, shp2[0]))
                     if wmask_serie.crs is None or wmask_serie.crs.to_epsg()!=4326:
                         wmask_serie = wmask_serie.to_crs(4326)
-                    union_serie = wmask_serie.geometry.unary_union
+                    union_serie = wmask_serie.geometry.union_all()
                     bounds_serie = wmask_serie.total_bounds
 
                 lon_min_s, lat_min_s, lon_max_s, lat_max_s = bounds_serie
@@ -4453,7 +4452,7 @@ with tempfile.TemporaryDirectory() as tmpdir:
     if not shp: st.error(t("error_sin_shp", LANG)); st.stop()
     wmask = gpd.read_file(os.path.join(tmpdir, shp[0]))
     if wmask.crs is None or wmask.crs.to_epsg()!=4326: wmask=wmask.to_crs(4326)
-    union_geom = wmask.geometry.unary_union
+    union_geom = wmask.geometry.union_all()
     bounds = wmask.total_bounds
 progress.progress(25)
 

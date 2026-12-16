@@ -1,17 +1,23 @@
-﻿Pillow
-earthengine-api
-pyogrio
-folium
-geopandas
-imageio
-matplotlib
-numpy
-pandas
-pyproj
-reportlab
-scikit-learn
-scipy
-shapely
-streamlit
-streamlit-folium
-plotly
+# Versiones fijas: modelos_rf_v3.pkl se serializo con scikit-learn 1.5.1 y NumPy 1.x
+# (referencia numpy.core). Con versiones mas nuevas el pickle ya no se puede leer y
+# la app arranca sin modelo. No subir numpy/scikit-learn/scipy sin regenerar el .pkl.
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.5.1
+pandas==2.2.2
+
+geopandas==1.1.1
+shapely==2.1.2
+pyproj==3.7.2
+pyogrio==0.12.1
+
+streamlit==1.37.1
+streamlit-folium==0.27.2
+folium==0.20.0
+plotly==5.24.1
+matplotlib==3.9.2
+Pillow==10.4.0
+imageio==2.33.1
+
+earthengine-api==1.7.31
+reportlab>=4,<5
