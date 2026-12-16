@@ -1,11 +1,6 @@
-# modelos_rf_v3.pkl se serializo con scikit-learn 1.5.1 sobre NumPy 1.x. Con versiones mas
-# nuevas el pickle no se puede leer y la app arranca sin modelo, asi que estas tres quedan
-# fijas: no subirlas sin volver a generar el .pkl. El resto va libre a proposito, para que
-# Streamlit Cloud instale las versiones que su plataforma soporta.
-numpy>=1.26,<2
-scipy>=1.11,<1.14
-scikit-learn==1.5.1
-
+# Sin versiones fijas a proposito: Streamlit Cloud elige la version de Python (hoy 3.14) y
+# anclar paquetes viejos obliga a compilarlos desde cero, lo que falla. La app ya no depende
+# de modelos_rf_v3.pkl, que era lo unico que exigia scikit-learn 1.5.1 y NumPy 1.x.
 Pillow
 earthengine-api
 pyogrio
@@ -13,9 +8,12 @@ folium
 geopandas
 imageio
 matplotlib
+numpy
 pandas
 pyproj
 reportlab
+scikit-learn
+scipy
 shapely
 streamlit
 streamlit-folium

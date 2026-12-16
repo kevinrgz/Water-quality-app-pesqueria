@@ -1,6 +1,6 @@
 import streamlit as st
 import streamlit.components.v1 as components
-import pickle, tempfile, os, zipfile, warnings, json
+import tempfile, os, zipfile, warnings, json, inspect
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -1112,16 +1112,20 @@ GEE_OK, GEE_ERROR = init_gee()
 # ── Carga modelo y CSV ─────────────────────────────────────────────────────────
 @st.cache_resource(show_spinner="Cargando modelo...")
 def load_model():
+    # Se leen los metadatos en JSON y no modelos_rf_v3.pkl: ese pickle solo puede abrirse con
+    # scikit-learn 1.5.1 sobre NumPy 1.x, que ya no existen para el Python del servidor. La app
+    # nunca llama a .predict() (los mapas salen de interpolar el CSV de campo), asi que lo unico
+    # que necesita son los nombres de parametros. El .pkl sigue en el repositorio como original.
     # El detalle del fallo viaja con el valor cacheado: escribirlo en session_state solo lo
     # dejaria en la sesion que ejecuto la funcion, y las demas verian el error sin explicacion.
-    p = os.path.join(os.path.dirname(__file__), "modelos_rf_v3.pkl")
+    p = os.path.join(os.path.dirname(__file__), "modelo_rf_v3_meta.json")
     if not os.path.exists(p):
         return None, f"Archivo no encontrado en: {p}"
     try:
-        with open(p, "rb") as f:
-            return pickle.load(f), None
+        with open(p, encoding="utf-8") as f:
+            return json.load(f), None
     except Exception as e:
-        return None, f"Error al cargar pickle: {type(e).__name__}: {e}"
+        return None, f"Error al leer los metadatos del modelo: {type(e).__name__}: {e}"
 
 @st.cache_data(show_spinner="Cargando datos...")
 def load_csv():
@@ -4600,12 +4604,13 @@ st.markdown(f"""<div class="status-row" style="margin-bottom:.8rem">
   <div class="status-item"><b>{t("pdf_temporada", LANG)}:</b> {temp}</div>
   <div class="status-badge">RF v3 · OOB ≥ 0.61</div>
 </div>""", unsafe_allow_html=True)
-# Streamlit renombro use_column_width -> use_container_width y retiro el anterior;
-# la version la instala Streamlit Cloud, asi que admitimos las dos.
-try:
-    st.image(buf_panel, caption=t("panel_caption", LANG), use_container_width=True)
-except TypeError:
-    st.image(buf_panel, caption=t("panel_caption", LANG), use_column_width=True)
+# Streamlit fue renombrando el ancho de st.image (use_column_width -> use_container_width)
+# y retirando el anterior; la version la instala Streamlit Cloud, asi que se consulta la firma
+# en vez de fijar un nombre. Si no esta ninguno, la imagen sale sin estirar pero no rompe.
+_img_params = inspect.signature(st.image).parameters
+_img_kw = ({"use_container_width": True} if "use_container_width" in _img_params else
+           {"use_column_width": True} if "use_column_width" in _img_params else {})
+st.image(buf_panel, caption=t("panel_caption", LANG), **_img_kw)
 
 # ── NOM-001 ALERT TABLE ──────────────────────────────────────────────────────
 st.markdown(f'<div class="sec-t">{t("nom_titulo", LANG)}</div>', unsafe_allow_html=True)
