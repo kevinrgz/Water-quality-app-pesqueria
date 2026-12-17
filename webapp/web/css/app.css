@@ -480,3 +480,43 @@ td.celda { padding: var(--s10) var(--s16); }
   .globo-env { width: min(100%, 360px); }
   .sello img { height: 28px; }
 }
+
+/* ── ENSO ─────────────────────────────────────────────────────────────────── */
+.fases { list-style: none; margin: var(--s10) 0 var(--s20); padding: 0;
+         display: flex; flex-wrap: wrap; gap: var(--s10); }
+.fases li {
+  display: flex; align-items: baseline; gap: var(--s10);
+  padding: var(--s10) var(--s20); border: 1px solid var(--filete);
+  border-radius: var(--r-card); border-inline-start: 3px solid var(--c);
+}
+.fases b { font: var(--peso-reg) 22px/1 var(--mono); color: var(--tinta);
+           font-variant-numeric: tabular-nums; }
+.fases span { font-size: var(--t-caption); color: var(--tinta-3); }
+.fases li[data-fase="nino"]    { --c: #f87171; }
+.fases li[data-fase="neutral"] { --c: #8eaac8; }
+.fases li[data-fase="nina"]    { --c: #38bdf8; }
+
+/* El aviso de muestra corta no es una nota al pie: si no se lee, se leen mal
+   los números de al lado */
+.aviso-n {
+  margin-bottom: var(--s30); padding: var(--s15) var(--s20);
+  border: 1px solid var(--alerta); border-radius: var(--r-card);
+  background: var(--alerta-fondo); color: var(--tinta);
+  font-size: var(--t-caption); line-height: var(--lh-body-sm); max-width: 760px;
+}
+.nota-metodo { margin-top: var(--s20); max-width: 760px;
+               font-size: var(--t-caption); line-height: var(--lh-body-sm);
+               color: var(--tinta-3); }
+
+.oni-banda-nino { fill: #f87171; opacity: 0.07; }
+.oni-banda-nina { fill: #38bdf8; opacity: 0.07; }
+.oni-linea { fill: none; stroke: var(--hielo); stroke-width: 1.5;
+             stroke-linejoin: round; }
+.oni-cero  { stroke: var(--filete); stroke-width: 1; }
+.oni-umbral { stroke: var(--filete); stroke-width: 1; stroke-dasharray: 3 3; }
+.oni-muestra { stroke-width: 1.5; stroke: var(--abismo); }
+.oni-muestra[data-fase="nino"]    { fill: #f87171; }
+.oni-muestra[data-fase="neutral"] { fill: #8eaac8; }
+.oni-muestra[data-fase="nina"]    { fill: #38bdf8; }
+
+#tabla-enso td.q[data-sig] { color: var(--ok); font-weight: var(--peso-bold); }

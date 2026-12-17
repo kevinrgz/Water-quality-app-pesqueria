@@ -280,6 +280,67 @@ T: dict[str, dict[str, str]] = {
     "rep_min": {"es": "mín.", "en": "min.", "pt": "mín."},
     "rep_max": {"es": "máx.", "en": "max.", "pt": "máx."},
     "rep_sin_limite_corto": {"es": "sin límite", "en": "no limit", "pt": "sem limite"},
+    # ── ENSO ─────────────────────────────────────────────────────────────
+    "nav_enso": {"es": "ENSO", "en": "ENSO", "pt": "ENSO"},
+    "enso_h2": {
+        "es": "El Niño y La Niña sobre el muestreo",
+        "en": "El Niño and La Niña over the campaign",
+        "pt": "El Niño e La Niña sobre a amostragem"},
+    "enso_texto": {
+        "es": "Cada fecha de muestreo cae en una fase del ENSO. El índice ONI "
+              "es la media móvil de tres meses de la anomalía de temperatura "
+              "superficial en la región Niño 3.4; El Niño empieza en +0.5 y "
+              "La Niña en −0.5.",
+        "en": "Each sampling date falls within an ENSO phase. The ONI index is "
+              "the three-month running mean of the sea-surface temperature "
+              "anomaly in the Niño 3.4 region; El Niño starts at +0.5 and "
+              "La Niña at −0.5.",
+        "pt": "Cada data de amostragem cai numa fase do ENSO. O índice ONI é a "
+              "média móvel de três meses da anomalia da temperatura da "
+              "superfície na região Niño 3.4; El Niño começa em +0,5 e "
+              "La Niña em −0,5."},
+    "fase_nino": {"es": "El Niño", "en": "El Niño", "pt": "El Niño"},
+    "fase_neutral": {"es": "Neutral", "en": "Neutral", "pt": "Neutral"},
+    "fase_nina": {"es": "La Niña", "en": "La Niña", "pt": "La Niña"},
+    "enso_fechas": {"es": "Fechas de muestreo por fase",
+                    "en": "Sampling dates by phase",
+                    "pt": "Datas de amostragem por fase"},
+    "enso_aviso_n": {
+        "es": "La campaña solo tiene {n} fechas en La Niña. Con esa muestra no "
+              "se contrasta nada, así que esa fase se describe pero queda "
+              "fuera de las pruebas. La comparación es El Niño contra neutral.",
+        "en": "The campaign has only {n} dates under La Niña. Nothing can be "
+              "tested with that sample, so the phase is described but left out "
+              "of the tests. The comparison is El Niño against neutral.",
+        "pt": "A campanha tem apenas {n} datas em La Niña. Com essa amostra "
+              "nada se contrasta, por isso essa fase é descrita mas fica fora "
+              "dos testes. A comparação é El Niño contra neutral."},
+    "enso_metodo": {
+        "es": "Mann-Whitney sobre la media espacial de cada fecha, no sobre "
+              "las muestras sueltas: las siete estaciones de un mismo día no "
+              "son observaciones independientes. La columna q corrige por las "
+              "catorce comparaciones (Benjamini-Hochberg), y es la que hay que "
+              "mirar.",
+        "en": "Mann-Whitney on the spatial mean of each date, not on the "
+              "individual samples: the seven stations of a single day are not "
+              "independent observations. The q column corrects for the "
+              "fourteen comparisons (Benjamini-Hochberg), and it is the one to "
+              "read.",
+        "pt": "Mann-Whitney sobre a média espacial de cada data, não sobre as "
+              "amostras individuais: as sete estações de um mesmo dia não são "
+              "observações independentes. A coluna q corrige as catorze "
+              "comparações (Benjamini-Hochberg), e é a que importa."},
+    "enso_col_dif": {"es": "Diferencia", "en": "Difference", "pt": "Diferença"},
+    "enso_sig": {
+        "es": "Aguanta la corrección", "en": "Survives the correction",
+        "pt": "Resiste à correção"},
+    "enso_origen_red": {
+        "es": "ONI descargado de NOAA", "en": "ONI downloaded from NOAA",
+        "pt": "ONI descarregado da NOAA"},
+    "enso_origen_respaldo": {
+        "es": "ONI desde la copia local: NOAA no respondió",
+        "en": "ONI from the local copy: NOAA did not answer",
+        "pt": "ONI a partir da cópia local: a NOAA não respondeu"},
     "idioma": {"es": "Idioma", "en": "Language", "pt": "Idioma"},
 
     # ── El visor ─────────────────────────────────────────────────────────

@@ -158,6 +158,39 @@ Esto estaba al revés hasta el commit que añadió el PDF: la banda se aplicaba
 de ámbar. Con 25 mg/L de nitrógeno total, un valor de 26.34 salía «en
 vigilancia» en vez de «excede».
 
+## ENSO
+
+`GET /api/enso` cruza cada fecha de muestreo con la fase de El Niño / La Niña
+en que se tomó, y compara los parámetros entre fases.
+
+La app de Streamlit saca ENSO de NOAA OISST **a través de Earth Engine**, lo
+que obliga a tener credenciales. Aquí se usa el **índice ONI** del CPC de NOAA
+como texto plano: no pide credenciales, es la serie oficial con la que se
+declaran los eventos, y permite algo que un mapa de temperatura del mar no
+permite — cruzarlo con las mediciones. Se descarga al vuelo y se guarda una
+copia en `backend/datos/oni.data`, versionada a propósito para que el
+despliegue no dependa de que NOAA responda. La interfaz dice de dónde salió.
+
+Tres decisiones estadísticas que hay que conservar si se toca esto:
+
+- **La prueba va sobre la media espacial de cada fecha, no sobre las muestras
+  sueltas.** Las siete estaciones de un mismo día no son observaciones
+  independientes: mismo río, mismo día, unas aguas abajo de otras. Contarlas
+  como 42 contra 76 multiplica por siete el tamaño de muestra sin añadir
+  información y devuelve una p que no se puede defender. Se nota: DQO pasa de
+  p=0.056 a p=0.35 y SST de 0.086 a 0.59 al corregirlo. Eso era ruido.
+- **La Niña queda fuera de las pruebas.** Solo cubre 2 de las 19 fechas. Se
+  describe, con su media, pero no se contrasta. El aviso ámbar lo dice arriba,
+  no en una nota al pie.
+- **Hay corrección por comparaciones múltiples** (Benjamini-Hochberg). Catorce
+  pruebas a 0.05 producen casi un falso positivo por azar. La columna que vale
+  es **q**, no p.
+
+Con eso, lo que aguanta es nitrógeno amoniacal (14.06 contra 7.21 mg/L,
+q=0.022) y nitrógeno Kjeldahl (15.33 contra 8.89, q=0.022): ambos son
+nitrógeno reducido y Kjeldahl incluye al amoniacal, así que concuerdan.
+Nitrógeno total y fósforo total quedan cerca (q=0.068 y 0.096) pero no pasan.
+
 ## Estructura
 
     DESIGN.md          el sistema de diseño, tal como lo entrega UXKIN

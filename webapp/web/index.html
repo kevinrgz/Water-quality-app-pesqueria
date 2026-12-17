@@ -30,7 +30,8 @@
       <a href="#tramo"    data-t="nav_tramo">El tramo</a>
       <a href="#series"   data-t="nav_series">Series</a>
       <a href="#norma"    data-t="nav_norma">Norma</a>
-      <a href="#satelite" data-t="nav_satelite">Satélite</a>
+      <a href="#enso" data-t="nav_enso">ENSO</a>
+          <a href="#satelite" data-t="nav_satelite">Satélite</a>
     </nav>
     <select class="idioma" id="idioma" aria-label="Idioma"></select>
   </div>
@@ -147,6 +148,29 @@
            data-t="rep_descargar">Reporte PDF</a>
       </p>
   </section>
+    <section id="enso" class="oscuro">
+      <div class="wrap">
+        <div class="sec-cab">
+          <h2 data-t="enso_h2">El Niño y La Niña sobre el muestreo</h2>
+          <p data-t="enso_texto"></p>
+        </div>
+
+        <p class="rotulo" data-t="enso_fechas"></p>
+        <ul class="fases" id="enso-fases"></ul>
+        <p class="aviso-n" id="enso-aviso"></p>
+
+        <figure class="gfx-env">
+          <div id="enso-grafica"></div>
+          <figcaption class="rotulo" id="enso-origen"></figcaption>
+        </figure>
+
+        <div class="tabla-env" style="margin-top:var(--s40)">
+          <table id="tabla-enso"></table>
+        </div>
+        <p class="nota-metodo" data-t="enso_metodo"></p>
+      </div>
+    </section>
+
 
   <section id="satelite" class="oscuro">
     <div class="wrap">

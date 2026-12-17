@@ -12,7 +12,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import area, data, gee, reporte, textos
+from . import area, data, enso, gee, reporte, textos
 
 WEB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "web"))
 
@@ -119,6 +119,12 @@ def pdf_reporte(lang: str = Query("es"), fecha: str | None = Query(None)):
         # inline y no attachment: asi se puede mirar antes de guardarlo, y el
         # nombre sigue puesto para cuando se descargue.
         headers={"Content-Disposition": f'inline; filename="{nombre}"'})
+
+
+@app.get("/api/enso")
+def enso_analisis():
+    """Fase del ENSO en cada fecha de muestreo y contraste entre fases."""
+    return enso.analisis()
 
 
 @app.get("/api/salud")

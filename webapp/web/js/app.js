@@ -1,5 +1,6 @@
 import { tramo } from "./tramo.js";
 import { grafica } from "./grafica.js";
+import { grafica as ensoGrafica, tabla as ensoTabla } from "./enso.js";
 
 const $ = s => document.querySelector(s);
 const api = (ruta, qs) =>
@@ -223,7 +224,43 @@ async function arrancar(lang) {
   mandoTramo.elegir(0);
 
   espiarSecciones();
+  // ENSO va aparte del Promise.all: depende de NOAA, y si tarda o no
+  // responde no tiene por que retrasar el resto de la pagina.
   await Promise.all([dibujarSerie(), dibujarNorma()]);
+  dibujarEnso();
+}
+
+async function dibujarEnso() {
+  const seccion = $("#enso");
+  try {
+    var d = await api("enso");
+  } catch {
+    seccion.hidden = true;            // sin ONI no hay nada honesto que mostrar
+    return;
+  }
+  if (!d.fechas.length) { seccion.hidden = true; return; }
+
+  const n = new Intl.NumberFormat(E.lang);
+  $("#enso-fases").innerHTML = ["nino", "neutral", "nina"].map(f =>
+    `<li data-fase="${f}"><b>${d.cuenta[f]}</b>` +
+    `<span>${E.t["fase_" + f]}</span></li>`).join("");
+  $("#enso-fases").setAttribute("aria-label", E.t.enso_fechas);
+
+  // El aviso solo aparece si de verdad hay una fase corta, y dice cual.
+  const aviso = $("#enso-aviso");
+  const corta = d.excluidas[0];
+  if (corta) {
+    aviso.hidden = false;
+    aviso.textContent = E.t.enso_aviso_n.replace("{n}", n.format(d.cuenta[corta]))
+      .replace("La Niña", E.t["fase_" + corta]);
+  } else {
+    aviso.hidden = true;
+  }
+
+  ensoGrafica($("#enso-grafica"), d, E.t);
+  ensoTabla($("#tabla-enso"), d, E.t, E.params);
+  $("#enso-origen").textContent =
+    `${d.fuente} · ${d.origen === "red" ? E.t.enso_origen_red : E.t.enso_origen_respaldo}`;
 }
 
 arrancar(idiomaInicial()).catch(err => {
