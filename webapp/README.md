@@ -209,6 +209,53 @@ El selector vive en `web/js/reporte.js` y lo usan la portada y el visor. El
 visor manda además su `bbox`, para que las cifras de contexto sean del área
 que se esté viendo y no del tramo por defecto.
 
+## Periodo libre
+
+El periodo son **dos fechas**, como en Copernicus, no un desplegable de
+campañas. Las fechas de muestreo siguen a mano en un atajo —son las que
+importan en esta tesis— pero a partir de ahí se mueven libremente.
+
+**Cada índice tiene su propio suelo**, porque cada uno viene de un satélite
+distinto. Las fechas no salen de la documentación sino de preguntarle a Earth
+Engine cuál es la primera imagen de cada colección:
+
+| Colección | Primera imagen |
+|---|---|
+| `COPERNICUS/S2_SR_HARMONIZED` | 2015-07-04 (sobre el Pesquería, 2015-10-18) |
+| `LANDSAT/LC08/C02/T1_L2` | 2013-03-18 |
+| `LANDSAT/LC09/C02/T1_L2` | 2021-10-31 |
+
+Comprobarlo importó: la primera versión puso 2017-03-28 para Sentinel-2 —la
+fecha de cobertura global que cita la documentación de L2A— y eso habría
+escondido 2015 y 2016 enteros, **incluido el primer muestreo de la campaña**,
+del 2016-02-25.
+
+Pedir antes del suelo **no da error** en Earth Engine: da una colección vacía,
+que se parece demasiado a «no hubo escenas sin nubes». Por eso se valida antes
+de llamar, y el mensaje dice que el satélite aún no volaba.
+
+El calendario nativo se pinta siempre en el idioma del navegador y no hay
+forma de cambiarlo. Se deja el nativo —uno propio se maneja peor con teclado y
+con lector de pantalla— y debajo se escribe el periodo en el idioma de la
+página: `02/06/2019` es ambiguo, `6 feb 2019` no.
+
+## Tres fallos que solo aparecieron con las fechas libres
+
+Los tres venían de que **cada salida elegía su colección por su cuenta**.
+Ahora lo hace `_coleccion_de()`, en un solo sitio.
+
+1. **`descarga` con LST antes de Sentinel-2 decía «0 escenas»** mientras el
+   visor pintaba 5: construía la colección de Sentinel-2, la veía vacía y se
+   rendía antes de llegar a la rama térmica.
+2. **`animacion` con LST daba 500**: no tenía rama térmica en absoluto. Y de
+   paso, un mes sin escenas produce una imagen **sin bandas**, y `select()`
+   sobre eso falla en el servidor antes de que el filtro posterior la pueda
+   descartar — con Sentinel-2 también, en cuanto falta un mes entero. Ahora
+   los cuadros se arman solo con los meses que de verdad tienen escenas.
+3. **`descarga` con RGB daba 500**: el presupuesto de píxeles no contaba las
+   bandas, y RGB lleva tres. Earth Engine corta en 48 MiB y pedía 110 MB. El
+   presupuesto es ahora por banda, y RGB baja a 60 m en vez de a 20.
+
 ## Cifras del área
 
 **Cuidado con el nombre de la clave que devuelve `reduceRegion`.** Earth Engine

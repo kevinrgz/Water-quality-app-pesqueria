@@ -353,3 +353,27 @@ html, body { height: 100%; overflow: hidden; }
 .cifras-lista dd { margin: 0; color: var(--blanco); font-variant-numeric: tabular-nums; }
 .leyenda-wc .pct { margin-inline-start: auto; color: var(--blanco);
                    font-variant-numeric: tabular-nums; }
+
+/* Periodo libre: dos fechas, como en Copernicus. El guion entre ellas lo
+   lee bien cualquiera y no necesita traduccion. */
+.periodo-rango {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .4rem;
+}
+.periodo-rango .control { min-width: 0; }      /* que el input no desborde */
+.periodo-guion { color: var(--tenue); font-family: var(--mono); }
+
+/* El calendario nativo es claro sobre fondo oscuro: se invierte el icono. */
+.periodo-rango input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(.8);
+  cursor: pointer;
+}
+.nota-cobertura { margin-top: .45rem; }
+.nota-error { margin-top: .35rem; color: var(--mal); }
+.nota-periodo {
+  margin-top: .4rem;
+  font-family: var(--mono);
+  color: var(--hielo);
+}

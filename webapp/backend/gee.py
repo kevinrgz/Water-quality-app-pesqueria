@@ -11,6 +11,7 @@ Sentinel-2 se pueda encimar al mapa base sin descargar nada.
 """
 from __future__ import annotations
 
+import datetime as _dt
 import logging
 import os
 import threading
@@ -182,6 +183,7 @@ def teselas(indice: str, inicio: str, fin: str, nubes: int = 60,
     # una peticion mal hecha, haya credenciales o no, y debe contestar 400.
     if indice not in INDICES:
         raise ValueError(f"indice desconocido: {indice}")
+    validar_periodo(indice, inicio, fin)
     ok, detalle = disponible()
     if not ok:
         raise RuntimeError(detalle or "sin_credenciales")
@@ -195,43 +197,27 @@ def teselas(indice: str, inicio: str, fin: str, nubes: int = 60,
     umbral = max(int(nubes), 80)
     cfg = INDICES[indice]
 
-    # LST viene de otro satélite y no pasa por la máscara QA60 de Sentinel-2.
-    if cfg.get("fuente") == "landsat":
-        coll = _coleccion_lst(geom, inicio, fin, umbral)
-        n = coll.size().getInfo()
-        if n == 0:
-            return {"vacio": True, "escenas": 0}
-        mapa = coll.median().clip(geom).getMapId(cfg["vis"])
-        return {
-            "vacio": False, "url": mapa["tile_fetcher"].url_format,
-            "escenas": int(n), "indice": indice, "bandas": cfg["bandas"],
-            "fuente": "Landsat 8/9 C2 L2", "escala": cfg["escala"],
-            "unidad": cfg["unidad"],
-            "vis": {"min": cfg["vis"]["min"], "max": cfg["vis"]["max"],
-                    "palette": cfg["vis"]["palette"]},
-            "inicio": inicio, "fin": fin, "nubes": umbral,
-        }
-
-    coll = (ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
-            .filterBounds(geom)
-            .filterDate(inicio, fin)
-            .filter(ee.Filter.lt("CLOUDY_PIXEL_PERCENTAGE", umbral)))
-
+    # Una sola coleccion, elegida en un solo sitio. Antes esto se bifurcaba
+    # aqui y se volvia a bifurcar en descarga, en perfil y en animacion, y es
+    # justo ahi donde se colaron los fallos: una rama se olvidaba de Landsat.
+    coll = _coleccion_de(geom, indice, inicio, fin, nubes)
     n = coll.size().getInfo()
     if n == 0:
         return {"vacio": True, "escenas": 0}
 
-    compuesto = coll.map(_mascara_nubes).median().clip(geom)
+    esLandsat = cfg.get("fuente") == "landsat"
+    compuesto = coll.median().clip(geom)
 
-    if indice == "RGB":
+    if esLandsat:
+        imagen, vis = compuesto.select("LST"), cfg["vis"]
+    elif indice == "RGB":
         imagen = compuesto.select(["B4", "B3", "B2"])
         vis = {k: v for k, v in cfg["vis"].items() if k != "bands"}
     else:
-        imagen = _calcular(compuesto, indice)
-        vis = cfg["vis"]
+        imagen, vis = _calcular(compuesto, indice), cfg["vis"]
 
     mapa = imagen.getMapId(vis)
-    return {
+    res = {
         "vacio": False,
         "url": mapa["tile_fetcher"].url_format,
         "escenas": int(n),
@@ -241,13 +227,77 @@ def teselas(indice: str, inicio: str, fin: str, nubes: int = 60,
                 "palette": cfg["vis"].get("palette")},
         "inicio": inicio, "fin": fin, "nubes": umbral,
     }
+    if esLandsat:
+        # La capa termica declara de donde sale y a que resolucion: el visor
+        # lo pinta, y decir "Sentinel-2" ahi seria describirla mal.
+        res.update(fuente="Landsat 8/9 C2 L2", escala=cfg["escala"],
+                   unidad=cfg["unidad"])
+    return res
 
 
 # ── Limites de Earth Engine que conviene respetar desde aqui ────────────────
-# getDownloadURL corta en 32 MB. Un GeoTIFF float32 de una banda son 4 bytes
-# por pixel, asi que 4 millones de pixeles van holgados y 8 ya rozan. Se
+# getDownloadURL corta en 50 331 648 bytes (48 MiB), que es lo que contesta el
+# servidor cuando se pasa. Medido contra el servicio real, un pixel de una
+# banda sale por unos 9 bytes una vez contada la cabecera del GeoTIFF y la
+# conversion a float, asi que 4 millones de pixeles POR BANDA van holgados. Se
 # ajusta la escala a la superficie pedida en vez de dejar que Earth Engine
 # conteste un error que el usuario no puede interpretar.
+# Desde cuando hay imagenes de cada fuente, y cual es la primera fecha que
+# tiene sentido pedir. Importa decirlo: pedir antes de esto NO da error en
+# Earth Engine, da una coleccion vacia. Y una coleccion vacia se parece
+# demasiado a "no hubo escenas sin nubes", cuando lo que pasa es que el
+# satelite todavia no estaba en orbita. Son dos cosas muy distintas y el
+# usuario tiene derecho a saber cual de las dos le toco.
+# Preguntado a Earth Engine, no sacado de la documentacion: la primera imagen
+# de cada coleccion. Da pereza comprobarlo y sale caro no hacerlo — la primera
+# version puso 2017-03-28 para Sentinel-2, que es la fecha de cobertura global
+# que cita la documentacion de L2A, y habria escondido TODO 2015 y 2016. Entre
+# ellos el primer ano de esta campana, que empieza el 2016-02-25.
+#
+#   S2_SR_HARMONIZED       primera imagen 2015-07-04 (sobre el Pesqueria, 2015-10-18)
+#   LANDSAT/LC08/C02/T1_L2 primera imagen 2013-03-18, y cero antes
+#   LANDSAT/LC09/C02/T1_L2 primera imagen 2021-10-31
+#
+# El suelo es el de la coleccion, no el de la cobertura local: que sobre un
+# area concreta no haya escenas ese mes es otra cosa, y para eso ya esta el
+# aviso de "0 escenas".
+COBERTURA = {
+    "sentinel": {"desde": "2015-07-04", "mision": "Sentinel-2 L2A"},
+    "landsat": {"desde": "2013-03-18", "mision": "Landsat 8/9 C2 L2"},
+}
+
+
+def cobertura(indice: str) -> dict:
+    """Desde cuando se puede pedir este indice, y de que mision viene."""
+    fuente = INDICES.get(indice, {}).get("fuente", "sentinel")
+    return dict(COBERTURA[fuente], fuente=fuente)
+
+
+def validar_periodo(indice: str, inicio: str, fin: str) -> None:
+    """Comprueba el periodo ANTES de gastar una llamada a Earth Engine.
+
+    Lanza ValueError con un motivo corto. Vale mas decir "ese satelite aun no
+    volaba" que devolver un mapa en blanco y dejar que cada cual se invente
+    por que.
+    """
+    try:
+        d_ini = _dt.date.fromisoformat(inicio)
+        d_fin = _dt.date.fromisoformat(fin)
+    except ValueError:
+        raise ValueError("fecha_mal_formada")
+
+    if d_fin < d_ini:
+        raise ValueError("fin_antes_de_inicio")
+
+    cob = cobertura(indice)
+    if d_fin < _dt.date.fromisoformat(cob["desde"]):
+        raise ValueError(f"antes_de_la_mision:{cob['desde']}:{cob['mision']}")
+
+    hoy = _dt.date.today()
+    if d_ini > hoy:
+        raise ValueError("periodo_en_el_futuro")
+
+
 MAX_PIXELES = 4_000_000
 ESCALAS = [10, 20, 30, 60, 100, 200, 300, 500, 1000]
 MAX_CUADROS = 60          # un GIF mas largo que esto no lo ve nadie
@@ -264,21 +314,41 @@ def _coleccion(geom, inicio: str, fin: str, nubes: int):
             .map(_mascara_nubes))
 
 
+def _coleccion_de(geom, indice: str, inicio: str, fin: str, nubes: int):
+    """La coleccion que le toca a este indice, sea de la mision que sea.
+
+    Existe porque no existia: cada salida elegia su coleccion por su cuenta y
+    no todas se acordaban de Landsat. descarga comprobaba si Sentinel-2 venia
+    vacio y se rendia ANTES de mirar la rama termica, asi que pedir LST en una
+    fecha sin Sentinel-2 contestaba "0 escenas" mientras el visor pintaba 5. Y
+    animacion no tenia rama termica siquiera: el GIF de LST daba un 500.
+    Con una sola funcion, los cuatro caminos no pueden volver a discrepar.
+    """
+    if INDICES[indice].get("fuente") == "landsat":
+        return _coleccion_lst(geom, inicio, fin, max(int(nubes), 80))
+    return _coleccion(geom, inicio, fin, nubes)
+
+
 def _preparar(indice: str, inicio: str, fin: str, bbox: list[float] | None,
               nubes: int):
     """Validacion y conexion, en ese orden, comunes a las tres salidas."""
     if indice not in INDICES:
         raise ValueError(f"indice desconocido: {indice}")
+    validar_periodo(indice, inicio, fin)
     ok, detalle = disponible()
     if not ok:
         raise RuntimeError(detalle or "sin_credenciales")
     import ee
     geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
-    return ee, geom, _coleccion(geom, inicio, fin, nubes)
+    return ee, geom, _coleccion_de(geom, indice, inicio, fin, nubes)
 
 
 def _visualizar(img, indice: str):
     cfg = INDICES[indice]
+    # LST ya viene calculada en la coleccion: _calcular trabaja con bandas de
+    # Sentinel-2 y aqui no hay ninguna.
+    if cfg.get("fuente") == "landsat":
+        return img.select("LST").visualize(**cfg["vis"])
     if indice == "RGB":
         vis = {k: v for k, v in cfg["vis"].items() if k != "bands"}
         return img.select(["B4", "B3", "B2"]).visualize(**vis)
@@ -300,8 +370,6 @@ def perfil(indice: str, lat: float, lon: float, inicio: str, fin: str,
     if indice == "RGB":
         raise ValueError("RGB no es un indice: no tiene perfil")
     ee, geom, coll = _preparar(indice, inicio, fin, None, nubes)
-    if INDICES[indice].get("fuente") == "landsat":
-        coll = _coleccion_lst(geom, inicio, fin, max(int(nubes), 80))
 
     punto = ee.Geometry.Point([float(lon), float(lat)])
     coll = coll.filterBounds(punto)
@@ -344,11 +412,19 @@ def perfil(indice: str, lat: float, lon: float, inicio: str, fin: str,
     }
 
 
-def _escala_para(geom, ee) -> tuple[int, int]:
-    """La escala mas fina que cabe en el limite de descarga, y sus pixeles."""
+def _escala_para(geom, ee, bandas: int = 1) -> tuple[int, int]:
+    """La escala mas fina que cabe en el limite de descarga, y sus pixeles.
+
+    El presupuesto es de pixeles POR BANDA, no de pixeles a secas. Sin contar
+    las bandas, RGB pedia lo mismo que NDWI y se pasaba del limite: Earth
+    Engine contestaba "Total request size (109950534 bytes) must be less than
+    or equal to 50331648" y el boton de GeoTIFF daba un 500 cada vez que la
+    capa era color natural. Las tres bandas ocupan tres veces.
+    """
     area = geom.area(maxError=1).getInfo()
+    techo = MAX_PIXELES / max(int(bandas), 1)
     for s in ESCALAS:
-        if area / (s * s) <= MAX_PIXELES:
+        if area / (s * s) <= techo:
             return s, int(area / (s * s))
     return ESCALAS[-1], int(area / (ESCALAS[-1] ** 2))
 
@@ -367,12 +443,8 @@ def descarga(indice: str, inicio: str, fin: str,
         return {"vacio": True, "escenas": 0}
 
     esLandsat = INDICES[indice].get("fuente") == "landsat"
-    if esLandsat:
-        coll = _coleccion_lst(geom, inicio, fin, max(int(nubes), 80))
-        n = coll.size().getInfo()
-        if n == 0:
-            return {"vacio": True, "escenas": 0}
-    escala, pixeles = _escala_para(geom, ee)
+    # RGB baja tres bandas; el resto, una.
+    escala, pixeles = _escala_para(geom, ee, 3 if indice == "RGB" else 1)
     # Nunca mas fino que la resolucion de la fuente: pedir LST a 10 m no
     # inventa detalle, solo infla el archivo con pixeles repetidos.
     escala = max(escala, INDICES[indice].get("escala", 10))
@@ -406,26 +478,32 @@ def animacion(indice: str, inicio: str, fin: str,
     if coll.size().getInfo() == 0:
         return {"vacio": True, "cuadros": 0}
 
-    d0, d1 = ee.Date(inicio), ee.Date(fin)
-    meses = d1.difference(d0, "month").ceil().getInfo()
-    if meses > MAX_CUADROS:
+    meses_pedidos = (ee.Date(fin).difference(ee.Date(inicio), "month")
+                     .ceil().getInfo())
+    if meses_pedidos > MAX_CUADROS:
         raise ValueError("periodo demasiado largo para una animacion")
 
-    def por_mes(i):
-        ini = d0.advance(i, "month")
-        sub = coll.filterDate(ini, ini.advance(1, "month"))
-        # Un mes sin escenas da una imagen toda enmascarada. Se marca con n
-        # para poder quitarlo: un cuadro en blanco en mitad del GIF se lee
-        # como "el rio desaparecio", que no es lo que paso.
-        return (_visualizar(sub.median().clip(geom), indice)
-                .set("n", sub.size())
-                .set("mes", ini.format("YYYY-MM")))
-
-    serie = (ee.ImageCollection(ee.List.sequence(0, meses - 1).map(por_mes))
-             .filter(ee.Filter.gt("n", 0)))
-    cuadros = serie.size().getInfo()
-    if cuadros == 0:
+    # Que meses tienen escenas de verdad, preguntado UNA vez. Antes se mapeaba
+    # sobre todos los meses del periodo y se filtraban despues los vacios, y
+    # eso no funciona: un mes sin escenas da una imagen SIN BANDAS, y el
+    # select() de _visualizar falla en el servidor antes de que el filtro
+    # pueda descartarla. Con Sentinel-2 casi no se notaba, porque rara vez
+    # falta un mes entero; con Landsat, que repite cada 16 dias, salta a la
+    # primera y dejaba el GIF termico en un error 500.
+    sellos = coll.aggregate_array("system:time_start").getInfo() or []
+    con_datos = sorted({
+        _dt.datetime.fromtimestamp(ms / 1000, _dt.timezone.utc).strftime("%Y-%m")
+        for ms in sellos})
+    if not con_datos:
         return {"vacio": True, "cuadros": 0}
+
+    def por_mes(ym: str):
+        ini = ee.Date(ym + "-01")
+        sub = coll.filterDate(ini, ini.advance(1, "month"))
+        return _visualizar(sub.median().clip(geom), indice).set("mes", ym)
+
+    serie = ee.ImageCollection([por_mes(m) for m in con_datos])
+    cuadros = len(con_datos)
 
     url = serie.getVideoThumbURL({
         "region": geom, "dimensions": 640, "format": "gif",
@@ -433,7 +511,7 @@ def animacion(indice: str, inicio: str, fin: str,
     })
     return {
         "vacio": False, "url": url, "indice": indice, "cuadros": int(cuadros),
-        "meses": [m for m in serie.aggregate_array("mes").getInfo()],
+        "meses": con_datos,
         "inicio": inicio, "fin": fin,
     }
 

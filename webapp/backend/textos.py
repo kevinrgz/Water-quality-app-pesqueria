@@ -64,6 +64,22 @@ T: dict[str, dict[str, str]] = {
     "cifra_parametros": {"es": "parámetros", "en": "parameters", "pt": "parâmetros"},
     "cifra_fechas": {
         "es": "fechas de muestreo", "en": "sampling dates", "pt": "datas de amostragem"},
+    "atajo_muestreo": {"es": "Saltar a un muestreo", "en": "Jump to a sampling date",
+                       "pt": "Ir para uma amostragem"},
+    "elegir": {"es": "Elegir…", "en": "Choose…", "pt": "Escolher…"},
+    "desde": {"es": "desde", "en": "from", "pt": "desde"},
+    "per_falta": {"es": "Faltan las dos fechas del periodo.",
+                  "en": "Both period dates are required.",
+                  "pt": "Faltam as duas datas do período."},
+    "per_invertido": {"es": "La fecha final es anterior a la inicial.",
+                      "en": "The end date comes before the start date.",
+                      "pt": "A data final é anterior à inicial."},
+    "per_antes": {"es": "No hay imágenes antes del primer vuelo de",
+                  "en": "There are no images before the first flight of",
+                  "pt": "Não há imagens antes do primeiro voo de"},
+    "per_futuro": {"es": "Ese periodo todavía no ha ocurrido.",
+                   "en": "That period has not happened yet.",
+                   "pt": "Esse período ainda não aconteceu."},
     "periodo": {"es": "Periodo", "en": "Period", "pt": "Período"},
 
     # El tramo
@@ -187,6 +203,7 @@ T: dict[str, dict[str, str]] = {
         "en": "Earth Engine did not return the layer.",
         "pt": "O Earth Engine não devolveu a camada."},
     "escenas": {"es": "escenas", "en": "scenes", "pt": "cenas"},
+    "escena_una": {"es": "escena", "en": "scene", "pt": "cena"},
     "compuesto": {
         "es": "Compuesto mediano con máscara de nubes QA60",
         "en": "Median composite with QA60 cloud mask",

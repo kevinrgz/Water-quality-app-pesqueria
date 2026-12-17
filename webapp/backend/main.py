@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import os
 
+import datetime as _dt
+
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -55,6 +57,11 @@ def arranque(lang: str = Query("es")):
                 "oceano": list(gee.OCEANO),
                 "worldcover": textos.worldcover(lang),
                 "wc_colores": {str(c): f"#{h}" for c, h in gee.WORLDCOVER_CLASES},
+                # Desde cuando se puede pedir cada indice. El visor lo usa para
+                # poner el minimo del calendario, asi que no se puede elegir
+                # una fecha en la que el satelite aun no volaba.
+                "cobertura": {k: gee.cobertura(k) for k in gee.INDICES},
+                "hoy": _dt.date.today().isoformat(),
                 "bbox": gee.BBOX_PESQUERIA},
     }
 

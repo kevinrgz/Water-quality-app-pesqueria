@@ -78,8 +78,21 @@
           <span data-t="capa_espectral">Capa espectral</span>
           <select id="sel-indice" class="control"></select>
         </label>
-        <label class="campo-v">
+        <div class="campo-v">
           <span data-t="periodo">Periodo</span>
+          <div class="periodo-rango">
+            <input type="date" id="f-inicio" class="control"
+                   aria-label="Inicio del periodo">
+            <span class="periodo-guion" aria-hidden="true">–</span>
+            <input type="date" id="f-fin" class="control"
+                   aria-label="Fin del periodo">
+          </div>
+          <p class="nota nota-periodo" id="periodo-eco"></p>
+          <p class="nota nota-cobertura" id="cobertura-nota"></p>
+          <p class="nota nota-error" id="periodo-error" hidden></p>
+        </div>
+        <label class="campo-v">
+          <span data-t="atajo_muestreo">Saltar a un muestreo</span>
           <select id="sel-periodo" class="control"></select>
         </label>
         <label class="campo-v">

@@ -327,9 +327,112 @@ function perfilPosible() {
   return capaGEE && capaGEE.indice !== "RGB";
 }
 
+// ---------------------------------------------------------------- periodo
+
+// El periodo tal y como este puesto ahora en los dos calendarios.
+function periodo() {
+  return [$("#f-inicio").value, $("#f-fin").value];
+}
+
+// Ventana de 45 dias centrada en una fecha de muestreo: bastante ancha para
+// que la mediana tenga escenas, bastante estrecha para no mezclar dos
+// temporadas distintas.
+function ventana(fecha) {
+  const d = new Date(fecha + "T00:00:00");
+  const a = new Date(d); a.setDate(a.getDate() - 22);
+  const b = new Date(d); b.setDate(b.getDate() + 23);
+  const iso = x => x.toISOString().slice(0, 10);
+  return [iso(a), iso(b)];
+}
+
+// "1 escenas" canta. Intl sabe de plurales en los tres idiomas; una regla
+// propia con n === 1 valdria aqui, pero se rompe en cuanto entre un idioma
+// con dual o con plural para el cero.
+const plural = new Intl.PluralRules(document.documentElement.lang || "es");
+const escenas = n => plural.select(n) === "one" ? E.t.escena_una : E.t.escenas;
+
+const fechaCorta = iso => new Intl.DateTimeFormat(E.lang, {
+  year: "numeric", month: "short", day: "numeric",
+}).format(new Date(iso + "T00:00:00"));
+
+// Cada indice viene de un satelite, y cada satelite tiene su primera imagen.
+// Landsat llega a 2013 y Sentinel-2 solo a 2017: poner el mismo minimo a los
+// dos esconderia cuatro anos de termicas que si se pueden pedir.
+function limitesPeriodo() {
+  const cob = (E.gee.cobertura || {})[$("#sel-indice").value];
+  return [cob ? cob.desde : null, E.gee.hoy, cob ? cob.mision : null];
+}
+
+// El calendario nativo se pinta SIEMPRE en el idioma del navegador, no en el
+// de la pagina: no hay forma de cambiarlo sin escribir un calendario propio,
+// y uno propio se maneja peor con teclado y con lector de pantalla. Asi que
+// se deja el nativo y se escribe debajo el periodo en el idioma elegido.
+// "02/06/2019" puede ser el 2 de junio o el 6 de febrero; "6 feb 2019" no.
+function ecoPeriodo() {
+  const [a, b] = periodo();
+  const eco = $("#periodo-eco");
+  eco.hidden = !(a && b);
+  if (a && b) eco.textContent = `${fechaCorta(a)} – ${fechaCorta(b)}`;
+}
+
+function ponerLimites() {
+  const [desde, hoy, mision] = limitesPeriodo();
+  for (const id of ["#f-inicio", "#f-fin"]) {
+    const el = $(id);
+    if (desde) el.min = desde; else el.removeAttribute("min");
+    el.max = hoy;
+  }
+  const nota = $("#cobertura-nota");
+  nota.hidden = !desde;
+  if (!desde) return;
+  nota.textContent = `${mision} · ${E.t.desde} ${fechaCorta(desde)}`;
+  // Si el periodo cae antes del satelite recien elegido, se MUEVE ENTERO al
+  // principio de la mision conservando su duracion. Recortar las dos fechas
+  // contra el minimo las dejaria iguales, y un periodo de cero dias no trae
+  // ninguna escena: el usuario pidio "tres meses", no "un instante".
+  const ini = $("#f-inicio"), fin = $("#f-fin");
+  if (!ini.value || !fin.value) return;
+  if (fin.value < desde) {
+    const dias = Math.round(
+      (new Date(fin.value) - new Date(ini.value)) / 86400000);
+    const corrido = new Date(desde + "T00:00:00");
+    corrido.setDate(corrido.getDate() + Math.max(dias, 1));
+    ini.value = desde;
+    fin.value = [corrido.toISOString().slice(0, 10), hoy].sort()[0];
+  } else if (ini.value < desde) {
+    ini.value = desde;
+  }
+  ecoPeriodo();
+}
+
+// Lo que esta mal, dicho en una frase, o null si no hay nada que decir. Se
+// comprueba aqui ademas de en el servidor: no para fiarse del navegador,
+// sino para no gastar un viaje de ida y vuelta en decir algo que ya se sabe.
+function problemaPeriodo() {
+  const [ini, fin] = periodo();
+  if (!ini || !fin) return E.t.per_falta;
+  if (fin < ini) return E.t.per_invertido;
+  const [desde, hoy, mision] = limitesPeriodo();
+  if (desde && fin < desde)
+    return `${E.t.per_antes} ${mision}, ${fechaCorta(desde)}.`;
+  if (ini > hoy) return E.t.per_futuro;
+  return null;
+}
+
+// Traduce los motivos que manda el servidor. Van como codigo y no como frase
+// hecha justamente para poder decirlos en los tres idiomas.
+function motivoPeriodo(texto) {
+  const [codigo, desde, mision] = String(texto).split(":");
+  if (codigo === "antes_de_la_mision")
+    return `${E.t.per_antes} ${mision}, ${fechaCorta(desde)}.`;
+  return { fecha_mal_formada: E.t.per_falta,
+           fin_antes_de_inicio: E.t.per_invertido,
+           periodo_en_el_futuro: E.t.per_futuro }[codigo] || texto;
+}
+
 async function pedirPerfil(lngLat) {
   modoPerfil(false);
-  const [ini, fin] = $("#sel-periodo").value.split("/");
+  const [ini, fin] = periodo();
   abrirPanelLibre(E.t.perfil_titulo, `<p class="nota">${E.t.gee_trabajando}</p>`);
   try {
     const d = await api("perfil", {
@@ -373,7 +476,7 @@ function perfilHTML(d) {
 }
 
 async function pedirSalida(cual, boton) {
-  const [ini, fin] = $("#sel-periodo").value.split("/");
+  const [ini, fin] = periodo();
   const salida = $("#capa-salida");
   boton.setAttribute("aria-busy", "true");
   salida.hidden = false;
@@ -558,13 +661,25 @@ async function pedirCapa() {
     $("#campo-opacidad").hidden = true;
     return;
   }
+  // Antes de pedir nada: si el periodo no se sostiene, se dice y se para.
+  // Mandarlo igual gastaria una llamada para volver con un mapa en blanco.
+  const mal = problemaPeriodo();
+  $("#periodo-error").hidden = !mal;
+  if (mal) {
+    $("#periodo-error").textContent = mal;
+    capaGEE = null; quitarCapaGEE();
+    info.hidden = true; $("#gee-rampa").hidden = true;
+    accionesCapa(false);
+    return;
+  }
+
   // Cada peticion lleva numero: si el usuario cambia de indice mientras la
   // anterior sigue en vuelo, la que llega tarde no debe pisar a la nueva.
   const mia = ++peticionGEE;
   info.hidden = false; info.toggleAttribute("data-cargando", true);
   info.textContent = E.t.cargando;
 
-  const [ini, fin] = $("#sel-periodo").value.split("/");
+  const [ini, fin] = periodo();
   try {
     const d = await api("capa", { indice, inicio: ini, fin,
                                   nubes: $("#sel-nubes").value,
@@ -587,9 +702,9 @@ async function pedirCapa() {
     // LST no viene de Sentinel-2 ni pasa por la mascara QA60: decir lo
     // contrario seria describir mal de donde sale el numero.
     info.textContent = d.fuente
-      ? `${d.escenas} ${E.t.escenas} · ${d.fuente} · ${d.escala} m · ` +
+      ? `${d.escenas} ${escenas(d.escenas)} · ${d.fuente} · ${d.escala} m · ` +
         `${E.t.bandas} ${d.bandas}`
-      : `${d.escenas} ${E.t.escenas} · ${E.t.compuesto} · ` +
+      : `${d.escenas} ${escenas(d.escenas)} · ${E.t.compuesto} · ` +
         `${E.t.bandas} ${d.bandas}`;
     $("#lst-nota").hidden = !d.fuente;
   } catch (err) {
@@ -674,16 +789,22 @@ async function arrancar(lang) {
       `<option value="">${E.t.ninguna}</option>` +
       Object.entries(E.gee.indices)
         .map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-    // Los periodos salen de las fechas de muestreo: una ventana de 45 dias
-    // centrada en cada una, que es lo que da escenas suficientes para una
-    // mediana sin mezclar temporadas.
-    $("#sel-periodo").innerHTML = [...E.fechas].reverse().map(f => {
-      const d = new Date(f + "T00:00:00");
-      const a = new Date(d); a.setDate(a.getDate() - 22);
-      const b = new Date(d); b.setDate(b.getDate() + 23);
-      const iso = x => x.toISOString().slice(0, 10);
-      return `<option value="${iso(a)}/${iso(b)}">${ff.format(d)} ±22 d</option>`;
-    }).join("");
+    // El periodo es libre, como en Copernicus: dos fechas y punto. Pero las
+    // de muestreo siguen a mano en un atajo, porque son las que importan en
+    // esta tesis: mirar el satelite el dia que alguien estuvo en el rio.
+    $("#sel-periodo").innerHTML =
+      `<option value="">${E.t.elegir}</option>` +
+      [...E.fechas].reverse().map(f => {
+        const [a, b] = ventana(f);
+        return `<option value="${a}/${b}">${ff.format(
+          new Date(f + "T00:00:00"))} ±22 d</option>`;
+      }).join("");
+    // Arranca en el ultimo muestreo, que es lo que habia antes por defecto.
+    const [a0, b0] = ventana(E.fechas[E.fechas.length - 1]);
+    $("#f-inicio").value = a0;
+    $("#f-fin").value = b0;
+    ponerLimites();
+    ecoPeriodo();
 
     $("#sel-oceano").innerHTML =
       `<option value="">${E.t.ninguna}</option>` +
@@ -784,8 +905,22 @@ async function arrancar(lang) {
     const v = ev.target.checked ? "visible" : "none";
     for (const c of ["cauce", "cauce-halo"]) mapa.setLayoutProperty(c, "visibility", v);
   };
-  $("#sel-indice").onchange = pedirCapa;
-  $("#sel-periodo").onchange = pedirCapa;
+  $("#sel-indice").onchange = () => { ponerLimites(); pedirCapa(); };
+  // El atajo rellena los dos calendarios; a partir de ahi se pueden mover a
+  // mano, que es de lo que se trata.
+  $("#sel-periodo").onchange = ev => {
+    if (!ev.target.value) return;
+    const [a, b] = ev.target.value.split("/");
+    $("#f-inicio").value = a; $("#f-fin").value = b;
+    ecoPeriodo();
+    pedirCapa();
+  };
+  for (const id of ["#f-inicio", "#f-fin"]) $(id).onchange = () => {
+    // Al mover una fecha a mano, el atajo deja de describir lo que hay.
+    $("#sel-periodo").value = "";
+    ecoPeriodo();
+    pedirCapa();
+  };
   const nubesAplazado = aplazar(pedirCapa);
   $("#sel-nubes").oninput = ev => {
     $("#v-nubes").textContent = ev.target.value;
