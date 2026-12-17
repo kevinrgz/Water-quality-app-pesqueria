@@ -123,26 +123,38 @@ def serie(parametro: str, estacion: str | None = None) -> list[dict]:
 
 
 def _estado(parametro: str, valor: float) -> str:
-    """Semaforo NOM-001: cumple / vigilancia / excede."""
+    """Semaforo NOM-001: cumple / vigilancia / excede.
+
+    El cumplimiento es binario en el limite: si un maximo normativo se pasa,
+    aunque sea por poco, el valor EXCEDE. La banda de vigilancia va del lado
+    que cumple, para avisar de lo que anda cerca del limite sin haberlo
+    rebasado. Ponerla al otro lado, como estaba, pintaba de ambar
+    incumplimientos de hasta un 20 % y eso no se sostiene frente a la norma.
+    """
     cfg = PARAMETROS.get(parametro)
     if not cfg:
         return "sin_norma"
+
     if cfg["sentido"] == "rango":
         lo, hi = cfg["rango"]
-        if lo <= valor <= hi:
-            return "cumple"
-        return "excede"
+        if valor < lo or valor > hi:
+            return "excede"
+        # Dentro del rango, el 10% de su ancho pegado a cada orilla avisa.
+        margen = (hi - lo) * 0.1
+        return "vigilancia" if valor <= lo + margen or valor >= hi - margen else "cumple"
+
     lim = cfg["limite"]
     if lim is None:
         return "sin_norma"
+
     if cfg["sentido"] == "min":
-        if valor >= lim:
-            return "cumple"
-        # Hasta un 20% por debajo del minimo se marca en vigilancia, no en falla.
-        return "vigilancia" if valor >= lim * 0.8 else "excede"
-    if valor <= lim:
-        return "cumple"
-    return "vigilancia" if valor <= lim * 1.2 else "excede"
+        if valor < lim:
+            return "excede"
+        return "vigilancia" if valor <= lim * 1.2 else "cumple"
+
+    if valor > lim:
+        return "excede"
+    return "vigilancia" if valor >= lim * 0.8 else "cumple"
 
 
 def norma(fecha: str | None = None) -> dict:

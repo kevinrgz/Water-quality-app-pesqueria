@@ -376,6 +376,10 @@ async function arrancar(lang) {
   E = await api("arranque", { lang });
   textos();
 
+  // El reporte se pide en el idioma que se esta viendo, no en el del servidor
+  for (const a of document.querySelectorAll('a[href="/api/reporte"]'))
+    a.href = `/api/reporte?lang=${E.lang}`;
+
   const si = $("#idioma");
   si.innerHTML = Object.entries(E.idiomas)
     .map(([k, v]) => `<option value="${k}"${k === E.lang ? " selected" : ""}>${v}</option>`).join("");

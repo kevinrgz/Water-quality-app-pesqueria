@@ -125,6 +125,39 @@ Todo lo que se le hace al archivo aparece en el panel: si se reparó, si se
 simplificó, y en qué CRS venía. Si lo dibujado no es exactamente lo que
 subieron, tienen que saberlo.
 
+## Reporte PDF
+
+`GET /api/reporte?lang=&fecha=` arma el reporte de la campaña de campo:
+portada con los escudos, resumen, tabla de estaciones, matriz de cumplimiento
+de la NOM-001 con su semáforo, una serie por parámetro acotado con su prueba
+de Mann-Kendall, y la nota metodológica.
+
+Reusa `pdf_report_module.py` de la raíz en lugar de copiarlo: de ahí salen los
+estilos, la paleta institucional, la cabecera con logo y la figura de serie.
+Ese módulo no importa streamlit, así que se puede usar desde aquí sin
+arrastrar media app. Se carga tarde, porque trae matplotlib y reportlab y el
+resto de la API no los necesita para responder.
+
+Dos cosas que conviene saber al tocarlo:
+
+- **Nada de `≥` ni `≤`.** No están en WinAnsiEncoding, que es lo que usa
+  Helvetica en PDF, y salen como cuadros negros. El criterio se dice con
+  palabra («mín. 5 mg/L»), que además se traduce.
+- La última página dice qué contiene el reporte y qué no. Un PDF se imprime y
+  se defiende suelto, sin la pantalla al lado que lo explique.
+
+## El semáforo de la NOM-001
+
+El cumplimiento es **binario en el límite**: si un máximo normativo se pasa,
+aunque sea por poco, el valor **excede**. La banda de vigilancia va del lado
+que cumple y marca lo que llega al 20 % del límite sin haberlo rebasado. Es un
+criterio de este trabajo y no de la norma, y así se dice en el reporte.
+
+Esto estaba al revés hasta el commit que añadió el PDF: la banda se aplicaba
+*fuera* del límite, de modo que un incumplimiento de hasta el 20 % se pintaba
+de ámbar. Con 25 mg/L de nitrógeno total, un valor de 26.34 salía «en
+vigilancia» en vez de «excede».
+
 ## Estructura
 
     DESIGN.md          el sistema de diseño, tal como lo entrega UXKIN

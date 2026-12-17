@@ -9,10 +9,10 @@ from __future__ import annotations
 import os
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import area, data, gee, textos
+from . import area, data, gee, reporte, textos
 
 WEB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "web"))
 
@@ -104,6 +104,21 @@ async def subir_area(archivo: UploadFile = File(...)):
         return area.leer(archivo.filename or "", datos)
     except area.AreaInvalida as e:
         raise HTTPException(400, str(e))
+
+
+@app.get("/api/reporte")
+def pdf_reporte(lang: str = Query("es"), fecha: str | None = Query(None)):
+    """Reporte PDF de la campaña de campo, en el idioma pedido."""
+    try:
+        pdf = reporte.campana(lang, fecha)
+    except Exception as e:
+        raise HTTPException(500, f"no se pudo armar el reporte: {type(e).__name__}")
+    nombre = f"campana-pesqueria-{fecha or data.resumen()['hasta']}-{lang}.pdf"
+    return Response(
+        pdf, media_type="application/pdf",
+        # inline y no attachment: asi se puede mirar antes de guardarlo, y el
+        # nombre sigue puesto para cuando se descargue.
+        headers={"Content-Disposition": f'inline; filename="{nombre}"'})
 
 
 @app.get("/api/salud")

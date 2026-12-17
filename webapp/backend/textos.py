@@ -215,6 +215,71 @@ T: dict[str, dict[str, str]] = {
     "area_crs": {"es": "CRS de origen", "en": "Source CRS", "pt": "CRS de origem"},
     "subiendo": {"es": "Leyendo el archivo…", "en": "Reading the file…",
                  "pt": "A ler o ficheiro…"},
+    # ── El reporte PDF ───────────────────────────────────────────────────
+    "rep_titulo": {
+        "es": "Campaña de campo", "en": "Field campaign", "pt": "Campanha de campo"},
+    "rep_sub": {
+        "es": "Calidad del agua del Río Pesquería",
+        "en": "Water quality of the Pesquería River",
+        "pt": "Qualidade da água do Rio Pesquería"},
+    "rep_descargar": {
+        "es": "Reporte PDF", "en": "PDF report", "pt": "Relatório PDF"},
+    "rep_generando": {
+        "es": "Armando el reporte…", "en": "Building the report…",
+        "pt": "A montar o relatório…"},
+    "rep_resumen": {"es": "Resumen", "en": "Summary", "pt": "Resumo"},
+    "rep_estaciones": {
+        "es": "Estaciones de muestreo", "en": "Sampling stations",
+        "pt": "Estações de amostragem"},
+    "rep_cumplimiento": {
+        "es": "Cumplimiento de la NOM-001-SEMARNAT-2021",
+        "en": "Compliance with NOM-001-SEMARNAT-2021",
+        "pt": "Cumprimento da NOM-001-SEMARNAT-2021"},
+    "rep_series": {
+        "es": "Evolución de cada parámetro", "en": "Evolution of each parameter",
+        "pt": "Evolução de cada parâmetro"},
+    "rep_nota": {
+        "es": "Nota metodológica", "en": "Methodological note",
+        "pt": "Nota metodológica"},
+    "rep_nota_texto": {
+        "es": "Este reporte contiene exclusivamente mediciones de campo de la "
+              "campaña 2016–2019, contrastadas contra los límites de la "
+              "NOM-001-SEMARNAT-2021. No contiene predicciones del modelo ni "
+              "estimaciones derivadas de imágenes de satélite. Donde la norma "
+              "no fija un límite para un parámetro, la celda aparece sin "
+              "calificar. El cumplimiento es binario en el límite: un máximo "
+              "rebasado excede, aunque sea por poco. La banda de vigilancia "
+              "queda del lado que cumple y marca lo que llega al 20 % del "
+              "límite sin haberlo pasado; es un criterio de este trabajo y no "
+              "de la norma.",
+        "en": "This report contains only field measurements from the 2016–2019 "
+              "campaign, checked against the limits of NOM-001-SEMARNAT-2021. "
+              "It contains no model predictions and no satellite-derived "
+              "estimates. Where the standard sets no limit for a parameter, "
+              "the cell is left unrated. Compliance is binary at the limit: a "
+              "maximum that is passed is exceeded, however narrowly. The watch "
+              "band sits on the compliant side and marks values that come "
+              "within 20 % of the limit without passing it; it is a criterion "
+              "of this work, not of the standard.",
+        "pt": "Este relatório contém exclusivamente medições de campo da "
+              "campanha de 2016–2019, confrontadas com os limites da "
+              "NOM-001-SEMARNAT-2021. Não contém previsões do modelo nem "
+              "estimativas derivadas de imagens de satélite. Onde a norma não "
+              "fixa um limite para um parâmetro, a célula fica sem "
+              "classificação. O cumprimento é binário no limite: um máximo "
+              "ultrapassado excede, ainda que por pouco. A faixa de vigilância "
+              "fica do lado que cumpre e assinala o que chega a 20 % do limite "
+              "sem o ultrapassar; é um critério deste trabalho, não da norma."},
+    "rep_generado": {"es": "Generado el", "en": "Generated on", "pt": "Gerado a"},
+    "rep_col_lat": {"es": "Latitud", "en": "Latitude", "pt": "Latitude"},
+    "rep_col_lon": {"es": "Longitud", "en": "Longitude", "pt": "Longitude"},
+    "rep_col_km": {"es": "km aguas abajo", "en": "km downstream",
+                   "pt": "km a jusante"},
+    "rep_col_param": {"es": "Parámetro", "en": "Parameter", "pt": "Parâmetro"},
+    "rep_col_limite": {"es": "Límite", "en": "Limit", "pt": "Limite"},
+    "rep_min": {"es": "mín.", "en": "min.", "pt": "mín."},
+    "rep_max": {"es": "máx.", "en": "max.", "pt": "máx."},
+    "rep_sin_limite_corto": {"es": "sin límite", "en": "no limit", "pt": "sem limite"},
     "idioma": {"es": "Idioma", "en": "Language", "pt": "Idioma"},
 
     # ── El visor ─────────────────────────────────────────────────────────
