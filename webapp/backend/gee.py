@@ -11,6 +11,7 @@ Sentinel-2 se pueda encimar al mapa base sin descargar nada.
 """
 from __future__ import annotations
 
+import logging
 import os
 import threading
 
@@ -50,6 +51,17 @@ INDICES: dict[str, dict] = {
                 vis={"min": 0, "max": 3000, "bands": ["B4", "B3", "B2"]}),
 }
 
+_log = logging.getLogger(__name__)
+
+# Motivos cortos y sin datos dentro. Lo demas va al log del servidor.
+_MOTIVOS = {
+    "EEException": "proyecto_sin_acceso",
+    "InvalidValue": "credenciales_mal_formadas",
+    "ValueError": "credenciales_mal_formadas",
+    "DefaultCredentialsError": "sin_credenciales",
+    "RefreshError": "credenciales_rechazadas",
+}
+
 _estado: tuple[bool, str | None] | None = None
 _candado = threading.Lock()
 
@@ -71,6 +83,14 @@ def disponible() -> tuple[bool, str | None]:
 
 
 def _conectar() -> tuple[bool, str | None]:
+    """Conecta con Earth Engine y devuelve un MOTIVO CORTO si no pudo.
+
+    El motivo viaja al navegador en /api/arranque, asi que nunca puede ser el
+    mensaje de la excepcion. Cuando la clave de la cuenta de servicio esta mal
+    formada, la libreria la incluye entera en el error — clave privada
+    incluida —, y eso acabaria servido a cualquiera que abra la pagina. Lo
+    largo va al log del servidor, que solo ve quien lo opera.
+    """
     try:
         import ee
     except ImportError:
@@ -80,10 +100,13 @@ def _conectar() -> tuple[bool, str | None]:
     clave = os.environ.get("GEE_CREDENTIALS")
     proyecto = os.environ.get("GEE_PROJECT")
 
+    via = ""
     try:
         if sa and clave:
+            via = "cuenta de servicio"
             ee.Initialize(ee.ServiceAccountCredentials(sa, key_data=clave))
         elif proyecto:
+            via = f"proyecto {proyecto}"
             ee.Initialize(project=proyecto)
         else:
             return False, "sin_credenciales"
@@ -92,7 +115,10 @@ def _conectar() -> tuple[bool, str | None]:
         ee.Number(1).getInfo()
         return True, None
     except Exception as e:
-        return False, f"{type(e).__name__}: {e}"
+        _log.warning("Earth Engine no conecto por %s: %s", via, type(e).__name__,
+                     exc_info=True)
+        # Solo el tipo, nunca el texto: el texto puede traer la clave dentro.
+        return False, _MOTIVOS.get(type(e).__name__, "error_de_conexion")
 
 
 def _mascara_nubes(imagen):

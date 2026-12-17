@@ -75,6 +75,28 @@ El globo del héroe viene del héroe de la app de Streamlit. Encaja con el
 DESIGN.md casi literalmente, porque la firma de esa referencia es una esfera
 central con halo y un solo degradado radial detrás.
 
+## Earth Engine: credenciales
+
+Hacen falta **una de estas dos**:
+
+- `GEE_SERVICE_ACCOUNT` + `GEE_CREDENTIALS` — el correo de la cuenta de
+  servicio y el JSON de su clave, en una sola línea. Es lo mismo que la app de
+  Streamlit lee de `st.secrets["gee"]`, así que sirve el mismo par.
+- `GEE_PROJECT` — el id de un proyecto de Google Cloud con la API de Earth
+  Engine habilitada, si ya hay credenciales de usuario en
+  `~/.config/earthengine/credentials`.
+
+**El motivo del fallo que se devuelve al navegador es un código corto y
+nunca el texto de la excepción.** Cuando la clave de la cuenta de servicio
+está mal formada, la librería de Earth Engine la incluye **entera** en el
+mensaje de error, clave privada incluida, y ese valor viaja en
+`/api/arranque` a cualquiera que abra la página. Los códigos son
+`sin_credenciales`, `sin_earthengine_api`, `proyecto_sin_acceso`,
+`credenciales_mal_formadas`, `credenciales_rechazadas` y `error_de_conexion`.
+El detalle completo va al log del servidor, que solo ve quien lo opera.
+
+Si se toca `_conectar()`, no devolver nunca `str(e)`.
+
 ## Earth Engine
 
 Las fórmulas de los índices, la máscara de nubes QA60 y las paletas están
