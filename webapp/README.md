@@ -209,6 +209,27 @@ El selector vive en `web/js/reporte.js` y lo usan la portada y el visor. El
 visor manda además su `bbox`, para que las cifras de contexto sean del área
 que se esté viendo y no del tramo por defecto.
 
+## Las imágenes de la portada
+
+La página era todo gráficas, tablas y un globo: ni una fotografía. Un trabajo
+de campo de tres años leído así parece una plantilla. Ahora el tramo se
+presenta con una **vista cenital del cauce**, de un vuelo propio.
+
+Se muestra a 520 px como mucho, y el original tiene 1032 de ancho: así cae a
+2x en pantallas densas y se ve nítida. Estirada a sangre saldría blanda, que
+es peor que no ponerla.
+
+En la sección de método van los **cuatro subíndices de la tesis** sobre la
+cuenca. Los rótulos no están dentro de la imagen sino en el HTML, para que
+existan en los tres idiomas como todo lo demás; el fondo blanco de la
+diapositiva se pasó a transparente para que la cuenca se apoye en el oscuro
+de la sección. El pie dice que son de la tesis y no capas del visor, porque
+el visor sirve cada índice espectral por separado y confundirlos sería
+prometer algo que la aplicación no hace.
+
+Salen de `Defensa_Tesis_Doctoral_KRodriguez_v5.pptx`. Si se reemplazan, el
+recorte y el paso a transparente están descritos arriba.
+
 ## El recorte es por el contorno, no por su rectángulo
 
 Si subes el contorno de tu municipio, las capas y las cifras salen de **esa

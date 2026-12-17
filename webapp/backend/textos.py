@@ -244,6 +244,39 @@ T: dict[str, dict[str, str]] = {
         "pt": "O servidor perdeu o contorno da área. Envie o arquivo "
               "novamente: enquanto isso o recorte usa o retângulo e os "
               "números incluem terreno de fora."},
+    "sub_urb": {"es": "Superficie construida, NDBI y borde urbano",
+                "en": "Built-up surface, NDBI and urban edge",
+                "pt": "Superfície construída, NDBI e borda urbana"},
+    "sub_veg": {"es": "NDVI: mediana y variabilidad temporal",
+                "en": "NDVI: median and temporal variability",
+                "pt": "NDVI: mediana e variabilidade temporal"},
+    "sub_hid": {"es": "Ocurrencia de agua, TWI y MNDWI",
+                "en": "Water occurrence, TWI and MNDWI",
+                "pt": "Ocorrência de água, TWI e MNDWI"},
+    "sub_cli": {"es": "Anomalía y variabilidad de la LST",
+                "en": "LST anomaly and variability",
+                "pt": "Anomalia e variabilidade da LST"},
+    "sub_pie": {
+        "es": "Cuatro subíndices normalizados (P2–P98) sobre la cuenca del "
+              "Pesquería. Son de la tesis, no capas del visor: el visor sirve "
+              "cada índice espectral por separado.",
+        "en": "Four normalised sub-indices (P2–P98) over the Pesquería basin. "
+              "These belong to the thesis, not to the viewer: the viewer "
+              "serves each spectral index on its own.",
+        "pt": "Quatro subíndices normalizados (P2–P98) sobre a bacia do "
+              "Pesquería. São da tese, não camadas do visor: o visor serve "
+              "cada índice espectral separadamente."},
+    "foto_rio_alt": {
+        "es": "Vista cenital del río Pesquería: el cauce con agua turbia "
+              "entre vegetación de ribera y escombro",
+        "en": "Overhead view of the Pesquería river: the channel with turbid "
+              "water between riparian vegetation and rubble",
+        "pt": "Vista aérea do rio Pesquería: o leito com água turva entre "
+              "vegetação ribeirinha e entulho"},
+    "foto_rio_pie": {
+        "es": "Río Pesquería, vuelo propio · Área Metropolitana de Monterrey",
+        "en": "Pesquería river, own survey flight · Monterrey Metropolitan Area",
+        "pt": "Rio Pesquería, voo próprio · Região Metropolitana de Monterrey"},
     "campo_fuera": {
         "es": "No hay estaciones de muestreo en esta área. Las capas de "
               "satélite funcionan igual; los parámetros medidos en campo son "

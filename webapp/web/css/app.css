@@ -533,3 +533,55 @@ td.celda { padding: var(--s10) var(--s16); }
 /* Sin secciones no hay nada que pedir: el enlace se apaga en vez de mandar
    una petición que el servidor rechazaría */
 .btn.apagado { opacity: 0.35; pointer-events: none; }
+
+
+/* La unica fotografia de la pagina, y va donde se presenta el rio. Todo lo
+   demas son graficas, tablas y un globo: sin una imagen real, un trabajo de
+   campo de tres anos se lee como una plantilla. Se muestra a 520 px como
+   mucho porque el original tiene 1032 de ancho — asi cae a 2x en pantallas
+   densas y se ve nitida, en vez de estirarse a sangre y salir blanda. */
+.cab-con-foto {
+  display: grid;
+  gap: var(--s40);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .cab-con-foto { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
+  .cab-con-foto .sec-cab { margin-bottom: 0; }
+}
+.foto { margin: 0; }
+.foto img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--filete); border-radius: 5px;
+}
+.foto figcaption { margin-top: var(--s15); color: var(--tinta-3); }
+
+
+/* Los cuatro subindices de la tesis sobre la cuenca. Los rotulos no van
+   dentro de la imagen: estan en el HTML para que existan en los tres
+   idiomas, igual que el resto de la pagina. El fondo del PNG es
+   transparente, asi que la cuenca se apoya en el oscuro de la seccion sin
+   el rectangulo blanco que traia la diapositiva. */
+.subindices { margin: 0 0 var(--s40); }
+.subindices ul {
+  display: grid; gap: var(--s30) var(--s40);
+  margin: 0; padding: 0; list-style: none;
+}
+@media (min-width: 760px) {
+  .subindices ul { grid-template-columns: 1fr 1fr; }
+}
+.subindices li {
+  display: grid; gap: var(--s4);
+  padding-top: var(--s15);
+  border-top: 1px solid var(--filete);
+}
+.subindices img {
+  display: block; width: 100%; height: auto;
+  order: 3; margin-top: var(--s4);
+}
+.subindices b {
+  font: var(--peso-reg) var(--t-micro)/1 var(--mono);
+  letter-spacing: .08em; color: var(--cian);
+}
+.subindices span { color: var(--tinta-2); font-size: var(--t-caption); }
+.subindices figcaption { margin-top: var(--s24); color: var(--tinta-3); }

@@ -81,9 +81,16 @@
 
   <section id="tramo" class="oscuro">
     <div class="wrap">
-      <div class="sec-cab">
-        <h2 data-t="tramo_h2">El tramo muestreado</h2>
-        <p data-t="tramo_texto"></p>
+      <div class="cab-con-foto">
+        <div class="sec-cab">
+          <h2 data-t="tramo_h2">El tramo muestreado</h2>
+          <p data-t="tramo_texto"></p>
+        </div>
+        <figure class="foto" data-entra>
+          <img src="/img/pesqueria-aerea.jpg" width="1032" height="774"
+               loading="lazy" decoding="async" data-t-alt="foto_rio_alt" alt="">
+          <figcaption class="rotulo" data-t="foto_rio_pie"></figcaption>
+        </figure>
       </div>
       <div class="tramo" id="tramo-barra" data-entra></div>
       <div class="tramo-grid" style="margin-top:var(--s40)">
@@ -175,6 +182,24 @@
         <h2 data-t="sat_h2">La imagen que acompaña cada muestra</h2>
         <p data-t="sat_texto"></p>
       </div>
+      <figure class="subindices" data-entra>
+        <ul>
+          <li><img src="/img/subindice-urb.png" width="906" height="242"
+                   loading="lazy" decoding="async" alt="">
+            <b>URB</b><span data-t="sub_urb"></span></li>
+          <li><img src="/img/subindice-veg.png" width="904" height="242"
+                   loading="lazy" decoding="async" alt="">
+            <b>VEG</b><span data-t="sub_veg"></span></li>
+          <li><img src="/img/subindice-hid.png" width="907" height="242"
+                   loading="lazy" decoding="async" alt="">
+            <b>HID</b><span data-t="sub_hid"></span></li>
+          <li><img src="/img/subindice-cli.png" width="908" height="242"
+                   loading="lazy" decoding="async" alt="">
+            <b>CLI</b><span data-t="sub_cli"></span></li>
+        </ul>
+        <figcaption class="rotulo" data-t="sub_pie"></figcaption>
+      </figure>
+
       <p class="aviso punto-estado" id="gee-estado"></p>
     </div>
   </section>
