@@ -36,6 +36,20 @@
   <aside class="panel-izq" aria-label="Controles">
 
     <section class="grupo">
+      <h2 class="rotulo" data-t="p_area">Área de estudio</h2>
+      <p class="area-actual" id="area-actual" data-t="area_tramo">Tramo muestreado</p>
+      <label class="btn-archivo">
+        <input type="file" id="sel-area" accept=".zip,.geojson,.json,.kml,.kmz,.gpkg,.gml">
+        <span data-t="subir_area">Subir un archivo</span>
+      </label>
+      <p class="nota" data-t="area_formatos"></p>
+      <p class="nota" id="area-info" hidden></p>
+      <button type="button" class="enlace" id="area-quitar" data-t="area_quitar" hidden>
+        Quitar el área
+      </button>
+    </section>
+
+    <section class="grupo">
       <h2 class="rotulo" data-t="p_fecha">Fecha</h2>
       <select id="sel-fecha" class="control"></select>
     </section>

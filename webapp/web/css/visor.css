@@ -273,3 +273,32 @@ html, body { height: 100%; overflow: hidden; }
 }
 #gee-info { margin-top: var(--s10); }
 #gee-info[data-cargando] { color: var(--cian); }
+
+/* ── Área de estudio ─────────────────────────────────────────────────────── */
+.area-actual {
+  margin-bottom: var(--s10);
+  font: var(--peso-reg) var(--t-caption)/1.4 var(--texto); color: var(--blanco);
+}
+/* El input de archivo nativo no se puede vestir; se esconde y la etiqueta
+   hace de botón. Sigue recibiendo foco y teclado porque el input existe. */
+.btn-archivo {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 40px; margin-bottom: var(--s10);
+  border: 1px dashed var(--filete-vivo); border-radius: var(--r-btn);
+  color: var(--cian); cursor: pointer;
+  font: var(--peso-reg) var(--t-caption)/1 var(--texto);
+  transition: background var(--rapido) var(--salida);
+}
+.btn-archivo:hover { background: rgb(34 211 238 / 0.08); }
+.btn-archivo:focus-within { outline: 2px solid var(--cian); outline-offset: 2px; }
+.btn-archivo input { position: absolute; inline-size: 1px; block-size: 1px;
+                     opacity: 0; pointer-events: none; }
+
+.enlace {
+  margin-top: var(--s10); padding: 0; min-height: 32px;
+  background: none; border: 0; color: var(--acero); cursor: pointer;
+  font: var(--peso-reg) var(--t-caption)/1 var(--texto);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.enlace:hover { color: var(--cian); }
+#area-info[data-mal] { color: var(--falla); }

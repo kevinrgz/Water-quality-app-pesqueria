@@ -99,6 +99,32 @@ Para encenderlo hace falta una de dos cosas en el entorno:
 Sin ninguna de las dos el visor lo dice y sigue funcionando: todo lo demás
 sale del muestreo de campo.
 
+## Área de estudio subida
+
+`POST /api/area` acepta shapefile en `.zip`, GeoJSON, KML o GeoPackage y
+devuelve la geometría en EPSG:4326 con su bbox y su área en km². El bbox pasa
+a mandar sobre el del tramo cuando se piden capas de Earth Engine.
+
+El archivo es dato ajeno y se trata como tal (`webapp/backend/area.py`):
+
+- **El zip nunca se extrae a disco.** Se lee con `/vsizip/` de GDAL, que entra
+  al archivo sin escribir fuera, así que una entrada con `..` en la ruta —el
+  zip-slip de toda la vida— no tiene dónde aterrizar. Probado con un zip
+  trampa: no escribió nada y se rechazó.
+- Topes de bytes (25 MB), de extensión y de vértices. Solo se lee la primera
+  capa; un GeoPackage puede traer veinte.
+- **La geometría se repara al entrar** con `make_valid`. Las
+  auto-intersecciones son comunes en datos de SIG reales y envenenan todo lo
+  que viene después: `simplify` da resultados impredecibles sobre una
+  geometría inválida y Earth Engine la rechaza.
+- Si hay que simplificar, cada intento parte del original (encadenarlos compone
+  el error) y se exige conservar el área dentro del 2 %. Si ninguna tolerancia
+  lo logra, se prefiere el polígono pesado al deformado, y se dice.
+
+Todo lo que se le hace al archivo aparece en el panel: si se reparó, si se
+simplificó, y en qué CRS venía. Si lo dibujado no es exactamente lo que
+subieron, tienen que saberlo.
+
 ## Estructura
 
     DESIGN.md          el sistema de diseño, tal como lo entrega UXKIN

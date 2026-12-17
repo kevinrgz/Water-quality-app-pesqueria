@@ -32,7 +32,7 @@ const BASES = {
 
 let E = null, mapa = null, base = "satelite", estados = {}, elegida = null;
 let midiendo = false, medidos = [];
-let capaGEE = null, peticionGEE = 0;
+let capaGEE = null, peticionGEE = 0, areaSubida = null;
 
 const idiomaInicial = () =>
   new URLSearchParams(location.search).get("lang")
@@ -101,6 +101,15 @@ function pintarCapas() {
   // El orden importa: la capa espectral se mete siempre debajo del cauce,
   // porque la imagen es contexto y el dato de campo es lo que se consulta.
   if (capaGEE) ponerCapaGEE(capaGEE);
+
+  mapa.addSource("area", { type: "geojson",
+    data: areaSubida ? areaSubida.geojson
+                     : { type: "FeatureCollection", features: [] } });
+  mapa.addLayer({ id: "area-relleno", type: "fill", source: "area",
+    paint: { "fill-color": "#22d3ee", "fill-opacity": 0.07 } });
+  mapa.addLayer({ id: "area-borde", type: "line", source: "area",
+    paint: { "line-color": "#22d3ee", "line-width": 1.5,
+             "line-dasharray": [3, 2] } });
 
   mapa.addSource("medida", { type: "geojson",
     data: { type: "FeatureCollection", features: [] } });
@@ -185,6 +194,73 @@ function elegir(id, volar = true) {
   if (volar && e) mapa.flyTo({ center: [e.lon, e.lat], zoom: Math.max(mapa.getZoom(), 12), speed: 0.9 });
 }
 
+// ── Área de estudio ─────────────────────────────────────────────────────────
+function bboxActual() {
+  return areaSubida ? areaSubida.bbox : E.gee.bbox;
+}
+
+function limitesActuales() {
+  if (!areaSubida) return limites();
+  const [a, b, c, d] = areaSubida.bbox;
+  return new maplibregl.LngLatBounds([a, b], [c, d]);
+}
+
+function pintarArea() {
+  const src = mapa.getSource("area");
+  if (src) src.setData(areaSubida ? areaSubida.geojson
+                                  : { type: "FeatureCollection", features: [] });
+}
+
+function textoArea(d) {
+  const n = new Intl.NumberFormat(E.lang);
+  const trozos = [`${n.format(d.area_km2 ?? 0)} km²`,
+                  `${n.format(d.vertices)} ${E.t.area_vertices}`];
+  // El numero de partes solo se dice si hay mas de una: con una sola sobra, y
+  // asi no hay que arrastrar singular y plural en tres idiomas.
+  if (d.partes > 1) trozos.splice(1, 0, `${d.partes} ${E.t.area_partes}`);
+  if (d.crs_origen) trozos.push(`${E.t.area_crs}: ${d.crs_origen}`);
+  // Lo que se le hizo al archivo se dice, no se hace en silencio: si el area
+  // dibujada no es exactamente la que subio, tiene que saberlo.
+  if (d.reparado) trozos.push(E.t.area_reparado);
+  if (d.simplificado) trozos.push(E.t.area_simplificado);
+  return trozos.join(" · ");
+}
+
+async function subirArea(archivo) {
+  const info = $("#area-info");
+  info.hidden = false; info.removeAttribute("data-mal");
+  info.textContent = E.t.subiendo;
+  const cuerpo = new FormData();
+  cuerpo.append("archivo", archivo);
+  try {
+    const r = await fetch("/api/area", { method: "POST", body: cuerpo });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || r.status);
+    areaSubida = d;
+    pintarArea();
+    $("#area-actual").textContent = d.nombre;
+    info.textContent = textoArea(d);
+    $("#area-quitar").hidden = false;
+    mapa.fitBounds(limitesActuales(), { padding: 60 });
+    if ($("#sel-indice") && $("#sel-indice").value) pedirCapa();
+  } catch (err) {
+    console.error(err);
+    info.setAttribute("data-mal", "");
+    info.textContent = String(err.message || err);
+  }
+}
+
+function quitarArea() {
+  areaSubida = null;
+  pintarArea();
+  $("#area-actual").textContent = E.t.area_tramo;
+  $("#area-info").hidden = true;
+  $("#area-quitar").hidden = true;
+  $("#sel-area").value = "";
+  mapa.fitBounds(limites(), { padding: 90 });
+  if ($("#sel-indice") && $("#sel-indice").value) pedirCapa();
+}
+
 // ── Capa espectral ──────────────────────────────────────────────────────────
 function quitarCapaGEE() {
   if (mapa.getLayer("gee")) mapa.removeLayer("gee");
@@ -199,7 +275,8 @@ function ponerCapaGEE(datos) {
   // pintarCapas la volvera a colocar cuando toque.
   mapa.addLayer({ id: "gee", type: "raster", source: "gee",
                   paint: { "raster-opacity": op } },
-                mapa.getLayer("cauce-halo") ? "cauce-halo" : undefined);
+                mapa.getLayer("area-relleno") ? "area-relleno"
+                : (mapa.getLayer("cauce-halo") ? "cauce-halo" : undefined));
 }
 
 function rampa(vis) {
@@ -230,7 +307,7 @@ async function pedirCapa() {
   try {
     const d = await api("capa", { indice, inicio: ini, fin,
                                   nubes: $("#sel-nubes").value,
-                                  bbox: E.gee.bbox.join(",") });
+                                  bbox: bboxActual().join(",") });
     if (mia !== peticionGEE) return;
     info.toggleAttribute("data-cargando", false);
     if (d.vacio) {
@@ -406,8 +483,14 @@ async function arrancar(lang) {
       mapa.setPaintProperty("gee", "raster-opacity", +ev.target.value / 100);
   };
 
+  $("#sel-area").onchange = ev => {
+    const f = ev.target.files && ev.target.files[0];
+    if (f) subirArea(f);
+  };
+  $("#area-quitar").onclick = quitarArea;
+
   $("#pd-cerrar").onclick = () => { $("#panel-der").hidden = true; elegida = null; refrescar(); };
-  $("#t-ajustar").onclick = () => mapa.fitBounds(limites(), { padding: 90 });
+  $("#t-ajustar").onclick = () => mapa.fitBounds(limitesActuales(), { padding: 60 });
   $("#t-medir").onclick = () => modoMedir(!midiendo);
   $("#t-limpiar").onclick = () => {
     medidos = []; pintarMedida(); modoMedir(false);

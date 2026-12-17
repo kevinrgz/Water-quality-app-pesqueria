@@ -192,6 +192,29 @@ T: dict[str, dict[str, str]] = {
         "en": "Median composite with QA60 cloud mask",
         "pt": "Composto mediano com máscara de nuvens QA60"},
     "bandas": {"es": "Bandas", "en": "Bands", "pt": "Bandas"},
+    "subir_area": {
+        "es": "Subir un archivo", "en": "Upload a file", "pt": "Enviar um ficheiro"},
+    "area_formatos": {
+        "es": "Shapefile en .zip, GeoJSON, KML o GeoPackage. Máx. 25 MB.",
+        "en": "Shapefile as .zip, GeoJSON, KML or GeoPackage. Max 25 MB.",
+        "pt": "Shapefile em .zip, GeoJSON, KML ou GeoPackage. Máx. 25 MB."},
+    "area_tramo": {
+        "es": "Tramo muestreado", "en": "Sampled reach", "pt": "Trecho amostrado"},
+    "area_quitar": {
+        "es": "Quitar el área", "en": "Remove the area", "pt": "Remover a área"},
+    "area_partes": {"es": "partes", "en": "parts", "pt": "partes"},
+    "area_vertices": {"es": "vértices", "en": "vertices", "pt": "vértices"},
+    "area_reparado": {
+        "es": "Se reparó la geometría: traía auto-intersecciones.",
+        "en": "Geometry was repaired: it had self-intersections.",
+        "pt": "A geometria foi reparada: tinha auto-interseções."},
+    "area_simplificado": {
+        "es": "Se simplificó el contorno para poder dibujarlo.",
+        "en": "The outline was simplified so it could be drawn.",
+        "pt": "O contorno foi simplificado para poder ser desenhado."},
+    "area_crs": {"es": "CRS de origen", "en": "Source CRS", "pt": "CRS de origem"},
+    "subiendo": {"es": "Leyendo el archivo…", "en": "Reading the file…",
+                 "pt": "A ler o ficheiro…"},
     "idioma": {"es": "Idioma", "en": "Language", "pt": "Idioma"},
 
     # ── El visor ─────────────────────────────────────────────────────────

@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import os
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import data, gee, textos
+from . import area, data, gee, textos
 
 WEB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "web"))
 
@@ -89,6 +89,20 @@ def capa(indice: str = Query(...), inicio: str = Query(...), fin: str = Query(..
         # este servidor no tiene, y el visor ya sabe decirlo.
         raise HTTPException(503, str(e))
     except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/area")
+async def subir_area(archivo: UploadFile = File(...)):
+    """Lee el área de estudio que sube quien usa el visor.
+
+    El archivo es dato ajeno: ni se extrae a disco ni se ejecuta nada de él.
+    Ver backend/area.py para los topes y la lectura con /vsizip/.
+    """
+    datos = await archivo.read(area.MAX_BYTES + 1)
+    try:
+        return area.leer(archivo.filename or "", datos)
+    except area.AreaInvalida as e:
         raise HTTPException(400, str(e))
 
 
