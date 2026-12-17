@@ -17,7 +17,9 @@ T: dict[str, dict[str, str]] = {
     "marca": {"es": "Geospatial Mapping", "en": "Geospatial Mapping",
               "pt": "Geospatial Mapping"},
     "marca_sub": {
-        "es": "Río Pesquería", "en": "Pesquería River", "pt": "Rio Pesquería"},
+        "es": "Monitoreo de agua por satélite",
+        "en": "Satellite water monitoring",
+        "pt": "Monitoramento de água por satélite"},
     "nav_tramo": {"es": "El tramo", "en": "The reach", "pt": "O trecho"},
     "nav_series": {"es": "Series", "en": "Series", "pt": "Séries"},
     "nav_norma": {"es": "Norma", "en": "Standard", "pt": "Norma"},
@@ -27,19 +29,13 @@ T: dict[str, dict[str, str]] = {
 
     # Primera pantalla
     "hero_h1": {
-        "es": "{km} kilómetros de río, medidos desde la orilla y desde órbita",
-        "en": "{km} kilometres of river, measured from the bank and from orbit",
-        "pt": "{km} quilómetros de rio, medidos da margem e da órbita"},
+        "es": "El agua de cualquier lugar del mundo, medida desde órbita",
+        "en": "Water anywhere in the world, measured from orbit",
+        "pt": "A água de qualquer lugar do mundo, medida da órbita"},
     "hero_entrada": {
-        "es": "Siete estaciones sobre el Pesquería, catorce parámetros de calidad del agua y "
-              "las imágenes de Sentinel-2 que cubren cada fecha de muestreo. La medición de "
-              "campo califica a la imagen; la imagen extiende la medición al resto del cauce.",
-        "en": "Seven stations along the Pesquería, fourteen water-quality parameters and the "
-              "Sentinel-2 imagery covering every sampling date. The field reading calibrates "
-              "the image; the image extends the reading along the rest of the channel.",
-        "pt": "Sete estações no Pesquería, catorze parâmetros de qualidade da água e as "
-              "imagens Sentinel-2 que cobrem cada data de amostragem. A medição de campo "
-              "calibra a imagem; a imagem estende a medição ao resto do canal."},
+        "es": "Once capas espectrales de Sentinel-2 y Landsat, agua histórica desde 1984 y uso de suelo, sobre el área que elijas: sube un archivo o usa lo que estés viendo en el mapa. El río Pesquería, en Nuevo León, es el caso con medición de campo que calibra el método.",
+        "en": "Eleven spectral layers from Sentinel-2 and Landsat, historical water since 1984 and land cover, over the area you choose: upload a file or use what you are looking at on the map. The Pesquería river, in Nuevo León, is the case with field measurements that calibrates the method.",
+        "pt": "Onze camadas espectrais de Sentinel-2 e Landsat, água histórica desde 1984 e uso do solo, sobre a área que você escolher: envie um arquivo ou use o que estiver vendo no mapa. O rio Pesquería, em Nuevo León, é o caso com medição de campo que calibra o método."},
     "hero_accion": {
         "es": "Abrir el visor", "en": "Open the viewer", "pt": "Abrir o visor"},
     "hero_accion_2": {
@@ -50,9 +46,9 @@ T: dict[str, dict[str, str]] = {
         "en": "UANL · Geomatics · Nuevo León, Mexico",
         "pt": "UANL · Geomática · Nuevo León, México"},
     "globo_alt": {
-        "es": "Globo terrestre con la cuenca del Pesquería señalada",
-        "en": "Globe with the Pesquería basin marked",
-        "pt": "Globo terrestre com a bacia do Pesquería assinalada"},
+        "es": "Globo terrestre girando",
+        "en": "Rotating globe",
+        "pt": "Globo terrestre girando"},
     "pill_calidad": {
         "es": "Calidad del agua", "en": "Water quality", "pt": "Qualidade da água"},
     "pill_indices": {
@@ -217,6 +213,16 @@ T: dict[str, dict[str, str]] = {
         "pt": "Shapefile em .zip, GeoJSON, KML ou GeoPackage. Máx. 25 MB."},
     "area_tramo": {
         "es": "Tramo muestreado", "en": "Sampled reach", "pt": "Trecho amostrado"},
+    "campo_fuera": {
+        "es": "No hay estaciones de muestreo en esta área. Las capas de "
+              "satélite funcionan igual; los parámetros medidos en campo son "
+              "del río Pesquería y solo se muestran allí.",
+        "en": "There are no sampling stations in this area. The satellite "
+              "layers work the same; the field parameters are from the "
+              "Pesquería river and are only shown there.",
+        "pt": "Não há estações de amostragem nesta área. As camadas de "
+              "satélite funcionam igual; os parâmetros medidos em campo são "
+              "do rio Pesquería e só aparecem lá."},
     "area_vista": {"es": "Usar lo que estoy viendo",
                    "en": "Use what I'm looking at",
                    "pt": "Usar o que estou vendo"},

@@ -211,6 +211,19 @@ que se esté viendo y no del tramo por defecto.
 
 ## Funciona en cualquier parte, no solo en el Pesquería
 
+La portada ya no dice que esto va del Pesquería. Dice lo que hace —medir el
+agua de cualquier sitio desde órbita— y nombra el Pesquería por lo que es: el
+caso con medición de campo que calibra el método. La píldora que decía
+«Random Forest» ahora dice «Landsat 8/9», que es lo que la aplicación sirve
+de verdad.
+
+**El visor se calla lo que no sabe.** Si en el área elegida no cae ninguna
+estación de muestreo, los selectores de parámetro y de fecha desaparecen y en
+su sitio queda una nota. Enseñar «Oxígeno disuelto · 14 ene 2019» sobre una
+laguna de Quintana Roo sugiere que allí hay una medición, y no la hay. Se
+cuenta por estaciones dentro del bbox, no por «hay área subida o no»: así
+vuelve sola si alguien se acerca otra vez al tramo.
+
 Las capas de Earth Engine, sus índices y las cifras del área salen del **bbox
 que se le pase**, y todas las colecciones que usa son globales. Comprobado
 contra el servicio real: Guadalajara, Cancún, Xochimilco, el lago Titicaca en

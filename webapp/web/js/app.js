@@ -23,7 +23,7 @@ function pintarTextos() {
   for (const n of document.querySelectorAll("[data-t]")) {
     const s = E.t[n.dataset.t];
     if (s == null) continue;
-    n.textContent = n.dataset.t === "hero_h1" ? s.replace("{km}", E.resumen.km) : s;
+    n.textContent = s;
   }
   // Lo que no es texto visible pero si lo lee alguien: alt y aria-label
   for (const n of document.querySelectorAll("[data-t-alt]")) {

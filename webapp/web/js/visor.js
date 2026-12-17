@@ -251,6 +251,7 @@ async function subirArea(archivo) {
     info.textContent = textoArea(d);
     $("#area-quitar").hidden = false;
     mapa.fitBounds(limitesActuales(), { padding: 60 });
+    ajustarCampo();
     if ($("#sel-indice") && $("#sel-indice").value) pedirCapa();
   } catch (err) {
     console.error(err);
@@ -289,7 +290,29 @@ function areaDeLaVista() {
   info.textContent = textoArea(areaSubida);
   $("#area-quitar").hidden = false;
   $("#sel-area").value = "";
+  ajustarCampo();
   if ($("#sel-indice") && $("#sel-indice").value) pedirCapa();
+}
+
+// Cuantas estaciones de campo caen dentro del area que se esta mirando.
+// Importa porque las capas de satelite valen en cualquier parte del mundo
+// pero las muestras no: se tomaron en el Pesqueria y en ningun otro sitio.
+// Ensenar "Oxigeno disuelto, 14 ene 2019" sobre una laguna de Quintana Roo
+// sugiere que ahi hay una medicion, y no la hay.
+function estacionesEnArea() {
+  const [o, s_, e, n] = bboxActual();
+  return E.estaciones.filter(p => p.lon >= o && p.lon <= e &&
+                                  p.lat >= s_ && p.lat <= n).length;
+}
+
+function ajustarCampo() {
+  const n = estacionesEnArea();
+  const grupo = $("#sel-param").closest(".grupo");
+  const gfecha = $("#sel-fecha").closest(".grupo");
+  const aviso = $("#campo-aviso");
+  for (const g of [grupo, gfecha]) g.hidden = n === 0;
+  aviso.hidden = n > 0;
+  if (n === 0) aviso.textContent = E.t.campo_fuera;
 }
 
 function quitarArea() {
@@ -300,6 +323,7 @@ function quitarArea() {
   $("#area-quitar").hidden = true;
   $("#sel-area").value = "";
   mapa.fitBounds(limites(), { padding: 90 });
+  ajustarCampo();
   if ($("#sel-indice") && $("#sel-indice").value) pedirCapa();
 }
 
