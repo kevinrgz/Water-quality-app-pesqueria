@@ -15,6 +15,12 @@ import logging
 import os
 import threading
 
+from . import config
+
+# Se carga aqui y no en main.py para que valga tambien al usar el modulo desde
+# un script o una prueba, no solo al arrancar el servidor.
+config.cargar()
+
 # El bbox por defecto: el tramo muestreado con un margen de ~0.05°
 BBOX_PESQUERIA = [-100.62, 25.72, -100.05, 25.95]
 

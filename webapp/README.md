@@ -75,6 +75,44 @@ El globo del héroe viene del héroe de la app de Streamlit. Encaja con el
 DESIGN.md casi literalmente, porque la firma de esa referencia es una esfera
 central con halo y un solo degradado radial detrás.
 
+## Earth Engine: ponerlo a funcionar
+
+Un comando:
+
+    cd webapp
+    python configurar_gee.py
+
+Dice qué hay y qué falta. Luego, **una** de estas dos:
+
+    python configurar_gee.py --proyecto TU-PROYECTO
+    python configurar_gee.py --clave ruta/a/la/clave.json
+
+La primera sirve si ya hay credenciales de usuario en
+`~/.config/earthengine/credentials` —que es el caso tras correr
+`earthengine authenticate`— y solo falta el id de un proyecto de Google Cloud
+con la API de Earth Engine habilitada. Earth Engine **exige** proyecto: unas
+credenciales sin él fallan con *«Not signed up for Earth Engine or project is
+not registered»*, que no dice que lo que falta sea el proyecto.
+
+La segunda toma el JSON de una cuenta de servicio. Es el mismo par que la app
+de Streamlit lee de `st.secrets["gee"]`, así que sirve el de la app
+desplegada.
+
+Lo que ponga se guarda en `webapp/.env`, que está en `.gitignore`. Hay un
+`.env.ejemplo` con el formato. El comando **nunca imprime la clave**: dice de
+dónde la leyó y si sirvió.
+
+Y comprueba dos cosas distintas, que es el punto:
+
+1. que **conecta**, y
+2. que **da capas** — pide un NDWI real sobre el Pesquería. Conectar no es
+   poder: una cuenta puede entrar y no tener acceso a Sentinel-2, o el
+   proyecto no tener la API habilitada.
+
+En un despliegue no hace falta `.env`: las variables de entorno de verdad
+**ganan** sobre el archivo, para que un `.env` olvidado en una imagen no pise
+las que pone la plataforma.
+
 ## Earth Engine: credenciales
 
 Hacen falta **una de estas dos**:
