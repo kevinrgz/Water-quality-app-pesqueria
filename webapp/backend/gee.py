@@ -39,6 +39,12 @@ INDICES: dict[str, dict] = {
         "#a50026", "#d73027", "#fee08b", "#d9ef8b", "#66bd63", "#1a9850", "#006837"]}),
     "EVI": dict(bandas="B8, B4, B2", vis={"min": -0.1, "max": 0.8, "palette": [
         "#a50026", "#f46d43", "#fee08b", "#d9ef8b", "#66bd63", "#1a9850", "#004529"]}),
+    # LST no sale de Sentinel-2: Sentinel-2 no lleva banda térmica. Viene de
+    # la banda ST_B10 de Landsat 8/9, a su resolución nativa de 30 m.
+    "LST": dict(bandas="ST_B10", fuente="landsat", escala=30, unidad="°C",
+                vis={"min": 15, "max": 45, "palette": [
+                    "#313695", "#4575b4", "#abd9e9", "#ffffbf",
+                    "#fdae61", "#d73027", "#a50026"]}),
     # Color natural, para mirar la escena antes de creerle a un índice
     "RGB": dict(bandas="B4, B3, B2",
                 vis={"min": 0, "max": 3000, "bands": ["B4", "B3", "B2"]}),
@@ -155,6 +161,25 @@ def teselas(indice: str, inicio: str, fin: str, nubes: int = 60,
     # mascara QA60 ya descarta la nube real pixel a pixel. Filtrar fuerte por
     # el porcentaje de la escena entera tira imagenes utiles.
     umbral = max(int(nubes), 80)
+    cfg = INDICES[indice]
+
+    # LST viene de otro satélite y no pasa por la máscara QA60 de Sentinel-2.
+    if cfg.get("fuente") == "landsat":
+        coll = _coleccion_lst(geom, inicio, fin, umbral)
+        n = coll.size().getInfo()
+        if n == 0:
+            return {"vacio": True, "escenas": 0}
+        mapa = coll.median().clip(geom).getMapId(cfg["vis"])
+        return {
+            "vacio": False, "url": mapa["tile_fetcher"].url_format,
+            "escenas": int(n), "indice": indice, "bandas": cfg["bandas"],
+            "fuente": "Landsat 8/9 C2 L2", "escala": cfg["escala"],
+            "unidad": cfg["unidad"],
+            "vis": {"min": cfg["vis"]["min"], "max": cfg["vis"]["max"],
+                    "palette": cfg["vis"]["palette"]},
+            "inicio": inicio, "fin": fin, "nubes": umbral,
+        }
+
     coll = (ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
             .filterBounds(geom)
             .filterDate(inicio, fin)
@@ -165,7 +190,6 @@ def teselas(indice: str, inicio: str, fin: str, nubes: int = 60,
         return {"vacio": True, "escenas": 0}
 
     compuesto = coll.map(_mascara_nubes).median().clip(geom)
-    cfg = INDICES[indice]
 
     if indice == "RGB":
         imagen = compuesto.select(["B4", "B3", "B2"])
@@ -243,7 +267,9 @@ def perfil(indice: str, lat: float, lon: float, inicio: str, fin: str,
     """
     if indice == "RGB":
         raise ValueError("RGB no es un indice: no tiene perfil")
-    ee, _, coll = _preparar(indice, inicio, fin, None, nubes)
+    ee, geom, coll = _preparar(indice, inicio, fin, None, nubes)
+    if INDICES[indice].get("fuente") == "landsat":
+        coll = _coleccion_lst(geom, inicio, fin, max(int(nubes), 80))
 
     punto = ee.Geometry.Point([float(lon), float(lat)])
     coll = coll.filterBounds(punto)
@@ -253,10 +279,13 @@ def perfil(indice: str, lat: float, lon: float, inicio: str, fin: str,
     if n > 400:
         raise ValueError("periodo demasiado largo para un perfil")
 
-    serie = coll.map(lambda img: _calcular(img, indice)
+    esLandsat = INDICES[indice].get("fuente") == "landsat"
+    escala = INDICES[indice].get("escala", 10)
+    serie = coll.map(lambda img: (img.select("LST") if esLandsat
+                                  else _calcular(img, indice))
                      .rename("v")
                      .copyProperties(img, ["system:time_start"]))
-    filas = ee.ImageCollection(serie).getRegion(punto, 10).getInfo()
+    filas = ee.ImageCollection(serie).getRegion(punto, escala).getInfo()
 
     # La primera fila es la cabecera: [id, longitude, latitude, time, v]
     cab = filas[0]
@@ -305,9 +334,20 @@ def descarga(indice: str, inicio: str, fin: str,
     if n == 0:
         return {"vacio": True, "escenas": 0}
 
+    esLandsat = INDICES[indice].get("fuente") == "landsat"
+    if esLandsat:
+        coll = _coleccion_lst(geom, inicio, fin, max(int(nubes), 80))
+        n = coll.size().getInfo()
+        if n == 0:
+            return {"vacio": True, "escenas": 0}
     escala, pixeles = _escala_para(geom, ee)
+    # Nunca mas fino que la resolucion de la fuente: pedir LST a 10 m no
+    # inventa detalle, solo infla el archivo con pixeles repetidos.
+    escala = max(escala, INDICES[indice].get("escala", 10))
     compuesto = coll.median().clip(geom)
-    if indice == "RGB":
+    if esLandsat:
+        imagen = compuesto.select("LST")
+    elif indice == "RGB":
         imagen = compuesto.select(["B4", "B3", "B2"])
     else:
         imagen = _calcular(compuesto, indice).rename(indice)
@@ -321,7 +361,7 @@ def descarga(indice: str, inicio: str, fin: str,
         # Se dice la escala porque casi nunca es la nativa de 10 m: el tramo
         # entero no cabe en el limite de descarga, y alguien que mida sobre
         # el raster tiene que saber con que resolucion esta midiendo.
-        "escala": escala, "nativa": escala == 10, "pixeles": pixeles,
+        "escala": escala, "nativa": escala == INDICES[indice].get("escala", 10), "pixeles": pixeles,
         "crs": "EPSG:4326", "inicio": inicio, "fin": fin,
     }
 
@@ -364,3 +404,162 @@ def animacion(indice: str, inicio: str, fin: str,
         "meses": [m for m in serie.aggregate_array("mes").getInfo()],
         "inicio": inicio, "fin": fin,
     }
+
+
+# ── Capas de contexto: no son indices del agua, son el marco donde esta ─────
+CONTEXTO: dict[str, dict] = {
+    # Ocurrencia historica de agua 1984-2021: que porcentaje del tiempo hubo
+    # agua en cada pixel. Dice si el cauce que se ve hoy es el de siempre.
+    "JRC": dict(
+        coleccion="JRC/GSW1_4/GlobalSurfaceWater", banda="occurrence",
+        vis={"min": 0, "max": 100,
+             "palette": ["#ffffff", "#d0e7ff", "#6ab5ff", "#0066cc", "#003580"]},
+        unidad="%", credito="JRC Global Surface Water 1984-2021"),
+    "WORLDCOVER": dict(
+        coleccion="ESA/WorldCover/v200",
+        credito="ESA WorldCover 2021 (v200)"),
+}
+
+# Codigos de clase de ESA WorldCover y su color oficial.
+WORLDCOVER_CLASES: list[tuple[int, str]] = [
+    (10, "006400"), (20, "ffbb22"), (30, "ffff4c"), (40, "f096ff"),
+    (50, "fa0000"), (60, "b4b4b4"), (70, "f0f0f0"), (80, "0064c8"),
+    (90, "0096a0"), (95, "00cf75"), (100, "fae6a0"),
+]
+
+# Capas oceanicas: el contexto climatico, no el rio.
+OCEANO: dict[str, dict] = {
+    "SST": dict(vis={"min": 10, "max": 32, "palette": [
+        "#313695", "#4575b4", "#74add1", "#abd9e9", "#e0f3f8", "#ffffbf",
+        "#fee090", "#fdae61", "#f46d43", "#d73027", "#a50026"]},
+        unidad="°C", credito="NOAA CDR OISST v2.1"),
+    "SST_ANOM": dict(vis={"min": -4, "max": 4, "palette": [
+        "#313695", "#4575b4", "#74add1", "#abd9e9", "#ffffbf",
+        "#fdae61", "#f46d43", "#d73027", "#a50026"]},
+        unidad="°C", credito="NOAA CDR OISST v2.1 · anomalía vs 1982-presente"),
+    "CHLOR": dict(vis={"min": -1.5, "max": 1.0, "palette": [
+        "#08306b", "#08519c", "#2171b5", "#4292c6", "#6baed6", "#74c476",
+        "#41ab5d", "#238b45", "#006d2c", "#ffeda0", "#feb24c"]},
+        unidad="log₁₀ mg/m³", credito="NASA OceanData L3SMI"),
+}
+
+
+def _coleccion_lst(geom, inicio: str, fin: str, nubes: int):
+    """Landsat 8 y 9 Collection 2, nivel 2, en grados Celsius.
+
+    LST no sale de Sentinel-2: Sentinel-2 no lleva banda termica. Viene de la
+    banda ST_B10 de Landsat, con los coeficientes de escala de Collection 2.
+    """
+    import ee
+
+    def a_celsius(img):
+        return (img.select("ST_B10")
+                .multiply(0.00341802).add(149.0).subtract(273.15)
+                .rename("LST")
+                .copyProperties(img, ["system:time_start"]))
+
+    def una(cual):
+        return (ee.ImageCollection(cual)
+                .filterBounds(geom).filterDate(inicio, fin)
+                .filter(ee.Filter.lt("CLOUD_COVER", max(int(nubes), 80))))
+
+    return (una("LANDSAT/LC08/C02/T1_L2")
+            .merge(una("LANDSAT/LC09/C02/T1_L2"))
+            .map(a_celsius))
+
+
+def contexto(cual: str, bbox: list[float] | None = None) -> dict:
+    """Capas de referencia que no dependen de la fecha elegida."""
+    if cual not in CONTEXTO:
+        raise ValueError(f"capa de contexto desconocida: {cual}")
+    ok, detalle = disponible()
+    if not ok:
+        raise RuntimeError(detalle or "sin_credenciales")
+
+    import ee
+    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    cfg = CONTEXTO[cual]
+
+    if cual == "WORLDCOVER":
+        img = ee.ImageCollection(cfg["coleccion"]).first().clip(geom)
+        # Se remapea a 0..10 en vez de estirar 10..100 linealmente sobre once
+        # colores: los codigos de clase no estan repartidos de forma regular
+        # (95 y 100 van pegados), asi que el estiramiento le da a alguna clase
+        # un color interpolado que no es el suyo. Remapeado, cada clase recibe
+        # exactamente su color oficial.
+        codigos = [c for c, _ in WORLDCOVER_CLASES]
+        img = img.remap(codigos, list(range(len(codigos))))
+        vis = {"min": 0, "max": len(codigos) - 1,
+               "palette": [f"#{h}" for _, h in WORLDCOVER_CLASES]}
+        datos = {"clases": codigos}
+    else:
+        img = ee.Image(cfg["coleccion"]).select(cfg["banda"]).clip(geom)
+        vis = cfg["vis"]
+        datos = {"unidad": cfg.get("unidad", "")}
+
+    mapa = img.getMapId(vis)
+    return {"vacio": False, "url": mapa["tile_fetcher"].url_format,
+            "capa": cual, "credito": cfg["credito"],
+            "vis": {"min": vis["min"], "max": vis["max"],
+                    "palette": vis.get("palette")},
+            **datos}
+
+
+def oceano(cual: str, anio: int, mes: int) -> dict:
+    """Temperatura del mar, su anomalía y clorofila, mes a mes.
+
+    Es el contexto climático del muestreo: El Niño y La Niña se definen sobre
+    la temperatura del Pacífico, no sobre el río. Aquí se puede ver el mes
+    concreto en que se tomó cada campaña.
+    """
+    if cual not in OCEANO:
+        raise ValueError(f"capa oceánica desconocida: {cual}")
+    if not (1 <= int(mes) <= 12):
+        raise ValueError("mes fuera de rango")
+    ok, detalle = disponible()
+    if not ok:
+        raise RuntimeError(detalle or "sin_credenciales")
+
+    import ee
+    ini = f"{int(anio)}-{int(mes):02d}-01"
+    sig = ee.Date(ini).advance(1, "month")
+    cfg = OCEANO[cual]
+
+    if cual == "CHLOR":
+        # MODIS-Aqua desde 2002; VIIRS cubre lo que MODIS ya no alcanza.
+        fuente, img = None, None
+        for nombre, col in (("MODIS-Aqua", "NASA/OCEANDATA/MODIS-Aqua/L3SMI"),
+                            ("VIIRS-Snpp", "NASA/OCEANDATA/VIIRS-Snpp/L3SMI")):
+            c = ee.ImageCollection(col).filterDate(ini, sig).select("chlor_a")
+            if c.size().getInfo() > 0:
+                fuente, img = nombre, c.mean()
+                break
+        if img is None:
+            return {"vacio": True, "capa": cual}
+        # En logaritmo: la clorofila abarca tres ordenes de magnitud y en
+        # escala lineal todo el oceano abierto sale del mismo color.
+        imagen = img.log10().rename("chl_log")
+        extra = {"sensor": fuente}
+    else:
+        sst = (ee.ImageCollection("NOAA/CDR/OISST/V2_1")
+               .filterDate(ini, sig).select("sst")
+               .map(lambda i: i.multiply(0.01).rename("SST")).mean())
+        if cual == "SST":
+            imagen, extra = sst, {}
+        else:
+            import datetime as _dt
+            clim = (ee.ImageCollection("NOAA/CDR/OISST/V2_1")
+                    .filterDate("1982-01-01", f"{_dt.date.today().year + 1}-01-01")
+                    .select("sst")
+                    .filter(ee.Filter.calendarRange(int(mes), int(mes), "month"))
+                    .map(lambda i: i.multiply(0.01).rename("SST")).mean())
+            imagen = sst.subtract(clim).rename("SST_anom")
+            extra = {"climatologia": "1982–presente, mismo mes"}
+
+    mapa = imagen.getMapId(cfg["vis"])
+    return {"vacio": False, "url": mapa["tile_fetcher"].url_format,
+            "capa": cual, "anio": int(anio), "mes": int(mes),
+            "credito": cfg["credito"], "unidad": cfg["unidad"],
+            "vis": {"min": cfg["vis"]["min"], "max": cfg["vis"]["max"],
+                    "palette": cfg["vis"]["palette"]},
+            **extra}

@@ -329,3 +329,13 @@ html, body { height: 100%; overflow: hidden; }
 .perfil-linea { fill: none; stroke: var(--cian); stroke-width: 1.5; }
 .perfil-punto { fill: var(--cian); }
 .perfil-eje { stroke: var(--filete); stroke-width: 1; }
+
+/* ── Contexto y océano ────────────────────────────────────────────────────── */
+.leyenda-wc { list-style: none; margin: var(--s10) 0 0; padding: 0;
+              display: grid; gap: 3px; }
+.leyenda-wc li { display: flex; align-items: center; gap: 7px;
+                 font: var(--peso-reg) 10px/1.3 var(--mono); color: var(--acero); }
+.leyenda-wc i { width: 10px; height: 10px; flex: none; border-radius: 2px;
+                background: var(--c); border: 1px solid rgb(0 0 0 / 0.35); }
+/* El recuadro de Niño 3.4, para ver de dónde sale el índice */
+.nino-caja { font: var(--peso-reg) 10px var(--mono); }

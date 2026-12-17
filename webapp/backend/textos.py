@@ -387,6 +387,60 @@ T: dict[str, dict[str, str]] = {
                        "en": "Earth Engine is computing…",
                        "pt": "O Earth Engine está a calcular…"},
     "abrir": {"es": "Abrir", "en": "Open", "pt": "Abrir"},
+    # ── Capas de contexto y oceánicas ────────────────────────────────────
+    "capa_sola": {"es": "Capa", "en": "Layer", "pt": "Camada"},
+    "oceano_vacio": {
+        "es": "No hay dato de esa capa en ese mes.",
+        "en": "No data for that layer in that month.",
+        "pt": "Não há dado dessa camada nesse mês."},
+    "p_contexto": {"es": "Contexto", "en": "Context", "pt": "Contexto"},
+    "cap_JRC": {"es": "Ocurrencia de agua (JRC, 1984–2021)",
+                "en": "Water occurrence (JRC, 1984–2021)",
+                "pt": "Ocorrência de água (JRC, 1984–2021)"},
+    "cap_WORLDCOVER": {"es": "Uso de suelo (ESA WorldCover 2021)",
+                       "en": "Land cover (ESA WorldCover 2021)",
+                       "pt": "Uso do solo (ESA WorldCover 2021)"},
+    "jrc_nota": {
+        "es": "Porcentaje del tiempo con agua entre 1984 y 2021. Dice si el "
+              "cauce de hoy es el de siempre.",
+        "en": "Share of the time with water between 1984 and 2021. It tells "
+              "whether today's channel is the usual one.",
+        "pt": "Percentagem do tempo com água entre 1984 e 2021. Diz se o "
+              "leito de hoje é o de sempre."},
+    "p_oceano": {"es": "Océano y clima", "en": "Ocean and climate",
+                 "pt": "Oceano e clima"},
+    "cap_SST": {"es": "Temperatura del mar", "en": "Sea surface temperature",
+                "pt": "Temperatura do mar"},
+    "cap_SST_ANOM": {"es": "Anomalía de temperatura del mar",
+                     "en": "Sea surface temperature anomaly",
+                     "pt": "Anomalia da temperatura do mar"},
+    "cap_CHLOR": {"es": "Clorofila-a oceánica", "en": "Ocean chlorophyll-a",
+                  "pt": "Clorofila-a oceânica"},
+    "oceano_nota": {
+        "es": "El Niño y La Niña se definen sobre la temperatura del "
+              "Pacífico, no sobre el río. Elige el mes de una campaña para "
+              "ver en qué condiciones se muestreó.",
+        "en": "El Niño and La Niña are defined on Pacific temperature, not on "
+              "the river. Pick a campaign month to see the conditions it was "
+              "sampled under.",
+        "pt": "El Niño e La Niña definem-se sobre a temperatura do Pacífico, "
+              "não sobre o rio. Escolha o mês de uma campanha para ver em que "
+              "condições se amostrou."},
+    "oceano_mes": {"es": "Mes", "en": "Month", "pt": "Mês"},
+    "sensor": {"es": "Sensor", "en": "Sensor", "pt": "Sensor"},
+    "lst_nota": {
+        "es": "Landsat 8/9, banda térmica ST_B10, a su resolución nativa de "
+              "30 m. No se afina a 10 m: los métodos que lo hacen se apoyan "
+              "en la relación entre temperatura y vegetación, que no vale "
+              "sobre el agua.",
+        "en": "Landsat 8/9, thermal band ST_B10, at its native 30 m. It is "
+              "not sharpened to 10 m: the methods that do so rely on the "
+              "temperature–vegetation relationship, which does not hold over "
+              "water.",
+        "pt": "Landsat 8/9, banda térmica ST_B10, na sua resolução nativa de "
+              "30 m. Não é afinada para 10 m: os métodos que o fazem apoiam-se "
+              "na relação entre temperatura e vegetação, que não vale sobre a "
+              "água."},
     "idioma": {"es": "Idioma", "en": "Language", "pt": "Idioma"},
 
     # ── El visor ─────────────────────────────────────────────────────────
@@ -458,6 +512,26 @@ PARAM_T: dict[str, dict[str, str]] = {
 }
 
 
+WORLDCOVER_T: dict[int, dict[str, str]] = {
+    10:  {"es": "Arbolado", "en": "Tree cover", "pt": "Floresta"},
+    20:  {"es": "Matorral", "en": "Shrubland", "pt": "Matagal"},
+    30:  {"es": "Pastizal", "en": "Grassland", "pt": "Pastagem"},
+    40:  {"es": "Cultivo", "en": "Cropland", "pt": "Cultivo"},
+    50:  {"es": "Urbano", "en": "Built-up", "pt": "Urbano"},
+    60:  {"es": "Suelo desnudo", "en": "Bare or sparse", "pt": "Solo nu"},
+    70:  {"es": "Nieve y hielo", "en": "Snow and ice", "pt": "Neve e gelo"},
+    80:  {"es": "Agua permanente", "en": "Permanent water", "pt": "Água permanente"},
+    90:  {"es": "Humedal herbáceo", "en": "Herbaceous wetland", "pt": "Zona húmida herbácea"},
+    95:  {"es": "Manglar", "en": "Mangroves", "pt": "Mangal"},
+    100: {"es": "Musgo y liquen", "en": "Moss and lichen", "pt": "Musgo e líquen"},
+}
+
+
+def worldcover(lang: str) -> dict[str, str]:
+    l = lang if lang in IDIOMAS else "es"
+    return {str(k): v[l] for k, v in WORLDCOVER_T.items()}
+
+
 def paquete(lang: str) -> dict[str, str]:
     """Todas las cadenas de un idioma. Un idioma desconocido cae en español."""
     if lang not in IDIOMAS:
@@ -485,6 +559,9 @@ def faltantes() -> list[str]:
 # todos lados porque es nomenclatura, no traduccion; lo que se traduce es que
 # mide cada uno.
 INDICE_T: dict[str, dict[str, str]] = {
+    "LST": {"es": "Temperatura superficial",
+            "en": "Land surface temperature",
+            "pt": "Temperatura da superfície"},
     "RGB":     {"es": "Color natural",         "en": "True colour",         "pt": "Cor natural"},
     "NDWI":    {"es": "Agua (McFeeters)",      "en": "Water (McFeeters)",   "pt": "Água (McFeeters)"},
     "MNDWI":   {"es": "Agua turbia (Xu)",      "en": "Turbid water (Xu)",   "pt": "Água turva (Xu)"},

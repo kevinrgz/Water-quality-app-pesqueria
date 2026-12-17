@@ -93,6 +93,7 @@
           <input type="range" id="sel-opacidad" min="0" max="100" step="5" value="85">
         </label>
         <p class="nota" id="gee-info" hidden></p>
+        <p class="nota" id="lst-nota" data-t="lst_nota" hidden></p>
         <div id="gee-rampa" hidden>
           <div class="rampa" id="rampa-barra"></div>
           <div class="rampa-ejes"><span id="rampa-min"></span><span id="rampa-max"></span></div>
@@ -109,6 +110,37 @@
         </div>
         <p class="nota" id="capa-aviso" hidden></p>
         <p class="nota" id="capa-salida" hidden></p>
+      </div>
+    </section>
+
+    <section class="grupo">
+      <h2 class="rotulo" data-t="p_contexto">Contexto</h2>
+      <label class="casilla"><input type="checkbox" id="chk-jrc">
+        <span data-t="cap_JRC"></span></label>
+      <p class="nota" data-t="jrc_nota"></p>
+      <div id="jrc-rampa" hidden>
+        <div class="rampa" id="jrc-barra"></div>
+        <div class="rampa-ejes"><span>0 %</span><span>100 %</span></div>
+      </div>
+      <label class="casilla"><input type="checkbox" id="chk-wc">
+        <span data-t="cap_WORLDCOVER"></span></label>
+      <ul class="leyenda-wc" id="leyenda-wc" hidden></ul>
+    </section>
+
+    <section class="grupo">
+      <h2 class="rotulo" data-t="p_oceano">Océano y clima</h2>
+      <label class="campo"><span class="et" data-t="capa_sola"></span>
+        <select id="sel-oceano"></select>
+      </label>
+      <label class="campo" id="campo-mes" hidden>
+        <span class="et" data-t="oceano_mes"></span>
+        <select id="sel-mes"></select>
+      </label>
+      <p class="nota" data-t="oceano_nota"></p>
+      <p class="nota" id="oceano-info" hidden></p>
+      <div id="oceano-rampa" hidden>
+        <div class="rampa" id="oc-barra"></div>
+        <div class="rampa-ejes"><span id="oc-min"></span><span id="oc-max"></span></div>
       </div>
     </section>
 

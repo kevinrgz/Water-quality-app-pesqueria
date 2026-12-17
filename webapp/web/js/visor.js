@@ -398,6 +398,114 @@ async function pedirSalida(cual, boton) {
   }
 }
 
+
+// ── Capas de contexto y océano ──────────────────────────────────────────────
+// Van por debajo del trazo del cauce y de las estaciones: son el fondo sobre
+// el que se lee el rio, no lo que hay que leer.
+
+// Niño 3.4: 5°N-5°S, 170°O-120°O. Es la caja con la que NOAA define El Niño.
+const NINO34 = [[-170, -5], [-120, -5], [-120, 5], [-170, 5], [-170, -5]];
+const VISTA_OCEANO = [[-178, -22], [-78, 36]];
+
+function debajoDe() {
+  for (const id of ["gee", "area-relleno", "cauce-halo"])
+    if (mapa.getLayer(id)) return id;
+  return undefined;
+}
+
+function quitarCapa(id) {
+  if (mapa.getLayer(id)) mapa.removeLayer(id);
+  if (mapa.getSource(id)) mapa.removeSource(id);
+}
+
+function ponerRaster(id, url, opacidad = 0.8) {
+  quitarCapa(id);
+  mapa.addSource(id, { type: "raster", tiles: [url], tileSize: 256 });
+  mapa.addLayer({ id, type: "raster", source: id,
+                  paint: { "raster-opacity": opacidad } }, debajoDe());
+}
+
+function degradado(barra, vis) {
+  barra.style.background =
+    `linear-gradient(90deg, ${(vis.palette || []).join(", ")})`;
+}
+
+async function capaContexto(cual, encendida) {
+  const id = "ctx-" + cual.toLowerCase();
+  const rampa = cual === "JRC" ? $("#jrc-rampa") : $("#leyenda-wc");
+  if (!encendida) { quitarCapa(id); rampa.hidden = true; return; }
+  try {
+    const d = await api("contexto", { capa: cual, bbox: bboxActual().join(",") });
+    ponerRaster(id, d.url, cual === "WORLDCOVER" ? 0.7 : 0.85);
+    rampa.hidden = false;
+    if (cual === "JRC") degradado($("#jrc-barra"), d.vis);
+    else rampa.innerHTML = d.clases.map(c =>
+      `<li><i style="--c:${E.gee.wc_colores[c]}"></i>` +
+      `${E.gee.worldcover[c] || c}</li>`).join("");
+  } catch {
+    $("#" + (cual === "JRC" ? "chk-jrc" : "chk-wc")).checked = false;
+    rampa.hidden = true;
+  }
+}
+
+function cajaNino(mostrar) {
+  if (!mostrar) {
+    for (const c of ["nino34-linea", "nino34-texto"])
+      if (mapa.getLayer(c)) mapa.removeLayer(c);
+    if (mapa.getSource("nino34")) mapa.removeSource("nino34");
+    return;
+  }
+  if (mapa.getSource("nino34")) return;
+  mapa.addSource("nino34", { type: "geojson", data: {
+    type: "Feature", properties: { nombre: "Niño 3.4" },
+    geometry: { type: "Polygon", coordinates: [NINO34] } } });
+  mapa.addLayer({ id: "nino34-linea", type: "line", source: "nino34",
+    paint: { "line-color": "#22d3ee", "line-width": 1.5,
+             "line-dasharray": [3, 2] } });
+  // Sin rotulo la caja es un rectangulo sin explicacion. Es de donde sale el
+  // ONI que usa la seccion de ENSO, y conviene que se vea dicho.
+  mapa.addLayer({ id: "nino34-texto", type: "symbol", source: "nino34",
+    layout: { "text-field": ["get", "nombre"], "text-size": 11,
+              "text-font": ["Noto Sans Regular"], "text-offset": [0, -1.2] },
+    paint: { "text-color": "#22d3ee", "text-halo-color": "#020a14",
+             "text-halo-width": 1.5 } });
+}
+
+async function capaOceano() {
+  const cual = $("#sel-oceano").value;
+  const info = $("#oceano-info"), rampa = $("#oceano-rampa");
+  $("#campo-mes").hidden = !cual;
+  if (!cual) {
+    quitarCapa("oceano"); cajaNino(false);
+    info.hidden = true; rampa.hidden = true;
+    // Volver al tramo: quien quita la capa oceanica quiere ver el rio otra
+    // vez, y a zoom 2 no lo encuentra solo. Usa limitesActuales y no
+    // limites, para respetar el area que el usuario haya subido.
+    mapa.fitBounds(limitesActuales(), { padding: 90 });
+    return;
+  }
+  // Sin esto no se ve nada: el tramo esta tierra adentro y estas capas solo
+  // tienen dato sobre el mar. Se abre el encuadre al Pacifico oriental.
+  mapa.fitBounds(VISTA_OCEANO, { padding: 30 });
+  cajaNino(true);
+  info.hidden = false; info.textContent = E.t.cargando;
+  const [anio, mes] = $("#sel-mes").value.split("-");
+  try {
+    const d = await api("oceano", { capa: cual, anio, mes });
+    if (d.vacio) { quitarCapa("oceano"); info.textContent = E.t.oceano_vacio;
+                   rampa.hidden = true; return; }
+    ponerRaster("oceano", d.url, 0.85);
+    rampa.hidden = false;
+    degradado($("#oc-barra"), d.vis);
+    $("#oc-min").textContent = `${d.vis.min} ${d.unidad}`;
+    $("#oc-max").textContent = `${d.vis.max} ${d.unidad}`;
+    info.textContent = [d.credito, d.sensor && `${E.t.sensor}: ${d.sensor}`]
+      .filter(Boolean).join(" · ");
+  } catch {
+    quitarCapa("oceano"); info.textContent = E.t.capa_error; rampa.hidden = true;
+  }
+}
+
 async function pedirCapa() {
   const indice = $("#sel-indice").value;
   const info = $("#gee-info");
@@ -405,6 +513,7 @@ async function pedirCapa() {
     capaGEE = null; quitarCapaGEE();
     info.hidden = true; $("#gee-rampa").hidden = true;
     accionesCapa(false);
+    $("#lst-nota").hidden = true;
     $("#campo-opacidad").hidden = true;
     return;
   }
@@ -425,6 +534,7 @@ async function pedirCapa() {
       capaGEE = null; quitarCapaGEE();
       info.textContent = E.t.capa_vacia;
     accionesCapa(false);
+    $("#lst-nota").hidden = true;
       $("#gee-rampa").hidden = true; $("#campo-opacidad").hidden = true;
       return;
     }
@@ -433,8 +543,14 @@ async function pedirCapa() {
     accionesCapa(true);
     $("#campo-opacidad").hidden = false;
     rampa(d.vis);
-    info.textContent = `${d.escenas} ${E.t.escenas} · ${E.t.compuesto} · ` +
-                       `${E.t.bandas} ${d.bandas}`;
+    // LST no viene de Sentinel-2 ni pasa por la mascara QA60: decir lo
+    // contrario seria describir mal de donde sale el numero.
+    info.textContent = d.fuente
+      ? `${d.escenas} ${E.t.escenas} · ${d.fuente} · ${d.escala} m · ` +
+        `${E.t.bandas} ${d.bandas}`
+      : `${d.escenas} ${E.t.escenas} · ${E.t.compuesto} · ` +
+        `${E.t.bandas} ${d.bandas}`;
+    $("#lst-nota").hidden = !d.fuente;
   } catch (err) {
     if (mia !== peticionGEE) return;
     console.error(err);
@@ -442,6 +558,7 @@ async function pedirCapa() {
     info.textContent = E.t.capa_error;
     capaGEE = null; quitarCapaGEE();
     accionesCapa(false);
+    $("#lst-nota").hidden = true;
   }
 }
 
@@ -526,7 +643,22 @@ async function arrancar(lang) {
       const iso = x => x.toISOString().slice(0, 10);
       return `<option value="${iso(a)}/${iso(b)}">${ff.format(d)} ±22 d</option>`;
     }).join("");
+
+    $("#sel-oceano").innerHTML =
+      `<option value="">${E.t.ninguna}</option>` +
+      E.gee.oceano.map(k => `<option value="${k}">${E.t["cap_" + k]}</option>`).join("");
+    // Los meses son los del muestreo, no un calendario entero: lo que
+    // interesa es en que condiciones se tomo cada campana.
+    const fm = new Intl.DateTimeFormat(E.lang, { year: "numeric", month: "long" });
+    const meses = [...new Set(E.fechas.map(f => f.slice(0, 7)))].reverse();
+    $("#sel-mes").innerHTML = meses.map(m =>
+      `<option value="${m.replace("-", "-")}">` +
+      `${fm.format(new Date(m + "-01T00:00:00"))}</option>`).join("");
   } else {
+    // Sin credenciales no hay ninguna de estas capas: se ocultan enteros en
+    // vez de dejar mandos que no pueden hacer nada.
+    for (const g of [$("#chk-jrc"), $("#chk-wc"), $("#sel-oceano")])
+      g.closest(".grupo").hidden = true;
     $("#gee-nota").hidden = false;
     $("#gee-nota").textContent = E.t.gee_falta;
   }
@@ -583,6 +715,11 @@ async function arrancar(lang) {
   mapa.on("dblclick", ev => { if (midiendo) { ev.preventDefault(); modoMedir(false); } });
 
   // Controles
+  $("#chk-jrc").onchange = ev => capaContexto("JRC", ev.target.checked);
+  $("#chk-wc").onchange = ev => capaContexto("WORLDCOVER", ev.target.checked);
+  $("#sel-oceano").onchange = capaOceano;
+  $("#sel-mes").onchange = () => { if ($("#sel-oceano").value) capaOceano(); };
+
   $("#b-perfil").onclick = () => modoPerfil(!eligiendoPunto);
   $("#b-tif").onclick = ev => pedirSalida("descarga", ev.currentTarget);
   $("#b-gif").onclick = ev => pedirSalida("animacion", ev.currentTarget);
@@ -591,6 +728,7 @@ async function arrancar(lang) {
     if (ev.key === "Escape" && eligiendoPunto) modoPerfil(false);
   });
   accionesCapa(false);
+    $("#lst-nota").hidden = true;
 
   $("#sel-fecha").onchange = cargarNorma;
   $("#sel-param").onchange = aplicarParametro;

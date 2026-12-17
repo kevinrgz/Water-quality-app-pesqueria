@@ -51,6 +51,10 @@ def arranque(lang: str = Query("es")):
         "fechas": data.fechas(),
         "gee": {"ok": gee_ok, "detalle": gee_err,
                 "indices": textos.indices(lang),
+                "contexto": list(gee.CONTEXTO),
+                "oceano": list(gee.OCEANO),
+                "worldcover": textos.worldcover(lang),
+                "wc_colores": {str(c): f"#{h}" for c, h in gee.WORLDCOVER_CLASES},
                 "bbox": gee.BBOX_PESQUERIA},
     }
 
@@ -132,6 +136,29 @@ def animacion(indice: str = Query(...), inicio: str = Query(...),
     """GIF con un compuesto mensual del periodo."""
     try:
         return gee.animacion(indice, inicio, fin, _caja(bbox), nubes, fps)
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/contexto")
+def contexto(capa: str = Query(...), bbox: str | None = Query(None)):
+    """Capas de referencia: ocurrencia de agua y uso de suelo."""
+    try:
+        return gee.contexto(capa, _caja(bbox))
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/oceano")
+def oceano(capa: str = Query(...), anio: int = Query(..., ge=1982, le=2100),
+           mes: int = Query(..., ge=1, le=12)):
+    """Temperatura del mar, su anomalía y clorofila, mes a mes."""
+    try:
+        return gee.oceano(capa, anio, mes)
     except RuntimeError as e:
         raise HTTPException(503, str(e))
     except ValueError as e:

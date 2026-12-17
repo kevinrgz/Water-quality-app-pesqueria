@@ -146,6 +146,70 @@ Dos cosas que conviene saber al tocarlo:
 - La última página dice qué contiene el reporte y qué no. Un PDF se imprime y
   se defiende suelto, sin la pantalla al lado que lo explique.
 
+## Capas de contexto y de océano
+
+El visor ya no es solo del tramo. Dos grupos nuevos en el panel:
+
+**Contexto** (`GET /api/contexto`), recortado al área de estudio:
+
+- **JRC Global Surface Water** — porcentaje del tiempo con agua entre 1984 y
+  2021. Responde una pregunta que una sola fecha no puede: si el cauce que se
+  ve hoy es el de siempre.
+- **ESA WorldCover 2021** — uso de suelo, con leyenda de las once clases
+  traducidas. Se **remapea** a 0–10 en vez de estirar 10–100 linealmente sobre
+  once colores, porque los códigos de clase no están repartidos de forma
+  regular (95 y 100 van pegados) y el estiramiento le daba a alguna clase un
+  color interpolado que no es el suyo.
+
+**Océano y clima** (`GET /api/oceano`), mes a mes:
+
+- Temperatura del mar y su **anomalía** (NOAA OISST v2.1), y clorofila-a
+  (MODIS-Aqua, con VIIRS de respaldo), en logaritmo porque abarca tres órdenes
+  de magnitud.
+- Los meses del desplegable son los de la campaña, no un calendario entero: lo
+  que interesa es en qué condiciones se tomó cada muestreo.
+- Al elegir una de estas capas el mapa **se abre al Pacífico oriental** y
+  dibuja el recuadro de **Niño 3.4** (5°N–5°S, 170°O–120°O), que es de donde
+  sale el ONI de la sección de ENSO. Sin eso no se vería nada: el tramo está
+  tierra adentro y estas capas solo tienen dato sobre el mar. Al quitarla, el
+  mapa vuelve al tramo.
+
+## LST, y por qué va a 30 m
+
+`LST` es un índice más en el desplegable, pero **no sale de Sentinel-2**:
+Sentinel-2 no lleva banda térmica. Viene de la banda ST_B10 de Landsat 8/9
+Collection 2, con los coeficientes de escala de esa colección, y **a su
+resolución nativa de 30 m**. El panel lo declara: con LST puesto, la línea de
+información dice «Landsat 8/9 C2 L2 · 30 m», no la frase de la máscara QA60,
+que es de Sentinel-2 y aquí no interviene.
+
+**No se portó el afinado a 10 m que hace `app.py`**, y conviene explicar por
+qué. Ese código calcula:
+
+    LST_10m = LST_30m * (NDVI_10m / NDVI_30m)
+
+Multiplicar una temperatura **en grados Celsius** por un cociente no es una
+operación válida: el Celsius es una escala de intervalo, no de razón, y su
+cero es arbitrario. Los números que salen:
+
+| caso | LST 30 m | NDVI 10 m | NDVI 30 m | cociente | LST «afinada» |
+|---|---|---|---|---|---|
+| agua homogénea | 25.0 | −0.28 | −0.260 | 1.08 | 26.9 |
+| agua con orilla | 25.0 | 0.15 | −0.200 | −0.75 | **−18.7** |
+| borde, NDVI≈0 | 28.0 | −0.30 | 0.005 | −30.00 | **−840.0** |
+| vegetación dispar | 30.0 | 0.62 | 0.410 | 1.51 | 45.4 |
+
+El caso del borde viene del propio código: `safe_30m` fuerza el denominador a
+0.01 cuando el NDVI es casi cero, así que el cociente se dispara.
+
+Además, el método real de TsHARP **ajusta una regresión** entre temperatura y
+vegetación a resolución gruesa y la aplica a la fina con corrección de
+residuales; no multiplica. Y ni siquiera eso valdría aquí: el afinado térmico
+basado en NDVI se apoya en la relación temperatura–vegetación, **que no existe
+sobre el agua**, que es justo donde este trabajo mide.
+
+Treinta metros reales valen más que diez metros inventados.
+
 ## Perfil, GeoTIFF y GIF
 
 Tres salidas que parten del mismo compuesto que se está viendo, así que se
