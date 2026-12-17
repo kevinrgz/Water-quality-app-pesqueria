@@ -250,3 +250,26 @@ html, body { height: 100%; overflow: hidden; }
   font: var(--peso-reg) var(--t-micro)/1.6 var(--mono) !important;
   letter-spacing: 0.077em;
 }
+
+/* ── Controles de Earth Engine ───────────────────────────────────────────── */
+.campo-v { display: grid; gap: 6px; margin-bottom: var(--s15); }
+.campo-v > span:first-child {
+  display: flex; align-items: center; gap: 6px;
+  font: var(--peso-reg) var(--t-micro)/1.6 var(--mono);
+  letter-spacing: 0.077em; text-transform: uppercase; color: var(--acero);
+}
+.campo-v .cifra { font-weight: var(--peso-reg); color: var(--cian); }
+.campo-v input[type="range"] {
+  inline-size: 100%; block-size: 22px; accent-color: var(--cian); cursor: pointer;
+}
+
+/* La rampa de color de la capa: sin esto los valores del mapa no se pueden
+   leer, solo mirar. Se pinta con la misma paleta que pidio Earth Engine. */
+.rampa { block-size: 10px; border-radius: 2px; border: 1px solid var(--filete); }
+.rampa-ejes {
+  display: flex; justify-content: space-between; margin-top: 4px;
+  font: var(--peso-reg) var(--t-micro)/1.4 var(--mono);
+  letter-spacing: 0.077em; color: var(--acero);
+}
+#gee-info { margin-top: var(--s10); }
+#gee-info[data-cargando] { color: var(--cian); }

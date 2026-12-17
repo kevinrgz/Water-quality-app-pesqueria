@@ -75,6 +75,30 @@ El globo del héroe viene del héroe de la app de Streamlit. Encaja con el
 DESIGN.md casi literalmente, porque la firma de esa referencia es una esfera
 central con halo y un solo degradado radial detrás.
 
+## Earth Engine
+
+Las fórmulas de los índices, la máscara de nubes QA60 y las paletas están
+**copiadas de `app.py`**, no reescritas (`webapp/backend/gee.py`). Si el visor
+y la app de la tesis calcularan distinto el mismo NDWI, los dos números
+acabarían en la misma defensa sin cuadrar.
+
+Lo que cambia es el destino: `app.py` reduce la imagen a estadísticas zonales
+y miniaturas para el PDF; aquí se pide un mapa de teselas XYZ con
+`getMapId`, que es lo que deja encimar Sentinel-2 al mapa base sin descargar
+nada. Siempre compuesto **mediano** del periodo, no la escena más limpia: una
+sola fecha deja huecos donde QA60 quitó nubes, y un hueco en un visor se lee
+como «aquí no hay agua».
+
+Para encenderlo hace falta una de dos cosas en el entorno:
+
+- `GEE_SERVICE_ACCOUNT` + `GEE_CREDENTIALS` — la cuenta de servicio que ya usa
+  el despliegue de Streamlit.
+- `GEE_PROJECT` — el id de un proyecto de Google Cloud con Earth Engine
+  habilitado, usando las credenciales de usuario de la máquina.
+
+Sin ninguna de las dos el visor lo dice y sigue funcionando: todo lo demás
+sale del muestreo de campo.
+
 ## Estructura
 
     DESIGN.md          el sistema de diseño, tal como lo entrega UXKIN

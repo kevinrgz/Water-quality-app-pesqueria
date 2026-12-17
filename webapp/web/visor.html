@@ -55,9 +55,35 @@
       </label>
     </section>
 
-    <section class="grupo">
+    <section class="grupo" id="g-gee">
       <h2 class="rotulo" data-t="capas_gee">Capas de Earth Engine</h2>
-      <p class="nota" id="gee-nota"></p>
+      <p class="nota" id="gee-nota" hidden></p>
+
+      <div id="gee-controles" hidden>
+        <label class="campo-v">
+          <span data-t="capa_espectral">Capa espectral</span>
+          <select id="sel-indice" class="control"></select>
+        </label>
+        <label class="campo-v">
+          <span data-t="periodo">Periodo</span>
+          <select id="sel-periodo" class="control"></select>
+        </label>
+        <label class="campo-v">
+          <span><span data-t="nubes_max">Nubes máx.</span>
+                <b class="cifra" id="v-nubes">60</b>%</span>
+          <input type="range" id="sel-nubes" min="10" max="100" step="10" value="60">
+        </label>
+        <label class="campo-v" id="campo-opacidad" hidden>
+          <span><span data-t="opacidad">Opacidad</span>
+                <b class="cifra" id="v-opacidad">85</b>%</span>
+          <input type="range" id="sel-opacidad" min="0" max="100" step="5" value="85">
+        </label>
+        <p class="nota" id="gee-info" hidden></p>
+        <div id="gee-rampa" hidden>
+          <div class="rampa" id="rampa-barra"></div>
+          <div class="rampa-ejes"><span id="rampa-min"></span><span id="rampa-max"></span></div>
+        </div>
+      </div>
     </section>
 
     <section class="grupo crece">

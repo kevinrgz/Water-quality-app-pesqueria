@@ -32,6 +32,7 @@ const BASES = {
 
 let E = null, mapa = null, base = "satelite", estados = {}, elegida = null;
 let midiendo = false, medidos = [];
+let capaGEE = null, peticionGEE = 0;
 
 const idiomaInicial = () =>
   new URLSearchParams(location.search).get("lang")
@@ -96,6 +97,10 @@ function pintarCapas() {
               "text-allow-overlap": true },
     paint: { "text-color": "#ffffff", "text-halo-color": "#020a14",
              "text-halo-width": 1.5 } });
+
+  // El orden importa: la capa espectral se mete siempre debajo del cauce,
+  // porque la imagen es contexto y el dato de campo es lo que se consulta.
+  if (capaGEE) ponerCapaGEE(capaGEE);
 
   mapa.addSource("medida", { type: "geojson",
     data: { type: "FeatureCollection", features: [] } });
@@ -180,6 +185,81 @@ function elegir(id, volar = true) {
   if (volar && e) mapa.flyTo({ center: [e.lon, e.lat], zoom: Math.max(mapa.getZoom(), 12), speed: 0.9 });
 }
 
+// ── Capa espectral ──────────────────────────────────────────────────────────
+function quitarCapaGEE() {
+  if (mapa.getLayer("gee")) mapa.removeLayer("gee");
+  if (mapa.getSource("gee")) mapa.removeSource("gee");
+}
+
+function ponerCapaGEE(datos) {
+  quitarCapaGEE();
+  mapa.addSource("gee", { type: "raster", tiles: [datos.url], tileSize: 256 });
+  const op = +$("#sel-opacidad").value / 100;
+  // beforeId: por debajo del cauce. Si el cauce aun no existe, va al final y
+  // pintarCapas la volvera a colocar cuando toque.
+  mapa.addLayer({ id: "gee", type: "raster", source: "gee",
+                  paint: { "raster-opacity": op } },
+                mapa.getLayer("cauce-halo") ? "cauce-halo" : undefined);
+}
+
+function rampa(vis) {
+  const caja = $("#gee-rampa");
+  if (!vis.palette) { caja.hidden = true; return; }
+  caja.hidden = false;
+  $("#rampa-barra").style.background = `linear-gradient(90deg, ${vis.palette.join(",")})`;
+  $("#rampa-min").textContent = vis.min;
+  $("#rampa-max").textContent = vis.max;
+}
+
+async function pedirCapa() {
+  const indice = $("#sel-indice").value;
+  const info = $("#gee-info");
+  if (!indice) {
+    capaGEE = null; quitarCapaGEE();
+    info.hidden = true; $("#gee-rampa").hidden = true;
+    $("#campo-opacidad").hidden = true;
+    return;
+  }
+  // Cada peticion lleva numero: si el usuario cambia de indice mientras la
+  // anterior sigue en vuelo, la que llega tarde no debe pisar a la nueva.
+  const mia = ++peticionGEE;
+  info.hidden = false; info.toggleAttribute("data-cargando", true);
+  info.textContent = E.t.cargando;
+
+  const [ini, fin] = $("#sel-periodo").value.split("/");
+  try {
+    const d = await api("capa", { indice, inicio: ini, fin,
+                                  nubes: $("#sel-nubes").value,
+                                  bbox: E.gee.bbox.join(",") });
+    if (mia !== peticionGEE) return;
+    info.toggleAttribute("data-cargando", false);
+    if (d.vacio) {
+      capaGEE = null; quitarCapaGEE();
+      info.textContent = E.t.capa_vacia;
+      $("#gee-rampa").hidden = true; $("#campo-opacidad").hidden = true;
+      return;
+    }
+    capaGEE = d;
+    ponerCapaGEE(d);
+    $("#campo-opacidad").hidden = false;
+    rampa(d.vis);
+    info.textContent = `${d.escenas} ${E.t.escenas} · ${E.t.compuesto} · ` +
+                       `${E.t.bandas} ${d.bandas}`;
+  } catch (err) {
+    if (mia !== peticionGEE) return;
+    console.error(err);
+    info.toggleAttribute("data-cargando", false);
+    info.textContent = E.t.capa_error;
+    capaGEE = null; quitarCapaGEE();
+  }
+}
+
+// Un deslizador dispara decenas de eventos; cada uno seria un compuesto de
+// Sentinel-2. Se espera a que el usuario suelte.
+function aplazar(fn, ms = 450) {
+  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
 // ── Medición ────────────────────────────────────────────────────────────────
 const RADIO = 6371;
 function km(a, b) {
@@ -228,12 +308,34 @@ async function arrancar(lang) {
     location.href = u.toString();
   };
 
+  const ff = new Intl.DateTimeFormat(E.lang,
+    { year: "numeric", month: "short", day: "2-digit" });
+
   $("#gee-insignia").textContent = E.t.insignia_gee;
   $("#gee-insignia").toggleAttribute("data-off", !E.gee.ok);
   $("#gee-insignia").title = E.gee.ok ? E.t.gee_activo : E.t.gee_inactivo;
-  $("#gee-nota").textContent = E.gee.ok ? E.t.gee_activo : E.t.gee_falta;
 
-  const ff = new Intl.DateTimeFormat(E.lang, { year: "numeric", month: "short", day: "2-digit" });
+  if (E.gee.ok) {
+    $("#gee-controles").hidden = false;
+    $("#sel-indice").innerHTML =
+      `<option value="">${E.t.ninguna}</option>` +
+      Object.entries(E.gee.indices)
+        .map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+    // Los periodos salen de las fechas de muestreo: una ventana de 45 dias
+    // centrada en cada una, que es lo que da escenas suficientes para una
+    // mediana sin mezclar temporadas.
+    $("#sel-periodo").innerHTML = [...E.fechas].reverse().map(f => {
+      const d = new Date(f + "T00:00:00");
+      const a = new Date(d); a.setDate(a.getDate() - 22);
+      const b = new Date(d); b.setDate(b.getDate() + 23);
+      const iso = x => x.toISOString().slice(0, 10);
+      return `<option value="${iso(a)}/${iso(b)}">${ff.format(d)} ±22 d</option>`;
+    }).join("");
+  } else {
+    $("#gee-nota").hidden = false;
+    $("#gee-nota").textContent = E.t.gee_falta;
+  }
+
   $("#sel-fecha").innerHTML = [...E.fechas].reverse()
     .map(f => `<option value="${f}">${ff.format(new Date(f + "T00:00:00"))}</option>`).join("");
   $("#sel-param").innerHTML = Object.entries(E.params)
@@ -291,6 +393,19 @@ async function arrancar(lang) {
     const v = ev.target.checked ? "visible" : "none";
     for (const c of ["cauce", "cauce-halo"]) mapa.setLayoutProperty(c, "visibility", v);
   };
+  $("#sel-indice").onchange = pedirCapa;
+  $("#sel-periodo").onchange = pedirCapa;
+  const nubesAplazado = aplazar(pedirCapa);
+  $("#sel-nubes").oninput = ev => {
+    $("#v-nubes").textContent = ev.target.value;
+    if ($("#sel-indice").value) nubesAplazado();
+  };
+  $("#sel-opacidad").oninput = ev => {
+    $("#v-opacidad").textContent = ev.target.value;
+    if (mapa.getLayer("gee"))
+      mapa.setPaintProperty("gee", "raster-opacity", +ev.target.value / 100);
+  };
+
   $("#pd-cerrar").onclick = () => { $("#panel-der").hidden = true; elegida = null; refrescar(); };
   $("#t-ajustar").onclick = () => mapa.fitBounds(limites(), { padding: 90 });
   $("#t-medir").onclick = () => modoMedir(!midiendo);

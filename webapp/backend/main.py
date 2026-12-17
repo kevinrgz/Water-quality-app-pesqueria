@@ -12,31 +12,12 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import data, textos
+from . import data, gee, textos
 
 WEB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "web"))
 
 app = FastAPI(title="Calidad del Agua — Rio Pesqueria", docs_url="/api/docs",
               openapi_url="/api/openapi.json")
-
-
-def _gee() -> tuple[bool, str | None]:
-    """Earth Engine solo si el servidor trae credenciales en el entorno.
-
-    En local no las hay, y la app tiene que seguir funcionando sin ellas en vez
-    de reventar al arrancar: todo lo que sale del CSV de campo es independiente
-    de GEE.
-    """
-    sa = os.environ.get("GEE_SERVICE_ACCOUNT")
-    key = os.environ.get("GEE_CREDENTIALS")
-    if not sa or not key:
-        return False, "sin_credenciales"
-    try:
-        import ee
-        ee.Initialize(ee.ServiceAccountCredentials(sa, key_data=key))
-        return True, None
-    except Exception as e:  # noqa: BLE001 — el detalle se muestra tal cual
-        return False, f"{type(e).__name__}: {e}"
 
 
 @app.middleware("http")
@@ -56,7 +37,7 @@ async def sin_cache(request, call_next):
 @app.get("/api/arranque")
 def arranque(lang: str = Query("es")):
     """Todo lo que la primera pantalla necesita, en una sola peticion."""
-    gee_ok, gee_err = _gee()
+    gee_ok, gee_err = gee.disponible()
     res = data.resumen()
     return {
         "lang": lang if lang in textos.IDIOMAS else "es",
@@ -68,7 +49,9 @@ def arranque(lang: str = Query("es")):
         "resumen": res,
         "estaciones": data.estaciones(),
         "fechas": data.fechas(),
-        "gee": {"ok": gee_ok, "detalle": gee_err},
+        "gee": {"ok": gee_ok, "detalle": gee_err,
+                "indices": textos.indices(lang),
+                "bbox": gee.BBOX_PESQUERIA},
     }
 
 
@@ -86,9 +69,32 @@ def norma(fecha: str | None = None):
     return data.norma(fecha)
 
 
+@app.get("/api/capa")
+def capa(indice: str = Query(...), inicio: str = Query(...), fin: str = Query(...),
+         nubes: int = Query(60, ge=0, le=100),
+         bbox: str | None = Query(None, description="lon_min,lat_min,lon_max,lat_max")):
+    """Plantilla XYZ de un compuesto de Sentinel-2 para encimar al mapa base."""
+    caja = None
+    if bbox:
+        try:
+            caja = [float(v) for v in bbox.split(",")]
+            if len(caja) != 4:
+                raise ValueError
+        except ValueError:
+            raise HTTPException(400, "bbox debe ser lon_min,lat_min,lon_max,lat_max")
+    try:
+        return gee.teselas(indice, inicio, fin, nubes, caja)
+    except RuntimeError as e:
+        # Sin credenciales no es un error del cliente: es una capacidad que
+        # este servidor no tiene, y el visor ya sabe decirlo.
+        raise HTTPException(503, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @app.get("/api/salud")
 def salud():
-    gee_ok, gee_err = _gee()
+    gee_ok, gee_err = gee.disponible()
     return {"ok": True, "gee": gee_ok, "gee_detalle": gee_err,
             "textos_faltantes": textos.faltantes()}
 

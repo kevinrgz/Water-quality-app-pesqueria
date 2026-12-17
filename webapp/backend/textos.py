@@ -168,6 +168,30 @@ T: dict[str, dict[str, str]] = {
         "en": "Data: 2016-2019 field campaign · Copernicus Sentinel-2 (ESA) · NOAA OISST v2.1",
         "pt": "Dados: campanha de campo 2016-2019 · Copernicus Sentinel-2 (ESA) · "
               "NOAA OISST v2.1"},
+    "capa_espectral": {
+        "es": "Capa espectral", "en": "Spectral layer", "pt": "Camada espectral"},
+    "periodo": {"es": "Periodo", "en": "Period", "pt": "Período"},
+    "nubes_max": {
+        "es": "Nubes máx. por escena", "en": "Max cloud per scene",
+        "pt": "Nuvens máx. por cena"},
+    "opacidad": {"es": "Opacidad", "en": "Opacity", "pt": "Opacidade"},
+    "ninguna": {"es": "Ninguna", "en": "None", "pt": "Nenhuma"},
+    "cargando": {"es": "Pidiendo la capa…", "en": "Requesting the layer…",
+                 "pt": "A pedir a camada…"},
+    "capa_vacia": {
+        "es": "No hay escenas de Sentinel-2 en ese periodo con ese umbral de nubes.",
+        "en": "No Sentinel-2 scenes in that period at that cloud threshold.",
+        "pt": "Não há cenas Sentinel-2 nesse período com esse limiar de nuvens."},
+    "capa_error": {
+        "es": "Earth Engine no devolvió la capa.",
+        "en": "Earth Engine did not return the layer.",
+        "pt": "O Earth Engine não devolveu a camada."},
+    "escenas": {"es": "escenas", "en": "scenes", "pt": "cenas"},
+    "compuesto": {
+        "es": "Compuesto mediano con máscara de nubes QA60",
+        "en": "Median composite with QA60 cloud mask",
+        "pt": "Composto mediano com máscara de nuvens QA60"},
+    "bandas": {"es": "Bandas", "en": "Bands", "pt": "Bandas"},
     "idioma": {"es": "Idioma", "en": "Language", "pt": "Idioma"},
 
     # ── El visor ─────────────────────────────────────────────────────────
@@ -261,3 +285,25 @@ def faltantes() -> list[str]:
                 if not valores.get(idioma, "").strip():
                     malas.append(f"{etiqueta}.{clave}:{idioma}")
     return malas
+
+# Nombre de cada indice espectral. El nombre corto (NDWI, SABI) es el mismo en
+# todos lados porque es nomenclatura, no traduccion; lo que se traduce es que
+# mide cada uno.
+INDICE_T: dict[str, dict[str, str]] = {
+    "RGB":     {"es": "Color natural",         "en": "True colour",         "pt": "Cor natural"},
+    "NDWI":    {"es": "Agua (McFeeters)",      "en": "Water (McFeeters)",   "pt": "Água (McFeeters)"},
+    "MNDWI":   {"es": "Agua turbia (Xu)",      "en": "Turbid water (Xu)",   "pt": "Água turva (Xu)"},
+    "NDTI":    {"es": "Turbidez",              "en": "Turbidity",           "pt": "Turbidez"},
+    "NDCI":    {"es": "Clorofila red edge",    "en": "Red-edge chlorophyll","pt": "Clorofila red edge"},
+    "SABI":    {"es": "Floración algal",       "en": "Algal bloom",         "pt": "Floração de algas"},
+    "CDOM":    {"es": "Materia orgánica",      "en": "Organic matter",      "pt": "Matéria orgânica"},
+    "AWEInsh": {"es": "Extracción de agua",    "en": "Water extraction",    "pt": "Extração de água"},
+    "NDVI":    {"es": "Vegetación",            "en": "Vegetation",          "pt": "Vegetação"},
+    "EVI":     {"es": "Vegetación mejorada",   "en": "Enhanced vegetation", "pt": "Vegetação melhorada"},
+}
+
+
+def indices(lang: str) -> dict[str, str]:
+    """Nombre completo de cada indice en el idioma pedido."""
+    l = lang if lang in IDIOMAS else "es"
+    return {k: f"{k} · {v[l]}" if k != "RGB" else v[l] for k, v in INDICE_T.items()}
