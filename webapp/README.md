@@ -1,0 +1,43 @@
+# App nueva — Calidad del Agua, Río Pesquería
+
+Reemplazo de la app de Streamlit. Vive en su propia rama (`app-v2`) para que
+`main` siga siendo la app de Streamlit que ya está desplegada y que sirve de
+respaldo para la tesis. Las dos leen los mismos archivos de datos de la raíz
+del repositorio (`INDICES_completo.csv`, `modelo_rf_v3_meta.json`) y ninguna
+toca los archivos de la otra.
+
+## Por qué esta pila
+
+Un solo proceso de Python sirve la API y la página, así que basta un
+contenedor y una URL al desplegar, y toda la lógica que ya existe —Earth
+Engine, geopandas, reportlab— se reutiliza tal cual.
+
+El frontend es HTML, CSS y módulos de JavaScript escritos a mano, sin paso de
+compilación. No hay Node en la máquina de trabajo, y para una app de este
+tamaño el CSS directo da más libertad de diseño que un framework, no menos.
+
+## Correr en local
+
+    python -m uvicorn --app-dir webapp backend.main:app --port 8600 --reload
+
+Luego http://127.0.0.1:8600
+
+Earth Engine se activa solo si el servidor trae `GEE_SERVICE_ACCOUNT` y
+`GEE_CREDENTIALS` en el entorno. Sin ellas la app funciona igual: todo lo que
+sale del muestreo de campo es independiente de Earth Engine.
+
+## Estructura
+
+    backend/data.py    lectura del CSV, estaciones, series, semáforo NOM-001
+    backend/textos.py  es / en / pt — faltantes() falla si falta una traducción
+    backend/main.py    la API y los archivos estáticos
+    web/css/tokens.css el sistema de diseño
+    web/js/tramo.js    la barra del tramo: eje del río, selector y leyenda
+    web/js/grafica.js  series en SVG, sin librería
+
+## Pendiente
+
+- Capas de Earth Engine (Sentinel-2, índices espectrales, mapas de riesgo)
+- Carga del shapefile del área de estudio
+- Reportes en PDF
+- Sección ENSO

@@ -1,0 +1,84 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Sistema de diseño — Calidad del Agua, Río Pesquería
+
+   El mundo del que sale: la carta de un levantamiento hidrográfico. De ahí
+   vienen las cuatro cosas que presta y nada más — tipografía, paleta, densidad
+   y un movimiento propio.
+
+   La decisión que hace distinta a esta interfaz: cromo CÁLIDO sobre fondo FRÍO.
+   Un tablero oscuro suele ser frío sobre frío, y por eso todos se parecen. Aquí
+   el fondo es el agua y el cromo es el papel de la carta impresa, hueso. El
+   cian queda reservado para el dato (el río) y el semáforo para el estado, de
+   modo que ningún color hace dos trabajos.
+   ───────────────────────────────────────────────────────────────────────────*/
+
+:root {
+  /* Fondo: casi negro con sesgo verde-pizarra, no azul-negro */
+  --bg:        #0A0E11;
+  --bg-alt:    #0D1316;
+  --surface:   #111719;
+  --surface-2: #161E21;
+  --line:      #222B2F;
+  --line-fuerte: #324147;
+
+  /* Texto. El hueso solo en títulos y cromo; el cuerpo queda neutro para leer */
+  --ink:       #E4EAEC;
+  --ink-2:     #97A3A7;
+  --ink-3:     #68757A;
+  --hueso:     #D9C9A3;
+  --hueso-tenue: #8C8269;
+
+  /* El dato: el río */
+  --agua:      #49C3DD;
+  --agua-baja: #1E5F6E;
+
+  /* Estado. Solo donde significa algo */
+  --cumple:    #5FB98C;
+  --vigila:    #E3B341;
+  --excede:    #E0624B;
+
+  /* Tipografía: una familia, tres oficios */
+  --display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --texto:   "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --dato:    "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Escala. Fluida entre 390 y 1440 */
+  --t-display: clamp(2.3rem, 1.1rem + 3.6vw, 4.1rem);
+  --t-h2:      clamp(1.5rem, 1.05rem + 1.4vw, 2.1rem);
+  --t-h3:      1.0625rem;
+  --t-cuerpo:  1rem;
+  --t-chico:   0.875rem;
+  --t-micro:   0.75rem;
+
+  /* Densidad de instrumento: la escala va de 4 en 4 */
+  --e1: 4px;  --e2: 8px;  --e3: 12px; --e4: 16px;
+  --e5: 24px; --e6: 32px; --e7: 48px; --e8: 72px; --e9: 104px;
+
+  --radio: 4px;
+  --borde: 1px solid var(--line);
+
+  /* El cabezal es fijo; todo lo que ancla debe descontarlo */
+  --cabezal: 56px;
+
+  /* Movimiento: una salida exponencial, no la curva de fábrica */
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 140ms;
+  --medio:  320ms;
+  --lento:  720ms;
+
+  --ancho: 1240px;
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+}
+
+/* Las superficies del navegador también se visten: sin esto la selección, el
+   cursor de texto y las barras salen con el gris de fábrica y delatan la página */
+::selection { background: color-mix(in oklab, var(--agua) 34%, transparent); color: #fff; }
+:root { accent-color: var(--agua); caret-color: var(--agua); color-scheme: dark; }
+* { scrollbar-color: var(--line-fuerte) transparent; scrollbar-width: thin; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--line-fuerte); border-radius: 99px;
+  border: 3px solid var(--bg);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--hueso-tenue); }
+*::-webkit-scrollbar-track { background: transparent; }

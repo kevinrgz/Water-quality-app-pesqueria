@@ -1,0 +1,351 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Calidad del Agua — Río Pesquería
+   ───────────────────────────────────────────────────────────────────────────*/
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--t-cuerpo)/1.6 var(--texto);
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 { font-family: var(--display); font-weight: 500; margin: 0;
+             text-wrap: balance; letter-spacing: -0.012em; }
+h1 { font-size: var(--t-display); line-height: 1.04; letter-spacing: -0.028em; }
+h2 { font-size: var(--t-h2);      line-height: 1.12; letter-spacing: -0.018em; }
+h3 { font-size: var(--t-h3);      line-height: 1.3; }
+p  { margin: 0; text-wrap: pretty; }
+
+/* El número siempre alineado por columna: es dato, no texto */
+.dato, table, input, select, time, .km, .cifra-n {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+a { color: inherit; }
+
+/* El anillo de foco se ve siempre y nunca queda debajo del cabezal fijo */
+:focus-visible {
+  outline: 2px solid var(--agua);
+  outline-offset: 2px;
+  border-radius: 2px;
+  scroll-margin-top: calc(var(--cabezal) + var(--e5));
+}
+:focus:not(:focus-visible) { outline: none; }
+
+.saltar {
+  position: fixed; inset-inline-start: var(--e3); top: var(--e3);
+  z-index: 200; padding: var(--e2) var(--e4);
+  background: var(--surface); border: 1px solid var(--agua);
+  border-radius: var(--radio); font-size: var(--t-chico);
+  transform: translateY(-200%);
+}
+.saltar:focus { transform: none; }
+
+.wrap { width: min(100% - var(--e5) * 2, var(--ancho)); margin-inline: auto; }
+
+/* Rótulo de instrumento: versalitas monoespaciadas. No es un «eyebrow» sobre un
+   título — nombra ejes, columnas y controles, que es su oficio */
+.rotulo {
+  font: 500 var(--t-micro)/1 var(--dato);
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--hueso-tenue);
+}
+
+/* ── Cabezal ─────────────────────────────────────────────────────────────── */
+.cabezal {
+  position: fixed; inset: 0 0 auto 0; z-index: 100;
+  height: var(--cabezal);
+  display: flex; align-items: center; gap: var(--e5);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-bottom: var(--borde);
+}
+@supports (backdrop-filter: blur(1px)) {
+  /* El desenfoque está aquí por una razón concreta: el contenido pasa por
+     debajo de la barra al hacer scroll y tiene que seguir legible */
+  .cabezal { backdrop-filter: blur(12px) saturate(140%); }
+}
+.cabezal > .wrap { display: flex; align-items: center; gap: var(--e5); width: min(100% - var(--e5)*2, var(--ancho)); }
+
+.marca { display: flex; align-items: baseline; gap: var(--e2); text-decoration: none; }
+.marca b { font: 500 0.95rem/1 var(--display); color: var(--hueso); letter-spacing: -0.01em; }
+.marca span { font: 400 var(--t-micro)/1 var(--dato); color: var(--ink-3);
+              letter-spacing: 0.08em; text-transform: uppercase; }
+
+.nav { display: flex; gap: var(--e5); margin-inline-start: auto; }
+.nav a {
+  position: relative; padding-block: var(--e2);
+  font-size: var(--t-chico); color: var(--ink-2); text-decoration: none;
+  transition: color var(--rapido) var(--salida);
+}
+.nav a::after {
+  content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 1px;
+  background: var(--hueso);
+  transition: right var(--medio) var(--salida);
+}
+.nav a:hover, .nav a[aria-current="true"] { color: var(--ink); }
+.nav a:hover::after, .nav a[aria-current="true"]::after { right: 0; }
+
+.idioma {
+  appearance: none; background: transparent; color: var(--ink-2);
+  border: var(--borde); border-radius: var(--radio);
+  padding: var(--e1) var(--e5) var(--e1) var(--e2);
+  font: 500 var(--t-micro)/1.6 var(--dato);
+  letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%),
+                    linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position: right 12px center, right 7px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  transition: border-color var(--rapido) var(--salida), color var(--rapido) var(--salida);
+}
+.idioma:hover { border-color: var(--line-fuerte); color: var(--ink); }
+.idioma option { background: var(--surface); color: var(--ink); }
+
+/* ── Secciones ───────────────────────────────────────────────────────────── */
+main { padding-top: var(--cabezal); }
+section { padding-block: var(--e9); border-top: var(--borde); }
+section:first-child { border-top: 0; }
+section[id] { scroll-margin-top: var(--cabezal); }
+
+.sec-cab { max-width: 58ch; margin-bottom: var(--e7); }
+.sec-cab p { margin-top: var(--e3); color: var(--ink-2); }
+
+/* ── Primera pantalla ────────────────────────────────────────────────────── */
+.hero {
+  min-height: calc(100svh - var(--cabezal));
+  display: grid; grid-template-rows: 1fr auto;
+  gap: var(--e7); padding-block: var(--e7) var(--e6);
+}
+.hero-texto { align-self: center; max-width: 21ch; }
+.hero h1 { max-width: 15ch; }
+.hero-entrada { margin-top: var(--e5); max-width: 62ch; color: var(--ink-2);
+                font-size: 1.0625rem; }
+.hero-cols { display: grid; gap: var(--e7); align-items: center;
+             grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.hero-texto { max-width: none; }
+
+.acciones { display: flex; flex-wrap: wrap; gap: var(--e3); margin-top: var(--e6); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: var(--e2);
+  min-height: 44px; padding: 0 var(--e5);
+  border: 1px solid var(--hueso); border-radius: var(--radio);
+  background: var(--hueso); color: #10181B;
+  font: 500 var(--t-chico)/1 var(--texto); text-decoration: none; cursor: pointer;
+  transition: transform var(--rapido) var(--salida),
+              background var(--rapido) var(--salida),
+              box-shadow var(--rapido) var(--salida);
+}
+.btn:hover { background: #E8DCBD; border-color: #E8DCBD;
+             transform: translateY(-1px); box-shadow: var(--sombra); }
+.btn:active { transform: translateY(0); }
+.btn--linea { background: transparent; color: var(--ink); border-color: var(--line-fuerte); }
+.btn--linea:hover { background: var(--surface-2); border-color: var(--hueso-tenue);
+                    color: var(--ink); }
+
+/* Cifras duras de la primera pantalla. No es la plantilla del número gigante:
+   son cuatro lecturas del mismo instrumento, al mismo tamaño, en una fila */
+.cifras {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: var(--borde); border-radius: var(--radio); overflow: hidden;
+}
+.cifras div { padding: var(--e4) var(--e5); border-inline-start: var(--borde); }
+.cifras div:first-child { border-inline-start: 0; }
+.cifra-n { font: 500 1.5rem/1 var(--dato); color: var(--hueso); letter-spacing: -0.02em; }
+.cifras .rotulo { display: block; margin-top: var(--e2); }
+.cifras .periodo { color: var(--ink-2); font: 400 var(--t-chico)/1 var(--dato); }
+
+/* ── El movimiento propio: la barra del tramo ────────────────────────────── */
+/* Las siete estaciones caen en su kilómetro real, no repartidas a ojo. Es a la
+   vez el eje del río, el selector de estación y la leyenda del mapa. */
+.tramo { position: relative; }
+.tramo-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.tramo-cauce { fill: none; stroke: var(--agua-baja); stroke-width: 2; }
+.tramo-cauce-vivo {
+  fill: none; stroke: var(--agua); stroke-width: 2; stroke-linecap: round;
+}
+.tramo-eje { stroke: var(--line); stroke-width: 1; }
+.tramo-tick { stroke: var(--line-fuerte); stroke-width: 1; }
+.tramo-km { fill: var(--ink-3); font: 400 10px var(--dato); }
+
+.est { cursor: pointer; }
+.est-halo { fill: none; stroke: var(--agua); stroke-width: 1; opacity: 0; }
+.est-punto { fill: var(--bg); stroke: var(--agua); stroke-width: 2;
+             transition: r var(--rapido) var(--salida), fill var(--rapido) var(--salida); }
+.est-nom { fill: var(--ink-2); font: 500 11px var(--dato); letter-spacing: 0.06em; }
+.est:hover .est-punto { r: 7; fill: var(--agua-baja); }
+.est:hover .est-nom { fill: var(--ink); }
+.est[aria-checked="true"] .est-punto { fill: var(--hueso); stroke: var(--hueso); r: 7; }
+.est[aria-checked="true"] .est-nom { fill: var(--hueso); }
+.est[aria-checked="true"] .est-halo { opacity: 1; stroke: var(--hueso); }
+.est:focus-visible { outline: none; }
+.est:focus-visible .est-halo { opacity: 1; stroke: var(--agua); stroke-dasharray: 2 2; }
+
+.tramo-extremos { display: flex; justify-content: space-between; margin-top: var(--e3); }
+
+/* La entrada: el cauce se dibuja una vez al cargar y las estaciones aparecen
+   detrás, de aguas arriba a aguas abajo. Es el único momento autoral */
+@media (prefers-reduced-motion: no-preference) {
+  .tramo[data-entra] .tramo-cauce-vivo {
+    stroke-dasharray: var(--largo); stroke-dashoffset: var(--largo);
+    animation: trazar 1400ms var(--salida) 120ms forwards;
+  }
+  /* Solo opacidad: animar transform pisaria el atributo transform del SVG,
+     que es justo lo que coloca a cada estacion en su kilometro */
+  .tramo[data-entra] .est { opacity: 0; animation: surgir 460ms var(--salida) forwards; }
+}
+@keyframes trazar { to { stroke-dashoffset: 0; } }
+@keyframes surgir { to { opacity: 1; } }
+
+/* ── Panel de estación ───────────────────────────────────────────────────── */
+.panel {
+  border: var(--borde); border-radius: var(--radio);
+  background: var(--surface); box-shadow: var(--sombra);
+}
+.panel-cab {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--e4); padding: var(--e4) var(--e5); border-bottom: var(--borde);
+}
+.panel-cuerpo { padding: var(--e5); }
+
+.tramo-grid { display: grid; gap: var(--e5);
+              grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .tramo-grid { grid-template-columns: 1fr; } }
+
+/* La fila de la estacion elegida: tinte y borde completo, nunca una barra a un
+   solo lado, que es el tic de tablero que este sistema evita */
+tbody tr[aria-selected="true"] th, tbody tr[aria-selected="true"] td {
+  background: color-mix(in srgb, var(--hueso) 9%, transparent);
+  color: var(--ink);
+}
+tbody tr[aria-selected="true"] th { color: var(--hueso); }
+tbody tr.clicable { cursor: pointer; }
+
+.ficha { display: grid; gap: var(--e4) var(--e5);
+         grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.ficha dt { margin: 0; }
+.ficha dd { margin: var(--e1) 0 0; font: 500 0.95rem/1.3 var(--dato); color: var(--ink); }
+
+/* ── Controles ───────────────────────────────────────────────────────────── */
+.controles { display: flex; flex-wrap: wrap; gap: var(--e4); align-items: flex-end;
+             margin-bottom: var(--e5); }
+.campo { display: flex; flex-direction: column; gap: var(--e2); min-width: 180px; }
+.campo select {
+  appearance: none; min-height: 40px; padding: 0 var(--e6) 0 var(--e3);
+  background: var(--surface-2); color: var(--ink);
+  border: var(--borde); border-radius: var(--radio);
+  font: 400 var(--t-chico)/1 var(--texto); cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+                    linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position: right 16px center, right 11px center;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+  transition: border-color var(--rapido) var(--salida);
+}
+.campo select:hover { border-color: var(--line-fuerte); }
+.campo select option { background: var(--surface); }
+
+/* ── Gráfica ─────────────────────────────────────────────────────────────── */
+.gfx { display: block; width: 100%; height: auto; }
+.gfx-eje      { stroke: var(--line); stroke-width: 1; }
+.gfx-rejilla  { stroke: var(--line); stroke-width: 1; stroke-dasharray: 1 5; }
+.gfx-rotulo   { fill: var(--ink-3); font: 400 10px var(--dato); }
+.gfx-linea    { fill: none; stroke: var(--agua); stroke-width: 1.75;
+                stroke-linejoin: round; stroke-linecap: round; }
+.gfx-area     { fill: var(--agua); opacity: 0.07; }
+.gfx-punto    { fill: var(--bg); stroke: var(--agua); stroke-width: 1.5; }
+.gfx-limite   { stroke: var(--vigila); stroke-width: 1; stroke-dasharray: 5 4; }
+.gfx-limite-t { fill: var(--vigila); font: 500 10px var(--dato); }
+.gfx-vacio    { fill: var(--ink-3); font: 400 13px var(--texto); }
+
+/* ── Matriz de la norma ──────────────────────────────────────────────────── */
+.tabla-env { overflow-x: auto; border: var(--borde); border-radius: var(--radio); }
+table { border-collapse: collapse; width: 100%; font-size: var(--t-chico); }
+thead th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--surface-2); text-align: start; white-space: nowrap;
+  padding: var(--e3) var(--e4); border-bottom: var(--borde);
+  font: 500 var(--t-micro)/1.4 var(--dato);
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--hueso-tenue);
+}
+tbody th {
+  text-align: start; white-space: nowrap; font-weight: 400;
+  padding: var(--e3) var(--e4); color: var(--ink-2);
+  border-bottom: var(--borde); border-inline-end: var(--borde);
+}
+tbody td {
+  padding: var(--e3) var(--e4); border-bottom: var(--borde);
+  font-family: var(--dato); color: var(--ink); white-space: nowrap;
+}
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td, tbody tr:hover th { background: var(--surface-2); }
+
+.marca-estado {
+  display: inline-flex; align-items: center; gap: var(--e2);
+}
+.marca-estado::before {
+  content: ""; inline-size: 7px; block-size: 7px; border-radius: 1px;
+  background: var(--c, var(--ink-3));
+}
+[data-estado="cumple"]     { --c: var(--cumple); }
+[data-estado="vigilancia"] { --c: var(--vigila); }
+[data-estado="excede"]     { --c: var(--excede); }
+[data-estado="sin_norma"]  { --c: var(--line-fuerte); }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: var(--e5); margin-top: var(--e4); }
+.leyenda span { font-size: var(--t-micro); color: var(--ink-2); }
+
+/* ── Estados ─────────────────────────────────────────────────────────────── */
+.cargando { color: var(--ink-3); font: 400 var(--t-chico)/1 var(--dato);
+            letter-spacing: 0.1em; text-transform: uppercase; }
+.vacio { padding: var(--e7) var(--e5); text-align: center; color: var(--ink-3); }
+/* [hidden] tiene que ganarle al display del propio aviso, o la regla de la hoja
+   de estilos pisa la del navegador y el aviso se queda a la vista */
+.aviso[hidden] { display: none; }
+.aviso {
+  display: inline-flex; align-items: center; gap: var(--e2);
+  padding: var(--e2) var(--e3); border: var(--borde); border-radius: var(--radio);
+  font: 400 var(--t-micro)/1.5 var(--dato); color: var(--ink-2);
+}
+
+/* ── Pie ─────────────────────────────────────────────────────────────────── */
+.pie { padding-block: var(--e7); border-top: var(--borde); color: var(--ink-3);
+       font-size: var(--t-chico); }
+.pie p + p { margin-top: var(--e2); }
+
+/* ── Angosto ─────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .hero-cols { grid-template-columns: 1fr; }
+  .cifras { grid-template-columns: repeat(2, 1fr); }
+  .cifras div:nth-child(3) { border-inline-start: 0; }
+  .cifras div:nth-child(n+3) { border-top: var(--borde); }
+}
+@media (max-width: 620px) {
+  :root { --e9: 64px; --e8: 48px; --e7: 32px; }
+  .nav { display: none; }
+  /* En la barra angosta el subtitulo cede el sitio al selector de idioma, que
+     si no corta el nombre del idioma a media palabra */
+  .marca { flex-wrap: nowrap; }
+  .marca span { display: none; }
+  .marca b { white-space: nowrap; }
+  .cabezal > .wrap { gap: var(--e3); justify-content: space-between; }
+  .acciones .btn { flex: 1 1 100%; justify-content: center; }
+  .cifras { grid-template-columns: 1fr; }
+  .cifras div { border-inline-start: 0; border-top: var(--borde); }
+  .cifras div:first-child { border-top: 0; }
+}
+
+/* Para lectores de pantalla: presente en el arbol, fuera de la pantalla */
+.solo-lector {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}

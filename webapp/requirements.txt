@@ -1,0 +1,16 @@
+# Sin versiones fijas salvo donde hace falta: el servidor elige la version de
+# Python y anclar paquetes viejos obliga a compilarlos desde cero.
+fastapi
+uvicorn[standard]
+pandas
+numpy
+earthengine-api
+geopandas
+pyogrio
+shapely
+pyproj
+scipy
+matplotlib
+Pillow
+reportlab
+imageio
