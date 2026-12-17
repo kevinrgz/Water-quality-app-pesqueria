@@ -217,6 +217,11 @@ T: dict[str, dict[str, str]] = {
         "pt": "Shapefile em .zip, GeoJSON, KML ou GeoPackage. Máx. 25 MB."},
     "area_tramo": {
         "es": "Tramo muestreado", "en": "Sampled reach", "pt": "Trecho amostrado"},
+    "area_vista": {"es": "Usar lo que estoy viendo",
+                   "en": "Use what I'm looking at",
+                   "pt": "Usar o que estou vendo"},
+    "area_vista_nombre": {"es": "Vista del mapa", "en": "Map view",
+                          "pt": "Vista do mapa"},
     "area_quitar": {
         "es": "Quitar el área", "en": "Remove the area", "pt": "Remover a área"},
     "area_partes": {"es": "partes", "en": "parts", "pt": "partes"},

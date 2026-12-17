@@ -209,6 +209,23 @@ El selector vive en `web/js/reporte.js` y lo usan la portada y el visor. El
 visor manda además su `bbox`, para que las cifras de contexto sean del área
 que se esté viendo y no del tramo por defecto.
 
+## Funciona en cualquier parte, no solo en el Pesquería
+
+Las capas de Earth Engine, sus índices y las cifras del área salen del **bbox
+que se le pase**, y todas las colecciones que usa son globales. Comprobado
+contra el servicio real: Guadalajara, Cancún, Xochimilco, el lago Titicaca en
+Perú y el delta del Ebro en España devuelven imágenes y estadísticas propias.
+
+Lo que faltaba no era el backend sino **la puerta de entrada**: para mirar su
+propio municipio había que fabricar antes un shapefile, y eso deja fuera a
+quien no sabe hacerlo — justo a quien más le serviría. El botón **«Usar lo que
+estoy viendo»** toma como área lo que haya en pantalla.
+
+Lo que sigue siendo del Pesquería, y tiene que serlo, son los **datos de
+campo**: las 7 estaciones, los 14 parámetros y las 19 fechas se midieron allí.
+El semáforo NOM-001 y las series son de esa campaña. El satélite es de
+cualquiera; las muestras, no.
+
 ## Periodo libre
 
 El periodo son **dos fechas**, como en Copernicus, no un desplegable de

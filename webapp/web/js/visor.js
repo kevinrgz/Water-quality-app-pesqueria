@@ -259,6 +259,39 @@ async function subirArea(archivo) {
   }
 }
 
+// Tomar como area lo que se ve en pantalla. Sin esto, para mirar su propio
+// municipio hay que fabricar un shapefile primero, y eso deja fuera a
+// cualquiera que no sepa hacerlo — justo a quien mas le serviria la
+// herramienta. Earth Engine ya responde en cualquier parte del mundo; lo que
+// faltaba era la puerta de entrada.
+function areaDeLaVista() {
+  const b = mapa.getBounds();
+  const [o, s_, e, n] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+  const anillo = [[o, s_], [e, s_], [e, n], [o, n], [o, s_]];
+  // Area del rectangulo por la formula del coseno de la latitud media: no
+  // hace falta precision geodesica para una cifra que solo orienta.
+  const latMedia = (s_ + n) / 2 * Math.PI / 180;
+  const km2 = Math.abs((e - o) * 111.32 * Math.cos(latMedia)) *
+              Math.abs((n - s_) * 110.57);
+  areaSubida = {
+    nombre: E.t.area_vista_nombre,
+    bbox: [o, s_, e, n],
+    area_km2: Math.round(km2 * 10) / 10,
+    vertices: 4, partes: 1,
+    geojson: { type: "FeatureCollection", features: [{
+      type: "Feature", properties: {},
+      geometry: { type: "Polygon", coordinates: [anillo] } }] },
+  };
+  pintarArea();
+  $("#area-actual").textContent = areaSubida.nombre;
+  const info = $("#area-info");
+  info.hidden = false; info.removeAttribute("data-mal");
+  info.textContent = textoArea(areaSubida);
+  $("#area-quitar").hidden = false;
+  $("#sel-area").value = "";
+  if ($("#sel-indice") && $("#sel-indice").value) pedirCapa();
+}
+
 function quitarArea() {
   areaSubida = null;
   pintarArea();
@@ -937,6 +970,7 @@ async function arrancar(lang) {
     if (f) subirArea(f);
   };
   $("#area-quitar").onclick = quitarArea;
+  $("#area-vista").onclick = areaDeLaVista;
 
   $("#pd-cerrar").onclick = () => { $("#panel-der").hidden = true; elegida = null; refrescar(); };
   $("#t-ajustar").onclick = () => mapa.fitBounds(limitesActuales(), { padding: 60 });
