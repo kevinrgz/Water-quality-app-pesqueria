@@ -120,8 +120,10 @@ export function grafica(puntos, opc = {}) {
   if (opc.limite != null) {
     const y = py(opc.limite);
     svg.append(el("line", { class: "gfx-limite", x1: M.i, x2: W - M.r, y1: y, y2: y }));
+    // La etiqueta va al inicio del eje: al final suele caer encima de la
+    // serie, que es justo lo que hay que poder comparar contra la regla.
     svg.append(el("text", {
-      class: "gfx-limite-t", x: W - M.r, y: y - 6, "text-anchor": "end",
+      class: "gfx-limite-t", x: M.i + 6, y: y - 7, "text-anchor": "start",
     }, `${opc.limiteTexto || ""} ${opc.limite} ${opc.unidad || ""}`.trim()));
   }
 

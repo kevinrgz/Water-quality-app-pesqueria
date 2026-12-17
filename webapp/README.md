@@ -26,8 +26,30 @@ Earth Engine se activa solo si el servidor trae `GEE_SERVICE_ACCOUNT` y
 `GEE_CREDENTIALS` en el entorno. Sin ellas la app funciona igual: todo lo que
 sale del muestreo de campo es independiente de Earth Engine.
 
+## El sistema de diseño
+
+Sale de `DESIGN.md` (referencia «Ameba»): azul medianoche, Signal Blue como
+única acción rellena, Arc Cyan solo atmosférico, filetes de 1px y nunca
+sombras, radios de 4 y 8px, titulares en peso 300 con tracking negativo e IBM
+Plex Mono para todo lo que genera la máquina.
+
+Dos puntos donde el documento roza con el dominio y cómo se resolvieron, con
+la razón escrita en `web/css/tokens.css`:
+
+- El semáforo de la NOM-001 necesita verde, ámbar y rojo. No es identidad de
+  marca sino estado, y el propio documento los admite como tintes desaturados
+  en su componente «Status Pill».
+- El texto secundario que el documento fija sobre oscuro (#6b6b83) da 3.8:1 y
+  el mínimo legible es 4.5:1. Se usa el siguiente tono de la misma paleta,
+  Mist (#8185a0), que da 5.4:1.
+
+La página sigue su modelo de dos registros: bandas oscuras de ambiente para
+el héroe y el tramo, y bandas claras donde se ve el producto de verdad — las
+series y la matriz de la norma.
+
 ## Estructura
 
+    DESIGN.md          el sistema de diseño, tal como lo entrega UXKIN
     backend/data.py    lectura del CSV, estaciones, series, semáforo NOM-001
     backend/textos.py  es / en / pt — faltantes() falla si falta una traducción
     backend/main.py    la API y los archivos estáticos

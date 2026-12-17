@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calidad del Agua — Río Pesquería</title>
 <meta name="description" content="Siete estaciones de muestreo sobre el Río Pesquería, catorce parámetros de calidad del agua y las imágenes Sentinel-2 que cubren cada fecha. UANL, Facultad de Ingeniería Civil, Departamento de Geomática.">
-<meta name="theme-color" content="#0A0E11">
+<meta name="theme-color" content="#00052e">
 <meta property="og:title" content="Calidad del Agua — Río Pesquería">
 <meta property="og:description" content="Calidad del agua medida en campo y extendida con Sentinel-2 a lo largo de 34 km del Río Pesquería.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230A0E11'/%3E%3Cpath d='M2 10c2-3 4 2 6-1s4 2 6-1' stroke='%2349C3DD' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2300052e'/%3E%3Cpath d='M2 10c2-3 4 2 6-1s4 2 6-1' stroke='%2334fcff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Inter:wght@300;400;700&display=swap">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
 </head>
@@ -27,29 +27,26 @@
       <span data-t="marca_sub">Río Pesquería</span>
     </a>
     <nav class="nav" aria-label="Secciones">
-      <a href="#tramo"  data-t="nav_tramo">El tramo</a>
-      <a href="#series" data-t="nav_series">Series</a>
-      <a href="#norma"  data-t="nav_norma">Norma</a>
+      <a href="#tramo"    data-t="nav_tramo">El tramo</a>
+      <a href="#series"   data-t="nav_series">Series</a>
+      <a href="#norma"    data-t="nav_norma">Norma</a>
       <a href="#satelite" data-t="nav_satelite">Satélite</a>
     </nav>
-    <label class="campo" style="min-width:0">
-      <span class="rotulo" hidden data-t="idioma">Idioma</span>
-      <select class="idioma" id="idioma" aria-label="Idioma"></select>
-    </label>
+    <select class="idioma" id="idioma" aria-label="Idioma"></select>
   </div>
 </header>
 
 <main id="contenido">
 
-  <!-- Primera pantalla ------------------------------------------------- -->
-  <section id="inicio" class="hero">
+  <!-- Banda oscura: ambiente ------------------------------------------- -->
+  <section id="inicio" class="hero oscuro">
     <div class="wrap hero-cols">
-      <div class="hero-texto">
+      <div>
         <h1 data-t="hero_h1">…</h1>
         <p class="hero-entrada" data-t="hero_entrada"></p>
         <div class="acciones">
           <a class="btn" href="#tramo" data-t="hero_accion">Ver el tramo</a>
-          <a class="btn btn--linea" href="#satelite" data-t="hero_accion_2">Leer el método</a>
+          <a class="btn btn--texto" href="#satelite" data-t="hero_accion_2">Leer el método</a>
         </div>
       </div>
       <div class="tramo" id="tramo-hero" data-entra></div>
@@ -59,32 +56,29 @@
     </div>
   </section>
 
-  <!-- El tramo ---------------------------------------------------------- -->
-  <section id="tramo">
+  <section id="tramo" class="oscuro">
     <div class="wrap">
       <div class="sec-cab">
         <h2 data-t="tramo_h2">El tramo muestreado</h2>
         <p data-t="tramo_texto"></p>
       </div>
       <div class="tramo-grid">
-        <div class="tabla-env">
-          <table id="tabla-est"></table>
-        </div>
+        <div class="tabla-env"><table id="tabla-est"></table></div>
         <div class="panel">
           <div class="panel-cab">
             <h3 id="est-titulo">…</h3>
             <span class="rotulo" id="est-km"></span>
           </div>
-          <div class="panel-cuerpo">
-            <dl class="ficha" id="est-ficha"></dl>
-          </div>
+          <div class="panel-cuerpo"><dl class="ficha" id="est-ficha"></dl></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Series ------------------------------------------------------------ -->
-  <section id="series">
+  <!-- El paso al registro claro: donde se ve el producto de verdad ------ -->
+  <div class="transicion" aria-hidden="true"></div>
+
+  <section id="series" class="claro">
     <div class="wrap">
       <div class="sec-cab">
         <h2 data-t="series_h2">Cómo cambia cada parámetro</h2>
@@ -109,8 +103,7 @@
     </div>
   </section>
 
-  <!-- Norma -------------------------------------------------------------- -->
-  <section id="norma">
+  <section id="norma" class="claro">
     <div class="wrap">
       <div class="sec-cab">
         <h2 data-t="norma_h2">Cumplimiento por estación</h2>
@@ -123,26 +116,25 @@
         </label>
       </div>
       <div class="tabla-env" id="norma-env">
-        <p class="cargando" style="padding:var(--e5)" data-t="cargando">Cargando</p>
+        <p class="cargando" style="padding:var(--s20)" data-t="cargando">Cargando</p>
       </div>
       <div class="leyenda" id="leyenda"></div>
     </div>
   </section>
 
-  <!-- Satélite ----------------------------------------------------------- -->
-  <section id="satelite">
+  <section id="satelite" class="oscuro">
     <div class="wrap">
       <div class="sec-cab">
         <h2 data-t="sat_h2">La imagen que acompaña cada muestra</h2>
         <p data-t="sat_texto"></p>
       </div>
-      <p class="aviso" id="gee-estado"></p>
+      <p class="aviso punto-estado" id="gee-estado"></p>
     </div>
   </section>
 
 </main>
 
-<footer class="pie">
+<footer class="pie oscuro">
   <div class="wrap">
     <p data-t="pie_inst"></p>
     <p data-t="pie_fuentes"></p>

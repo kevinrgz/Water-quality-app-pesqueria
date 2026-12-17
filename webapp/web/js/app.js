@@ -39,10 +39,9 @@ function pintarCifras() {
   ].map(([n, et]) =>
     `<div><span class="cifra-n">${n}</span><span class="rotulo">${et}</span></div>`
   ).join("");
-  $("#cifras").insertAdjacentHTML("beforeend", "");
-  $("#satelite .aviso").textContent = E.gee.ok ? E.t.gee_activo : E.t.gee_inactivo;
-  $("#satelite .aviso").dataset.estado = E.gee.ok ? "cumple" : "sin_norma";
-  $("#satelite .aviso").classList.add("marca-estado");
+  const gee = $("#gee-estado");
+  gee.textContent = E.gee.ok ? E.t.gee_activo : E.t.gee_inactivo;
+  gee.toggleAttribute("data-off", !E.gee.ok);
   // El periodo se dice una vez, bajo las cifras, y no se repite en cada tarjeta
   $("#cifras").insertAdjacentHTML("afterend",
     `<p class="rotulo" style="margin-top:var(--e3)">${E.t.periodo} · ${d(r.desde)} — ${d(r.hasta)}</p>`);
@@ -139,10 +138,10 @@ async function dibujarNorma() {
       const d = porEst.get(e.id) || {};
       const tds = params.map(p => {
         const c = d[p];
-        if (!c) return `<td data-estado="sin_norma"><span class="marca-estado">—</span></td>`;
+        if (!c) return `<td class="celda" data-estado="sin_norma"><span class="pill">—</span></td>`;
         const v = c.valor >= 100 ? c.valor.toFixed(0) : c.valor.toFixed(2);
-        return `<td data-estado="${c.estado}" title="${E.params[p]} · ${E.t[c.estado]}">` +
-               `<span class="marca-estado">${v}</span></td>`;
+        return `<td class="celda" data-estado="${c.estado}" title="${E.params[p]} · ${E.t[c.estado]}">` +
+               `<span class="pill">${v}</span></td>`;
       }).join("");
       return `<tr><th scope="row">${E.t.estacion} ${e.numero}</th>${tds}</tr>`;
     }).join("");
@@ -155,7 +154,7 @@ async function dibujarNorma() {
       `<tbody>${filas}</tbody></table>`;
 
     $("#leyenda").innerHTML = ["cumple", "vigilancia", "excede", "sin_norma"].map(k =>
-      `<span class="marca-estado" data-estado="${k}">${E.t[k]}</span>`).join("");
+      `<span data-estado="${k}"><span class="pill">${E.t[k]}</span></span>`).join("");
   } catch {
     env.innerHTML = `<p class="vacio">${E.t.error_datos}</p>`;
   }

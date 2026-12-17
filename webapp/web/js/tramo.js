@@ -32,6 +32,17 @@ export function tramo(host, estaciones, opc) {
     preserveAspectRatio: "xMidYMid meet",
   });
 
+  // El halo del cauce. El DESIGN.md reserva el Arc Cyan para la atmosfera y
+  // el resplandor; aqui es lo que hace que el trazo lea como una descarga y
+  // no como un borde de interfaz.
+  const defs = el("defs");
+  defs.innerHTML =
+    `<filter id="halo" x="-30%" y="-120%" width="160%" height="340%">
+       <feGaussianBlur stdDeviation="3.5" result="b"/>
+       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+     </filter>`;
+  svg.append(defs);
+
   const px = km => M.i + (km / kmMax) * (W - M.i - M.r);
   // La altura de cada estación sigue su latitud real, así que el trazo tiene la
   // forma del cauce y no es una recta decorativa.
