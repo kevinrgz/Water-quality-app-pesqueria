@@ -209,6 +209,45 @@ El selector vive en `web/js/reporte.js` y lo usan la portada y el visor. El
 visor manda además su `bbox`, para que las cifras de contexto sean del área
 que se esté viendo y no del tramo por defecto.
 
+## Rásteres propios de alta resolución
+
+En `webapp/rasters/` se dejan GeoTIFF propios y aparecen solos en el visor,
+bajo «Imágenes propias». Los sirve `backend/propias.py` como teselas XYZ en
+`/api/propia/{clave}/{z}/{x}/{y}.png`.
+
+**Se sirven teselas, no el archivo.** Lo que sale por la red son recortes de
+256 px ya reproyectados; el GeoTIFF no está expuesto en ninguna ruta y la
+carpeta queda fuera de la que sirve los estáticos. Por eso estas capas no
+llevan botón de descarga: es a propósito, no un olvido. El GeoTIFF sí se
+descarga en Sentinel-2, Landsat y el DEM.
+
+No usa rio-tiler ni morecantile: `WarpedVRT` reproyecta al vuelo y el resto
+es aritmética de Web Mercator. Cuarenta líneas en vez de dos dependencias.
+
+Dos cosas que costaron:
+
+**`WarpedVRT` no admite lecturas desbordadas.** En el borde del ráster hay
+que recortar la ventana a lo que existe y pegarla en su sitio dentro de la
+tesela, no pedirle el rectángulo entero.
+
+**La máscara interna no se propaga sin `add_alpha=True`.** Un mosaico de
+vuelos tiene huella irregular y el resto son píxeles (0,0,0) que el archivo
+no declara como nodata. Sin esa opción, el visor pinta el rectángulo
+envolvente en negro opaco sobre el mapa.
+
+Las teselas se cachean un día y llevan `?v=` con la fecha del archivo, para
+que al reemplazar un ráster el navegador no siga sirviendo las del anterior.
+
+## Elevación del terreno
+
+`COPERNICUS/DEM/GLO30_2024_1`, 30 m, y no SRTM porque SRTM se corta en el
+paralelo 60 N y esto tiene que servir en cualquier parte. Se descarga en
+GeoTIFF como las demás.
+
+**El rango de color se calcula sobre el área, no está fijo.** Un 0–3000
+escrito a mano deja plana una llanura y satura una sierra. Con percentiles
+2 y 98: delta del Ebro −2 a 62 m, Cusco 2952 a 4712 m, Islandia 534 a 946 m.
+
 ## Funciona en cualquier parte, no solo en el Pesquería
 
 La portada ya no dice que esto va del Pesquería. Dice lo que hace —medir el

@@ -29,13 +29,13 @@ T: dict[str, dict[str, str]] = {
 
     # Primera pantalla
     "hero_h1": {
-        "es": "El agua de cualquier lugar del mundo, medida desde órbita",
-        "en": "Water anywhere in the world, measured from orbit",
-        "pt": "A água de qualquer lugar do mundo, medida da órbita"},
+        "es": "Teledetección del agua superficial a escala global",
+        "en": "Global remote sensing of surface water",
+        "pt": "Sensoriamento remoto da água superficial em escala global"},
     "hero_entrada": {
-        "es": "Once capas espectrales de Sentinel-2 y Landsat, agua histórica desde 1984 y uso de suelo, sobre el área que elijas: sube un archivo o usa lo que estés viendo en el mapa. El río Pesquería, en Nuevo León, es el caso con medición de campo que calibra el método.",
-        "en": "Eleven spectral layers from Sentinel-2 and Landsat, historical water since 1984 and land cover, over the area you choose: upload a file or use what you are looking at on the map. The Pesquería river, in Nuevo León, is the case with field measurements that calibrates the method.",
-        "pt": "Onze camadas espectrais de Sentinel-2 e Landsat, água histórica desde 1984 e uso do solo, sobre a área que você escolher: envie um arquivo ou use o que estiver vendo no mapa. O rio Pesquería, em Nuevo León, é o caso com medição de campo que calibra o método."},
+        "es": "Índices espectrales de Sentinel-2 y Landsat, elevación del terreno, ocurrencia histórica de agua desde 1984 y uso de suelo, sobre el área que elijas: sube un archivo o usa lo que estés viendo en el mapa. Descarga el compuesto en GeoTIFF o el informe en PDF. El río Pesquería, en Nuevo León, es el caso con medición de campo que calibra el método.",
+        "en": "Spectral indices from Sentinel-2 and Landsat, terrain elevation, historical water occurrence since 1984 and land cover, over the area you choose: upload a file or use what you are looking at on the map. Download the composite as GeoTIFF or the report as PDF. The Pesquería river, in Nuevo León, is the case with field measurements that calibrates the method.",
+        "pt": "Índices espectrais de Sentinel-2 e Landsat, elevação do terreno, ocorrência histórica de água desde 1984 e uso do solo, sobre a área que você escolher: envie um arquivo ou use o que estiver vendo no mapa. Baixe o composto em GeoTIFF ou o relatório em PDF. O rio Pesquería, em Nuevo León, é o caso com medição de campo que calibra o método."},
     "hero_accion": {
         "es": "Abrir el visor", "en": "Open the viewer", "pt": "Abrir o visor"},
     "hero_accion_2": {
@@ -213,6 +213,26 @@ T: dict[str, dict[str, str]] = {
         "pt": "Shapefile em .zip, GeoJSON, KML ou GeoPackage. Máx. 25 MB."},
     "area_tramo": {
         "es": "Tramo muestreado", "en": "Sampled reach", "pt": "Trecho amostrado"},
+    "p_propias": {"es": "Imágenes propias", "en": "Own imagery",
+                  "pt": "Imagens próprias"},
+    "propias_nota": {
+        "es": "Imágenes de alta resolución del proyecto. Se visualizan en el "
+              "mapa; no se descargan.",
+        "en": "High-resolution project imagery. Viewable on the map; not "
+              "downloadable.",
+        "pt": "Imagens de alta resolução do projeto. Podem ser vistas no "
+              "mapa; não podem ser baixadas."},
+    "propias_detalle": {"es": "{r} m por píxel", "en": "{r} m per pixel",
+                        "pt": "{r} m por pixel"},
+    "cap_DEM": {"es": "Elevación del terreno", "en": "Terrain elevation",
+                "pt": "Elevação do terreno"},
+    "dem_nota": {
+        "es": "Copernicus DEM GLO-30, 30 m. El rango de color se ajusta al "
+              "área que estés viendo.",
+        "en": "Copernicus DEM GLO-30, 30 m. The colour range adapts to the "
+              "area you are viewing.",
+        "pt": "Copernicus DEM GLO-30, 30 m. A faixa de cor se ajusta à área "
+              "que você está vendo."},
     "campo_fuera": {
         "es": "No hay estaciones de muestreo en esta área. Las capas de "
               "satélite funcionan igual; los parámetros medidos en campo son "

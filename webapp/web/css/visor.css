@@ -383,3 +383,9 @@ html, body { height: 100%; overflow: hidden; }
   border-left: 2px solid var(--acero);
   background: var(--panel-2);
 }
+
+.nota-propia {
+  margin: -.4rem 0 .7rem 1.6rem;
+  font-family: var(--mono);
+  color: var(--hielo);
+}

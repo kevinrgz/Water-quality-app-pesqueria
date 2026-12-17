@@ -528,6 +528,13 @@ CONTEXTO: dict[str, dict] = {
     "WORLDCOVER": dict(
         coleccion="ESA/WorldCover/v200",
         credito="ESA WorldCover 2021 (v200)"),
+    # Elevacion. Copernicus GLO-30 y no SRTM porque SRTM se corta en el
+    # paralelo 60 N y esto tiene que servir en cualquier parte.
+    "DEM": dict(
+        coleccion="COPERNICUS/DEM/GLO30_2024_1", banda="DEM", escala=30,
+        vis={"palette": ["#1b3a2f", "#3f7a4f", "#9fbf6a", "#e3cf8a",
+                         "#b08a5a", "#8a6a52", "#e8e8e8"]},
+        unidad="m", credito="Copernicus DEM GLO-30"),
 }
 
 # Codigos de clase de ESA WorldCover y su color oficial.
@@ -578,6 +585,41 @@ def _coleccion_lst(geom, inicio: str, fin: str, nubes: int):
             .map(a_celsius))
 
 
+def descarga_contexto(cual: str, bbox: list[float] | None = None) -> dict:
+    """GeoTIFF de una capa de contexto, para llevarla a un SIG.
+
+    Separado de `descarga` porque estas capas no dependen del periodo: no hay
+    compuesto ni escenas que contar, solo un raster fijo recortado al area.
+    """
+    if cual not in CONTEXTO:
+        raise ValueError(f"capa de contexto desconocida: {cual}")
+    ok, detalle = disponible()
+    if not ok:
+        raise RuntimeError(detalle or "sin_credenciales")
+
+    import ee
+    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    cfg = CONTEXTO[cual]
+
+    if cual == "DEM":
+        img = ee.ImageCollection(cfg["coleccion"]).select(cfg["banda"]) \
+                .mosaic().clip(geom).rename("elevacion")
+    elif cual == "WORLDCOVER":
+        img = ee.ImageCollection(cfg["coleccion"]).first().clip(geom) \
+                .rename("clase")
+    else:
+        img = ee.Image(cfg["coleccion"]).select(cfg["banda"]).clip(geom)
+
+    escala, pixeles = _escala_para(geom, ee, 1)
+    escala = max(escala, cfg.get("escala", 10))
+    url = img.getDownloadURL({
+        "region": geom, "scale": escala, "crs": "EPSG:4326",
+        "format": "GEO_TIFF", "filePerBand": False,
+    })
+    return {"vacio": False, "url": url, "capa": cual, "escala": escala,
+            "pixeles": pixeles, "credito": cfg["credito"]}
+
+
 def contexto(cual: str, bbox: list[float] | None = None) -> dict:
     """Capas de referencia que no dependen de la fecha elegida."""
     if cual not in CONTEXTO:
@@ -590,7 +632,30 @@ def contexto(cual: str, bbox: list[float] | None = None) -> dict:
     geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
     cfg = CONTEXTO[cual]
 
-    if cual == "WORLDCOVER":
+    if cual == "DEM":
+        # Una coleccion de teselas, no una imagen: hay que unirlas.
+        img = ee.ImageCollection(cfg["coleccion"]).select(cfg["banda"]) \
+                .mosaic().clip(geom)
+        # El rango se saca del area, no se fija. Un 0-3000 fijo deja plana una
+        # llanura y satura una sierra; aqui el mapa tiene que servir igual en
+        # el delta del Ebro que en los Andes. Percentiles 2 y 98 para que un
+        # pixel raro no se lleve toda la rampa.
+        vis = dict(cfg["vis"])
+        try:
+            r = img.reduceRegion(
+                reducer=ee.Reducer.percentile([2, 98]),
+                geometry=geom, scale=200, maxPixels=1e9, bestEffort=True
+            ).getInfo() or {}
+            lo = r.get("DEM_p2")
+            hi = r.get("DEM_p98")
+            if lo is not None and hi is not None and hi > lo:
+                vis["min"], vis["max"] = round(lo), round(hi)
+        except Exception:
+            pass
+        vis.setdefault("min", 0)
+        vis.setdefault("max", 3000)
+        datos = {"unidad": cfg.get("unidad", "")}
+    elif cual == "WORLDCOVER":
         img = ee.ImageCollection(cfg["coleccion"]).first().clip(geom)
         # Se remapea a 0..10 en vez de estirar 10..100 linealmente sobre once
         # colores: los codigos de clase no estan repartidos de forma regular

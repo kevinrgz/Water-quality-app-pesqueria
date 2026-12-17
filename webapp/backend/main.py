@@ -14,7 +14,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import area, data, enso, gee, reporte, textos
+from . import area, data, enso, gee, propias, reporte, textos
 
 WEB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "web"))
 
@@ -63,6 +63,9 @@ def arranque(lang: str = Query("es")):
                 "cobertura": {k: gee.cobertura(k) for k in gee.INDICES},
                 "hoy": _dt.date.today().isoformat(),
                 "bbox": gee.BBOX_PESQUERIA},
+        # Rasteres propios de alta resolucion. Van fuera del bloque "gee"
+        # porque no vienen de Earth Engine: los sirve este mismo servidor.
+        "propias": propias.catalogo(),
     }
 
 
@@ -147,6 +150,17 @@ def animacion(indice: str = Query(...), inicio: str = Query(...),
         raise HTTPException(503, str(e))
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+@app.get("/api/descarga_contexto")
+def descarga_contexto(capa: str = Query(...), bbox: str | None = Query(None)):
+    """GeoTIFF de una capa de contexto. No lleva periodo: no depende de el."""
+    try:
+        return gee.descarga_contexto(capa, _caja(bbox))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
 
 
 @app.get("/api/contexto")
@@ -270,4 +284,24 @@ async def no_encontrado(request, exc):
     return FileResponse(os.path.join(WEB, "index.html"), status_code=200)
 
 
+@app.get("/api/propia/{clave}/{z}/{x}/{y}.png")
+def propia(clave: str, z: int, x: int, y: int):
+    """Una tesela de un raster propio.
+
+    Se sirven teselas y no el archivo: la imagen se mira, no se baja. El
+    GeoTIFF original no esta expuesto en ninguna ruta.
+    """
+    try:
+        datos = propias.tesela(clave, z, x, y)
+    except FileNotFoundError:
+        raise HTTPException(404, "raster desconocido")
+    except Exception as e:
+        raise HTTPException(500, type(e).__name__)
+    # Las teselas de un raster fijo no cambian: que el navegador las guarde.
+    return Response(content=datos, media_type="image/png",
+                    headers={"Cache-Control": "public, max-age=86400"})
+
+
+# El mount en la raiz atrapa cualquier ruta que se declare despues de el,
+# asi que va el ultimo.
 app.mount("/", StaticFiles(directory=WEB, html=True), name="web")

@@ -140,12 +140,28 @@
         <div class="rampa" id="jrc-barra"></div>
         <div class="rampa-ejes"><span>0 %</span><span>100 %</span></div>
       </div>
+      <label class="casilla"><input type="checkbox" id="chk-dem">
+        <span data-t="cap_DEM"></span></label>
+      <div id="dem-rampa" hidden>
+        <div class="rampa" id="dem-barra"></div>
+        <div class="rampa-ejes"><span id="dem-min"></span><span id="dem-max"></span></div>
+        <p class="nota" data-t="dem_nota"></p>
+        <button type="button" id="b-dem-tif" class="accion"
+                data-t="descargar_tif">Descargar GeoTIFF</button>
+        <p class="nota" id="dem-salida" hidden></p>
+      </div>
       <label class="casilla"><input type="checkbox" id="chk-wc">
         <span data-t="cap_WORLDCOVER"></span></label>
       <ul class="leyenda-wc" id="leyenda-wc" hidden></ul>
       <button type="button" id="b-cifras" class="accion"
               data-t="cifras_pedir">Calcular</button>
       <div id="cifras" hidden></div>
+    </section>
+
+    <section class="grupo" id="grupo-propias" hidden>
+      <h2 class="rotulo" data-t="p_propias">Imágenes propias</h2>
+      <div id="lista-propias"></div>
+      <p class="nota" data-t="propias_nota"></p>
     </section>
 
     <section class="grupo">

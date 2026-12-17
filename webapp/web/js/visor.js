@@ -580,9 +580,13 @@ function quitarCapa(id) {
   if (mapa.getSource(id)) mapa.removeSource(id);
 }
 
-function ponerRaster(id, url, opacidad = 0.8) {
+function ponerRaster(id, url, opacidad = 0.8, zoomMax = null) {
   quitarCapa(id);
-  mapa.addSource(id, { type: "raster", tiles: [url], tileSize: 256 });
+  const fuente = { type: "raster", tiles: [url], tileSize: 256 };
+  // Pasado el zoom nativo del raster no hay mas detalle que pedir: se amplia
+  // la ultima tesela en vez de descargar teselas vacias.
+  if (zoomMax) fuente.maxzoom = zoomMax;
+  mapa.addSource(id, fuente);
   mapa.addLayer({ id, type: "raster", source: id,
                   paint: { "raster-opacity": opacidad } }, debajoDe());
 }
@@ -592,21 +596,88 @@ function degradado(barra, vis) {
     `linear-gradient(90deg, ${(vis.palette || []).join(", ")})`;
 }
 
+// Cada capa de contexto con su casilla, su leyenda y como se pinta. Antes
+// esto era un if/else para dos capas; con la tercera ya tocaba tabla.
+const CONTEXTO_UI = {
+  JRC: { chk: "chk-jrc", caja: "jrc-rampa", opacidad: 0.85,
+         pinta: d => degradado($("#jrc-barra"), d.vis) },
+  WORLDCOVER: { chk: "chk-wc", caja: "leyenda-wc", opacidad: 0.7,
+    pinta: d => { $("#leyenda-wc").innerHTML = d.clases.map(c =>
+      `<li><i style="--c:${E.gee.wc_colores[c]}"></i>` +
+      `${E.gee.worldcover[c] || c}</li>`).join(""); } },
+  DEM: { chk: "chk-dem", caja: "dem-rampa", opacidad: 0.8,
+    pinta: d => {
+      degradado($("#dem-barra"), d.vis);
+      // El rango lo calcula el servidor sobre el area, asi que la leyenda
+      // cambia con el sitio: no sirve un 0-3000 escrito a mano.
+      $("#dem-min").textContent = `${d.vis.min} ${d.unidad}`;
+      $("#dem-max").textContent = `${d.vis.max} ${d.unidad}`;
+    } },
+};
+
+// Rasteres propios de alta resolucion. El servidor los sirve como teselas y
+// no expone el GeoTIFF, asi que aqui no hay boton de descarga: la imagen se
+// mira, no se baja. Es a proposito, no un olvido.
+function montarPropias() {
+  const lista = E.propias || [];
+  if (!lista.length) return;
+  $("#grupo-propias").hidden = false;
+  $("#lista-propias").innerHTML = lista.map(r => `
+    <label class="casilla"><input type="checkbox" data-propia="${r.clave}">
+      <span>${r.clave.replace(/_/g, " ")}</span></label>
+    <p class="nota nota-propia">${
+      E.t.propias_detalle.replace("{r}", r.resolucion)}</p>`).join("");
+
+  for (const chk of document.querySelectorAll("[data-propia]")) {
+    chk.onchange = ev => {
+      const clave = ev.target.dataset.propia;
+      const r = lista.find(x => x.clave === clave);
+      const id = "propia-" + clave;
+      if (!ev.target.checked) { quitarCapa(id); return; }
+      ponerRaster(id,
+        `/api/propia/${encodeURIComponent(clave)}/{z}/{x}/{y}.png?v=${r.v}`,
+        1, r.zoom_max);
+      const [o, s_, e, n] = r.bbox;
+      mapa.fitBounds(new maplibregl.LngLatBounds([o, s_], [e, n]),
+                     { padding: 40 });
+    };
+  }
+}
+
+// El DEM no depende del periodo ni del indice, asi que no pasa por
+// pedirSalida: no tiene escenas que contar ni fechas que mandar.
+async function descargarDEM(boton) {
+  const salida = $("#dem-salida");
+  boton.setAttribute("aria-busy", "true");
+  salida.hidden = false;
+  salida.textContent = E.t.gee_trabajando;
+  try {
+    const d = await api("descarga_contexto",
+                        { capa: "DEM", bbox: bboxActual().join(",") });
+    const abrir = `<a href="${d.url}" target="_blank" rel="noopener">${E.t.abrir}</a>`;
+    salida.innerHTML = `${E.t.tif_listo} · ` +
+      `${E.t.tif_escala.replace("{s}", d.escala).replace("{crs}", "EPSG:4326")}` +
+      ` · ${abrir}`;
+  } catch {
+    salida.textContent = E.t.capa_error;
+  } finally {
+    boton.removeAttribute("aria-busy");
+  }
+}
+
 async function capaContexto(cual, encendida) {
+  const cfg = CONTEXTO_UI[cual];
   const id = "ctx-" + cual.toLowerCase();
-  const rampa = cual === "JRC" ? $("#jrc-rampa") : $("#leyenda-wc");
-  if (!encendida) { quitarCapa(id); rampa.hidden = true; return; }
+  const caja = $("#" + cfg.caja);
+  if (!encendida) { quitarCapa(id); caja.hidden = true; return; }
   try {
     const d = await api("contexto", { capa: cual, bbox: bboxActual().join(",") });
-    ponerRaster(id, d.url, cual === "WORLDCOVER" ? 0.7 : 0.85);
-    rampa.hidden = false;
-    if (cual === "JRC") degradado($("#jrc-barra"), d.vis);
-    else rampa.innerHTML = d.clases.map(c =>
-      `<li><i style="--c:${E.gee.wc_colores[c]}"></i>` +
-      `${E.gee.worldcover[c] || c}</li>`).join("");
+    ponerRaster(id, d.url, cfg.opacidad);
+    caja.hidden = false;
+    cfg.pinta(d);
   } catch {
-    $("#" + (cual === "JRC" ? "chk-jrc" : "chk-wc")).checked = false;
-    rampa.hidden = true;
+    $("#" + cfg.chk).checked = false;
+    caja.hidden = true;
   }
 }
 
@@ -937,6 +1008,9 @@ async function arrancar(lang) {
   $("#b-cifras").onclick = ev => pedirCifras(ev.currentTarget);
   $("#chk-jrc").onchange = ev => capaContexto("JRC", ev.target.checked);
   $("#chk-wc").onchange = ev => capaContexto("WORLDCOVER", ev.target.checked);
+  $("#chk-dem").onchange = ev => capaContexto("DEM", ev.target.checked);
+  $("#b-dem-tif").onclick = ev => descargarDEM(ev.currentTarget);
+  montarPropias();
   $("#sel-oceano").onchange = capaOceano;
   $("#sel-mes").onchange = () => { if ($("#sel-oceano").value) capaOceano(); };
 

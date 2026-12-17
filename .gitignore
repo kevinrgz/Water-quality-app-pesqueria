@@ -7,3 +7,6 @@ node_modules/
 .streamlit/secrets.toml
 _test_import.py
 .claude/
+
+# Rasteres propios: pesan demasiado para git
+webapp/rasters/*.tif
