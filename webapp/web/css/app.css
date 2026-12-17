@@ -91,12 +91,12 @@ a  { color: inherit; }
 
 .idioma {
   appearance: none; background: transparent; color: var(--paper);
-  border: 1px solid var(--fog); border-radius: var(--r-btn);
+  border: 1px solid var(--acero); border-radius: var(--r-btn);
   min-height: 44px; padding: 0 var(--s30) 0 var(--s15);
   font: var(--peso-bold) 13px/1.2 var(--display); letter-spacing: 0.05em;
   text-transform: uppercase; cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, var(--fog) 50%),
-                    linear-gradient(135deg, var(--fog) 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, var(--acero) 50%),
+                    linear-gradient(135deg, var(--acero) 50%, transparent 50%);
   background-position: right 16px center, right 11px center;
   background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
   transition: border-color var(--rapido) var(--salida);
@@ -110,13 +110,6 @@ section { padding-block: var(--s100); }
 section[id] { scroll-margin-top: var(--cabezal); }
 .oscuro + .oscuro { border-top: 1px solid var(--filete); }
 
-/* El paso de la banda oscura a la clara: una transición de ambiente, no un
-   filo. Se usa una sola vez en la página, como dice el DESIGN.md */
-.transicion {
-  height: 160px;
-  background: linear-gradient(180deg,
-              var(--midnight-ink) 0%, #1b1252 42%, #6d5ba8 72%, var(--paper) 100%);
-}
 
 .sec-cab { max-width: 700px; margin-bottom: var(--s40); }
 .sec-cab p { margin-top: var(--s15); color: var(--tinta-2);
@@ -128,19 +121,31 @@ section[id] { scroll-margin-top: var(--cabezal); }
   display: grid; grid-template-rows: 1fr auto; gap: var(--s40);
   padding-block: var(--s80) var(--s40); overflow: hidden;
 }
-/* Un solo degradado radial detrás del elemento focal: profundidad sin cromo */
-/* Se queda detras del cauce, que es el elemento focal, y no llega al texto:
-   el gris #6b6b83 del cuerpo ya va justo de contraste sobre el azul medianoche
-   y cualquier aclarado del fondo lo hunde por debajo de 4.5:1 */
+/* La aurora: cuatro elipses de sky, cian y teal que respiran lento, y una
+   reticula de 55 px al 5 %. Son las mismas capas del heroe de la app de
+   Streamlit. Van detras de todo y nunca por delante del texto. */
 .hero::before {
-  content: ""; position: absolute; z-index: 0;
-  inset-inline-start: 68%; top: 40%; width: 820px; aspect-ratio: 1;
-  translate: -50% -50%; pointer-events: none;
-  background: radial-gradient(circle,
-              color-mix(in srgb, var(--violet-wash) 85%, transparent) 0%,
-              color-mix(in srgb, var(--violet-wash) 30%, transparent) 42%,
-              transparent 70%);
+  content: ""; position: absolute; inset: -40%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 55% at 18% 48%, rgb(14 165 233 / 0.24) 0%, transparent 55%),
+    radial-gradient(ellipse 65% 70% at 82% 18%, rgb(34 211 238 / 0.17) 0%, transparent 50%),
+    radial-gradient(ellipse 55% 50% at 52% 86%, rgb(20 184 166 / 0.14) 0%, transparent 50%),
+    radial-gradient(ellipse 38% 38% at 68% 58%, rgb(56 189 248 / 0.09) 0%, transparent 50%);
+  animation: aurora 22s ease-in-out infinite alternate;
 }
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgb(34 211 238 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(34 211 238 / 0.05) 1px, transparent 1px);
+  background-size: 55px 55px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 40%, transparent 100%);
+}
+@keyframes aurora {
+  from { transform: translate3d(0,0,0) scale(1); }
+  to   { transform: translate3d(2%,-2%,0) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) { .hero::before { animation: none; } }
 .hero > * { position: relative; z-index: 1; }
 
 .hero-cols { display: grid; gap: var(--s80); align-items: center;
@@ -151,24 +156,40 @@ section[id] { scroll-margin-top: var(--cabezal); }
 .acciones { display: flex; flex-wrap: wrap; gap: var(--s15); margin-top: var(--s40); }
 
 /* La única acción rellena del sistema */
+/* Pildora oscura con filete claro, como el CTA de la referencia. Rellenarla
+   de cian no es opcion: el blanco sobre #22d3ee da 1.8:1, y el cian es un
+   tono claro, asi que lo unico legible encima seria tinta oscura. Dejandola
+   oscura el texto va en blanco y el cian queda para el filete y el foco. */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 0 var(--s20);
-  background: var(--signal-blue); color: var(--paper);
-  border: 1px solid var(--signal-blue); border-radius: var(--r-btn);
-  font: var(--peso-reg) var(--t-caption)/1 var(--display);
+  display: inline-flex; align-items: center; gap: var(--s10);
+  min-height: 48px; padding: 0 var(--s24) 0 var(--s15);
+  background: rgb(255 255 255 / 0.04); color: var(--blanco);
+  border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px;
+  font: var(--peso-reg) var(--t-body-sm)/1 var(--display);
   text-decoration: none; cursor: pointer;
   transition: background var(--rapido) var(--salida),
               border-color var(--rapido) var(--salida);
 }
-.btn:hover { background: #0a35f0; border-color: #0a35f0; }
+/* La flecha se dibuja en CSS: un glifo mas que cargar por un circulo y una
+   raya no se justifica */
+.btn::before {
+  content: "→"; display: grid; place-items: center;
+  inline-size: 30px; block-size: 30px; border-radius: 50%; flex: none;
+  border: 1px solid var(--filete-vivo); color: var(--cian);
+  font-size: 13px; line-height: 1;
+  transition: translate var(--rapido) var(--salida);
+}
+.btn:hover { background: rgb(34 211 238 / 0.10); border-color: var(--filete-vivo); }
+.btn:hover::before { translate: 3px 0; }
 /* La acción secundaria es un enlace, no un botón: jerarquía por posición */
 .btn--texto {
   background: transparent; border-color: transparent; color: var(--tinta);
+  padding-inline-start: var(--s20);
   text-transform: uppercase; font-weight: var(--peso-bold); font-size: 13px;
   letter-spacing: 0.05em;
 }
-.btn--texto:hover { background: transparent; border-color: var(--fog); }
+.btn--texto::before { display: none; }
+.btn--texto:hover { background: transparent; border-color: var(--acero); }
 
 /* Cuatro lecturas del mismo instrumento, no la plantilla del número gigante */
 .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -254,22 +275,22 @@ section[id] { scroll-margin-top: var(--cabezal); }
   background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
   transition: border-color var(--rapido) var(--salida);
 }
-.campo select:hover { border-color: var(--slate-body); }
+.campo select:hover { border-color: var(--hielo); }
 
 /* ── Gráfica (banda clara: el producto de verdad) ───────────────────────── */
 .gfx { display: block; width: 100%; height: auto; }
-.gfx-eje      { stroke: var(--silver-border); stroke-width: 1; }
-.gfx-rejilla  { stroke: var(--silver-border); stroke-width: 1; stroke-dasharray: 1 5; }
-.gfx-rotulo   { fill: var(--fog); font: var(--peso-reg) 11px var(--mono);
+.gfx-eje      { stroke: var(--filete); stroke-width: 1; }
+.gfx-rejilla  { stroke: var(--filete); stroke-width: 1; stroke-dasharray: 1 5; }
+.gfx-rotulo   { fill: var(--acero); font: var(--peso-reg) 11px var(--mono);
                 letter-spacing: 0.077em; }
 .gfx-linea    { fill: none; stroke: var(--signal-blue); stroke-width: 2;
                 stroke-linejoin: round; stroke-linecap: round; }
-.gfx-area     { fill: var(--signal-blue); opacity: 0.06; }
-.gfx-punto    { fill: var(--paper); stroke: var(--signal-blue); stroke-width: 1.5; }
+.gfx-area     { fill: var(--cian); opacity: 0.09; }
+.gfx-punto    { fill: var(--abismo); stroke: var(--signal-blue); stroke-width: 1.5; }
 .gfx-limite   { stroke: var(--falla); stroke-width: 1; stroke-dasharray: 5 4; }
 .gfx-limite-t { fill: var(--falla); font: var(--peso-reg) 11px var(--mono);
                 letter-spacing: 0.077em; }
-.gfx-vacio    { fill: var(--fog); font: var(--peso-reg) 14px var(--texto); }
+.gfx-vacio    { fill: var(--acero); font: var(--peso-reg) 14px var(--texto); }
 
 /* ── Tablas ──────────────────────────────────────────────────────────────── */
 .tabla-env { overflow-x: auto; border: 1px solid var(--filete);
@@ -312,13 +333,13 @@ tbody tr.clicable { cursor: pointer; }
 /* Etiqueta de estado: radio 4px y mono de 11px, como la «Status Pill» */
 .pill {
   display: inline-block; padding: 4px 8px; border-radius: var(--r-tag);
-  background: var(--tinte, var(--neutro-tinte)); color: var(--color, var(--neutro));
+  background: var(--tinte, var(--neutro-fondo)); color: var(--color, var(--neutro));
   font: var(--peso-reg) var(--t-micro)/1.2 var(--mono); letter-spacing: 0.08em;
 }
-[data-estado="cumple"]     { --color: var(--ok);     --tinte: var(--ok-tinte); }
-[data-estado="vigilancia"] { --color: var(--alerta); --tinte: var(--alerta-tinte); }
-[data-estado="excede"]     { --color: var(--falla);  --tinte: var(--falla-tinte); }
-[data-estado="sin_norma"]  { --color: var(--neutro); --tinte: var(--neutro-tinte); }
+[data-estado="cumple"]     { --color: var(--ok);     --tinte: var(--ok-fondo); }
+[data-estado="vigilancia"] { --color: var(--alerta); --tinte: var(--alerta-fondo); }
+[data-estado="excede"]     { --color: var(--falla);  --tinte: var(--falla-fondo); }
+[data-estado="sin_norma"]  { --color: var(--neutro); --tinte: var(--neutro-fondo); }
 td.celda { padding: var(--s10) var(--s16); }
 
 .leyenda { display: flex; flex-wrap: wrap; gap: var(--s15); margin-top: var(--s20); }
@@ -339,7 +360,7 @@ td.celda { padding: var(--s10) var(--s16); }
   content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%;
   background: var(--arc-cyan); flex: none;
 }
-.punto-estado[data-off]::before { background: var(--fog); }
+.punto-estado[data-off]::before { background: var(--acero); }
 
 /* ── Pie ─────────────────────────────────────────────────────────────────── */
 .pie { padding-block: var(--s80); border-top: 1px solid var(--filete);
@@ -367,14 +388,13 @@ td.celda { padding: var(--s10) var(--s16); }
   .cifras { grid-template-columns: 1fr; }
   .cifras div { border-inline-start: 0; border-top: 1px solid var(--filete); }
   .cifras div:first-child { border-top: 0; }
-  .transicion { height: 100px; }
 }
 
 /* ── El globo ──────────────────────────────────────────────────────────────
    Viene del héroe de la app de Streamlit, que es el elemento que hay que
    conservar. Encaja con el DESIGN.md casi literalmente: su firma es una
    esfera central con halo y un solo degradado radial detrás, y eso es lo que
-   ya era. Solo cambian los colores, al Signal Blue y al Arc Cyan.
+   ya era. Solo cambian los colores, al cian y al sky de esta paleta.
    La textura es la Blue Marble de la NASA, repetida en horizontal y
    desplazada: así gira sin WebGL ni un solo polígono. */
 .globo-env {

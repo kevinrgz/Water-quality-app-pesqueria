@@ -9,8 +9,8 @@ const api = (ruta, qs) =>
   fetch(`/api/${ruta}${qs ? "?" + new URLSearchParams(qs) : ""}`)
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 
-const COLOR = { cumple: "#5fb98c", vigilancia: "#e3b341", excede: "#e0624b",
-                sin_norma: "#8185a0", sin_dato: "#4f5166" };
+const COLOR = { cumple: "#34d399", vigilancia: "#fbbf24", excede: "#f87171",
+                sin_norma: "#8eaac8", sin_dato: "#3b4a5c" };
 
 const BASES = {
   satelite: {
@@ -76,10 +76,10 @@ function pintarCapas() {
   };
   mapa.addSource("cauce", { type: "geojson", data: linea });
   mapa.addLayer({ id: "cauce-halo", type: "line", source: "cauce",
-    paint: { "line-color": "#34fcff", "line-width": 7, "line-blur": 6,
+    paint: { "line-color": "#22d3ee", "line-width": 7, "line-blur": 6,
              "line-opacity": 0.35 } });
   mapa.addLayer({ id: "cauce", type: "line", source: "cauce",
-    paint: { "line-color": "#34fcff", "line-width": 1.75 } });
+    paint: { "line-color": "#22d3ee", "line-width": 1.75 } });
 
   mapa.addSource("estaciones", { type: "geojson", data: fcEstaciones() });
   mapa.addLayer({ id: "est-halo", type: "circle", source: "estaciones",
@@ -94,17 +94,17 @@ function pintarCapas() {
     layout: { "text-field": ["get", "n"], "text-size": 11,
               "text-offset": [0, -1.6], "text-font": ["Noto Sans Regular"],
               "text-allow-overlap": true },
-    paint: { "text-color": "#ffffff", "text-halo-color": "#00052e",
+    paint: { "text-color": "#ffffff", "text-halo-color": "#020a14",
              "text-halo-width": 1.5 } });
 
   mapa.addSource("medida", { type: "geojson",
     data: { type: "FeatureCollection", features: [] } });
   mapa.addLayer({ id: "medida-l", type: "line", source: "medida",
-    paint: { "line-color": "#0428cb", "line-width": 2, "line-dasharray": [2, 1.5] } });
+    paint: { "line-color": "#0ea5e9", "line-width": 2, "line-dasharray": [2, 1.5] } });
   mapa.addLayer({ id: "medida-p", type: "circle", source: "medida",
     filter: ["==", "$type", "Point"],
     paint: { "circle-radius": 4, "circle-color": "#ffffff",
-             "circle-stroke-color": "#0428cb", "circle-stroke-width": 2 } });
+             "circle-stroke-color": "#0ea5e9", "circle-stroke-width": 2 } });
 
   for (const capa of ["est", "est-halo"]) {
     mapa.on("click", capa, ev => elegir(ev.features[0].properties.id));
@@ -263,6 +263,9 @@ async function arrancar(lang) {
   mapa.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
 
   mapa.on("load", async () => {
+    // Se reajusta aqui ademas de en el constructor: si el lienzo todavia no
+    // tenia su tamano final al construirse, el encuadre inicial sale mal.
+    mapa.fitBounds(limites(), { padding: 90, animate: false });
     pintarCapas();
     await cargarNorma();
     $("#e-cred").textContent = BASES[base].credito;

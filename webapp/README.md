@@ -28,24 +28,31 @@ sale del muestreo de campo es independiente de Earth Engine.
 
 ## El sistema de diseño
 
-Sale de `DESIGN.md` (referencia «Ameba»): azul medianoche, Signal Blue como
-única acción rellena, Arc Cyan solo atmosférico, filetes de 1px y nunca
-sombras, radios de 4 y 8px, titulares en peso 300 con tracking negativo e IBM
-Plex Mono para todo lo que genera la máquina.
+El color sale del héroe de la app de Streamlit, que es el que el usuario
+eligió: fondo `#020A14`, aurora de `#0EA5E9` / `#22D3EE` / `#14B8A6` por
+detrás, retícula cian al 5 %, textos en `#CBD5E1` y `#8EAAC8`. Los valores
+están copiados de ahí, no aproximados.
 
-Dos puntos donde el documento roza con el dominio y cómo se resolvieron, con
-la razón escrita en `web/css/tokens.css`:
+Del `DESIGN.md` adjunto se conservan la escala tipográfica, los radios de 4 y
+8 px, los filetes de 1 px sin sombras y la regla de componer el dato en
+monoespaciada con interletraje. Lo que **no** se conserva es su modelo de dos
+registros: aquí todo es oscuro, de la portada al visor, porque un instrumento
+geoespacial no se parte en banda clara y banda oscura. Las bandas se
+distinguen por elevación (`#020A14` → `#061019` → `#0B1824`).
 
-- El semáforo de la NOM-001 necesita verde, ámbar y rojo. No es identidad de
-  marca sino estado, y el propio documento los admite como tintes desaturados
-  en su componente «Status Pill».
-- El texto secundario que el documento fija sobre oscuro (#6b6b83) da 3.8:1 y
-  el mínimo legible es 4.5:1. Se usa el siguiente tono de la misma paleta,
-  Mist (#8185a0), que da 5.4:1.
+Dos cosas medidas, no supuestas:
 
-La página sigue su modelo de dos registros: bandas oscuras de ambiente para
-el héroe y el tramo, y bandas claras donde se ve el producto de verdad — las
-series y la matriz de la norma.
+- Sobre `#020A14` el cian da 11:1 y el `#8EAAC8` da 8.3:1. Por eso aquí el
+  cian **sí** puede ser texto, al revés que sobre el azul medianoche de la
+  versión anterior, que es lo que obligaba a tener bandas claras para el dato.
+- El cian es un tono claro: blanco encima da **1.8:1**. Ningún botón ni
+  estado se rellena de cian con texto blanco. Los rellenos van en tinte al
+  14 % con la tinta en cian, y el CTA es una píldora oscura con filete claro.
+
+El semáforo de la NOM-001 usa los tonos claros de cada familia
+(`#34D399` / `#FBBF24` / `#F87171`), porque sobre fondo oscuro los tintes
+desaturados desaparecen. No es identidad: es estado.
+
 
 ## La forma: banco de trabajo
 

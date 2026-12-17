@@ -1,56 +1,60 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Sistema de diseño — a partir de DESIGN.md (referencia «Ameba»)
-   «Midnight control room»: azul eléctrico dentro de paneles de borde fino.
+   Sistema de diseño
 
-   Las decisiones no son mías: salen del DESIGN.md. Lo que sí es decisión de
-   esta app es cómo se resuelven sus dos roces con el dominio:
+   La paleta es la del héroe de la app de Streamlit, que es la que el usuario
+   eligió: negro con tinte azul-verdoso, aurora de cian y teal por detrás,
+   retícula fina. Los valores salen de ahí tal cual, no de una aproximación:
+   #020A14 de fondo, #22D3EE de cian, #0EA5E9, #14B8A6, #3B82F6, y los textos
+   en #CBD5E1 y #8EAAC8.
 
-   1. El DESIGN.md prohíbe tonos cálidos «para la identidad de marca». El
-      semáforo de la NOM-001 necesita verde, ámbar y rojo. No es identidad:
-      es estado, y el propio DESIGN.md los admite en «Status Pill / Order
-      Tag» como tintes desaturados. Van ahí y en ningún otro sitio.
+   Del DESIGN.md se conservan la escala tipográfica, los radios de 4 y 8 px,
+   los filetes de 1 px sin sombras, y la regla de que el dato se compone en
+   monoespaciada con interletraje. Lo que no se conserva es su modelo de dos
+   registros: aquí todo es oscuro, de la portada al visor, porque un
+   instrumento geoespacial no se parte a la mitad en banda clara y banda
+   oscura. Las bandas se distinguen por elevación, no por inversión.
 
-   2. El Arc Cyan es atmosférico y no puede usarse en texto, botones ni
-      bordes. Por eso el dato no vive sobre el fondo oscuro: el DESIGN.md ya
-      resuelve esto con su modelo de dos registros — bandas oscuras de
-      ambiente y bandas claras donde se ve el producto de verdad. Las series
-      y la matriz de la norma van en la banda clara, con Signal Blue, que es
-      justo donde esa referencia lo usa (las barras del Gantt).
+   Una diferencia que sí importa: sobre este fondo el cian da 11:1 y no 3:1,
+   así que aquí el cian sí puede ser texto. Sobre el azul medianoche anterior
+   no podía, y por eso aquella versión necesitaba bandas claras para el dato.
    ───────────────────────────────────────────────────────────────────────────*/
 
 :root {
   /* ── Color ───────────────────────────────────────────────────────────── */
-  --midnight-ink:   #00052e;   /* lienzo: héroe, bandas de ambiente */
-  --signal-blue:    #0428cb;   /* la única acción rellena, y el dato en claro */
-  --arc-cyan:       #34fcff;   /* solo atmósfera: halo y puntos de estado */
-  --halo-violet:    #afb4db;
-  --violet-wash:    #06105a;   /* centro del degradado radial del héroe */
-  --carbon:         #222222;
-  --slate-body:     #4f5166;
-  --fog:            #6b6b83;
-  --mist:           #8185a0;
-  --silver-border:  #dbdcdf;
-  --paper:          #ffffff;
+  --abismo:    #020a14;   /* el lienzo */
+  --panel-1:   #061019;   /* banda elevada */
+  --panel-2:   #0b1824;   /* tarjeta, control, celda */
+  --panel-3:   #122334;   /* estado activo */
 
-  /* Estado. Tintes desaturados, como la «Status Pill» del DESIGN.md */
-  --ok:        #2f7d59;  --ok-tinte:     #e6f2ec;
-  --alerta:    #8a6a12;  --alerta-tinte: #f7efd9;
-  --falla:     #a33726;  --falla-tinte:  #f8e8e5;
-  --neutro:    #6b6b83;  --neutro-tinte: #eff0f3;
+  --cian:      #22d3ee;   /* el acento: acción, dato vivo, cauce */
+  --sky:       #0ea5e9;
+  --teal:      #14b8a6;
+  --azul:      #3b82f6;
+
+  --blanco:    #ffffff;
+  --hielo:     #cbd5e1;   /* cuerpo de texto    — 14.6:1 sobre el abismo */
+  --acero:     #8eaac8;   /* secundario, rótulo —  8.3:1 sobre el abismo */
+
+  --filete:      rgb(255 255 255 / 0.09);
+  --filete-vivo: rgb(34 211 238 / 0.28);
+
+  /* Estado del semáforo de la NOM-001. Sobre fondo oscuro los tintes
+     desaturados desaparecen, así que se usan los tonos claros de cada
+     familia, que es lo legible aquí. No son identidad: son estado. */
+  --ok:      #34d399;  --ok-fondo:      rgb(52 211 153 / 0.14);
+  --alerta:  #fbbf24;  --alerta-fondo:  rgb(251 191 36 / 0.14);
+  --falla:   #f87171;  --falla-fondo:   rgb(248 113 113 / 0.14);
+  --neutro:  #8eaac8;  --neutro-fondo:  rgb(142 170 200 / 0.12);
 
   /* ── Tipografía ──────────────────────────────────────────────────────── */
-  /* F37 Bolton y Open Sauce Sans son de pago. El propio DESIGN.md da el
-     sustituto: Inter en peso 300 para los titulares y 400 para el cuerpo.
-     IBM Plex Mono sí es libre y se usa tal cual lo pide el documento. */
-  --display: Inter, "GT America", "Söhne", system-ui, sans-serif;
-  --texto:   Inter, "Open Sauce Sans", system-ui, sans-serif;
+  --display: Inter, "GT America", system-ui, sans-serif;
+  --texto:   Inter, system-ui, sans-serif;
   --mono:    "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
   --peso-light: 300;
   --peso-reg:   400;
   --peso-bold:  700;
 
-  /* Escala exacta del DESIGN.md, hecha fluida en los dos tamaños grandes */
   --t-micro:      11px;  --lh-micro: 1.82;  --ls-micro: 0.086em;
   --t-caption:    14px;  --lh-caption: 1.5;
   --t-body-sm:    16px;  --lh-body-sm: 1.54;
@@ -72,49 +76,38 @@
   --ancho: 1200px;
   --hueco-seccion: 80px;
   --pad-card: 20px;
-
   --cabezal: 64px;
 
-  /* Movimiento. El DESIGN.md no lo fija; se mantiene una sola curva */
   --salida: cubic-bezier(0.16, 1, 0.3, 1);
   --rapido: 160ms;
   --medio:  340ms;
   --lento:  1400ms;
+
+  /* Alias de compatibilidad: el visor y las gráficas ya los nombraban así */
+  --midnight-ink: var(--abismo);
+  --signal-blue:  var(--cian);
+  --arc-cyan:     var(--cian);
+  --paper:        var(--blanco);
+  --mist:         var(--acero);
 }
 
-/* ── Los dos registros ─────────────────────────────────────────────────────
-   Una banda declara en qué registro está y de ahí salen sus colores. Así
-   ninguna regla tiene que preguntarse si el fondo es claro u oscuro. */
-.oscuro {
-  --fondo:      var(--midnight-ink);
-  --tinta:      var(--paper);
-  /* El DESIGN.md da Fog (#6b6b83) para el texto secundario sobre oscuro, pero
-     sobre el azul medianoche da 3.8:1 y el minimo legible es 4.5:1. Se sube al
-     siguiente tono de la misma paleta, Mist (#8185a0), que da 5.4:1. La propia
-     referencia dice que el sistema prefiere la legibilidad a la densidad; Fog
-     se queda para filetes y adorno, donde el contraste no aplica. */
-  --tinta-2:    var(--mist);
-  --tinta-3:    var(--mist);
-  --filete:     #2a2f55;        /* borde fino sobre el lienzo oscuro */
-  --panel:      var(--midnight-ink);
-  background: var(--fondo);
+/* ── Las bandas ────────────────────────────────────────────────────────────
+   Todo es oscuro; lo que cambia es la elevación. Una banda declara su nivel
+   y de ahí salen sus colores, así ninguna regla tiene que preguntarse nada. */
+.oscuro, .claro {
+  --tinta:   var(--blanco);
+  --tinta-2: var(--hielo);
+  --tinta-3: var(--acero);
   color: var(--tinta);
 }
-.claro {
-  --fondo:      var(--paper);
-  --tinta:      var(--midnight-ink);
-  --tinta-2:    var(--slate-body);
-  --tinta-3:    var(--fog);
-  --filete:     var(--silver-border);
-  --panel:      var(--paper);
-  background: var(--fondo);
-  color: var(--tinta);
-}
+.oscuro { --fondo: var(--abismo);  --panel: var(--panel-2); background: var(--fondo); }
+.claro  { --fondo: var(--panel-1); --panel: var(--panel-2); background: var(--fondo); }
 
 /* Las superficies del navegador también se visten */
-::selection { background: color-mix(in srgb, var(--signal-blue) 40%, transparent); color: #fff; }
-:root { accent-color: var(--signal-blue); caret-color: var(--signal-blue); }
+::selection { background: rgb(34 211 238 / 0.3); color: #fff; }
+:root { accent-color: var(--cian); caret-color: var(--cian); color-scheme: dark; }
 * { scrollbar-width: thin; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: var(--filete, #2a2f55); border-radius: 99px; }
+*::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.14); border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: rgb(34 211 238 / 0.45); }
 *::-webkit-scrollbar-track { background: transparent; }

@@ -14,8 +14,8 @@ IDIOMAS = {"es": "Español", "en": "English", "pt": "Português"}
 
 T: dict[str, dict[str, str]] = {
     # Marca y navegación
-    "marca": {
-        "es": "Calidad del Agua", "en": "Water Quality", "pt": "Qualidade da Água"},
+    "marca": {"es": "Geospatial Mapping", "en": "Geospatial Mapping",
+              "pt": "Geospatial Mapping"},
     "marca_sub": {
         "es": "Río Pesquería", "en": "Pesquería River", "pt": "Rio Pesquería"},
     "nav_tramo": {"es": "El tramo", "en": "The reach", "pt": "O trecho"},
