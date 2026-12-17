@@ -369,3 +369,95 @@ td.celda { padding: var(--s10) var(--s16); }
   .cifras div:first-child { border-top: 0; }
   .transicion { height: 100px; }
 }
+
+/* ── El globo ──────────────────────────────────────────────────────────────
+   Viene del héroe de la app de Streamlit, que es el elemento que hay que
+   conservar. Encaja con el DESIGN.md casi literalmente: su firma es una
+   esfera central con halo y un solo degradado radial detrás, y eso es lo que
+   ya era. Solo cambian los colores, al Signal Blue y al Arc Cyan.
+   La textura es la Blue Marble de la NASA, repetida en horizontal y
+   desplazada: así gira sin WebGL ni un solo polígono. */
+.globo-env {
+  position: relative; display: grid; place-items: center;
+  aspect-ratio: 1; width: min(100%, 480px); margin-inline: auto;
+}
+.globo { position: relative; width: 78%; aspect-ratio: 1; border-radius: 50%;
+         overflow: hidden;
+         box-shadow: 0 0 0 1px color-mix(in srgb, var(--arc-cyan) 22%, transparent),
+                     0 0 60px color-mix(in srgb, var(--signal-blue) 45%, transparent),
+                     0 0 130px color-mix(in srgb, var(--signal-blue) 22%, transparent),
+                     inset -34px 0 66px rgb(0 0 0 / 0.6),
+                     inset 12px 0 34px rgb(255 255 255 / 0.05); }
+.globo-tex {
+  position: absolute; inset: 0 auto 0 0; width: 200%; height: 100%;
+  background-image: url("https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Blue_Marble_2002.png/1280px-Blue_Marble_2002.png");
+  background-size: 50% 100%; background-repeat: repeat-x;
+  filter: saturate(1.05) brightness(0.82) contrast(1.05);
+  animation: girar 34s linear infinite;
+}
+.globo-sombra {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%,
+              rgb(255 255 255 / 0.10) 0%, transparent 46%),
+              linear-gradient(100deg, transparent 38%, rgb(0 0 10 / 0.55) 100%);
+}
+.globo-atmo {
+  position: absolute; inset: 8%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle,
+              transparent 46%,
+              color-mix(in srgb, var(--arc-cyan) 7%, transparent) 52%,
+              color-mix(in srgb, var(--signal-blue) 26%, transparent) 58%,
+              transparent 70%);
+}
+.globo-orbita {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--arc-cyan) 14%, transparent);
+}
+.globo-orbita.o1 { inset: 4%;  animation: orbitar 22s linear infinite; }
+.globo-orbita.o2 { inset: 0;   border-style: dashed; border-color:
+                   color-mix(in srgb, var(--signal-blue) 40%, transparent);
+                   animation: orbitar 46s linear infinite reverse; }
+/* El punto es el Pesquería, no un adorno: queda sobre el noreste de México */
+.globo-pin {
+  position: absolute; left: 36%; top: 42%; width: 9px; aspect-ratio: 1;
+  border-radius: 50%; background: var(--arc-cyan);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--arc-cyan) 22%, transparent),
+              0 0 16px var(--arc-cyan);
+}
+.globo-pin::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%;
+  border: 1px solid var(--arc-cyan); animation: latir 2.6s var(--salida) infinite;
+}
+@keyframes girar  { to { transform: translateX(-50%); } }
+@keyframes orbitar{ to { rotate: 360deg; } }
+@keyframes latir  { 0% { scale: 1; opacity: 0.9 } 70%,100% { scale: 2.4; opacity: 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .globo-tex, .globo-orbita, .globo-pin::after { animation: none; }
+}
+
+/* Marca institucional y estado de la conexión, sobre el héroe */
+.sello { display: flex; align-items: center; gap: var(--s15); margin-bottom: var(--s30); }
+.sello img { height: 34px; width: auto; display: block;
+             filter: brightness(0) invert(1); opacity: 0.82; }
+.sello .barra { width: 1px; height: 22px; background: var(--filete); }
+.sello .sede { margin-inline-start: var(--s10); }
+
+.globo-env > .insignia { position: absolute; top: 0; inset-inline-end: 0; z-index: 2; }
+.insignia {
+  display: inline-flex; align-items: center; gap: var(--s10);
+  padding: 5px 12px; border: 1px solid var(--filete); border-radius: 40px;
+  font: var(--peso-reg) var(--t-micro)/1.4 var(--mono);
+  letter-spacing: var(--ls-micro); color: var(--tinta-2);
+}
+
+.etiquetas { display: flex; flex-wrap: wrap; gap: var(--s10); margin-top: var(--s30); }
+.etiquetas span {
+  padding: 6px 14px; border: 1px solid var(--filete); border-radius: 40px;
+  font: var(--peso-reg) var(--t-micro)/1.5 var(--mono);
+  letter-spacing: 0.077em; color: var(--tinta-2);
+}
+
+@media (max-width: 980px) {
+  .globo-env { width: min(100%, 360px); }
+  .sello img { height: 28px; }
+}

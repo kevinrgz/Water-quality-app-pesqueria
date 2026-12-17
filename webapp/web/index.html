@@ -42,14 +42,36 @@
   <section id="inicio" class="hero oscuro">
     <div class="wrap hero-cols">
       <div>
+        <div class="sello">
+          <img src="/logo/uanl" alt="UANL"><span class="barra"></span>
+          <img src="/logo/fic" alt="FIC"><span class="barra"></span>
+          <img src="/logo/geomatica" alt="Geomática">
+          <span class="rotulo sede" data-t="sede"></span>
+        </div>
         <h1 data-t="hero_h1">…</h1>
         <p class="hero-entrada" data-t="hero_entrada"></p>
         <div class="acciones">
-          <a class="btn" href="#tramo" data-t="hero_accion">Ver el tramo</a>
+          <a class="btn" href="/visor" data-t="hero_accion">Abrir el visor</a>
           <a class="btn btn--texto" href="#satelite" data-t="hero_accion_2">Leer el método</a>
         </div>
+        <div class="etiquetas">
+          <span>Sentinel-2 SR</span>
+          <span data-t="pill_calidad"></span>
+          <span data-t="pill_indices"></span>
+          <span>Random Forest</span>
+        </div>
       </div>
-      <div class="tramo" id="tramo-hero" data-entra></div>
+      <div class="globo-env">
+        <span class="insignia punto-estado" id="gee-insignia" data-t="insignia_gee">GEE</span>
+        <div class="globo-orbita o2"></div>
+        <div class="globo-orbita o1"></div>
+        <div class="globo-atmo"></div>
+        <div class="globo" role="img" data-t-alt="globo_alt" aria-label="">
+          <div class="globo-tex"></div>
+          <div class="globo-sombra"></div>
+          <div class="globo-pin"></div>
+        </div>
+      </div>
     </div>
     <div class="wrap">
       <div class="cifras" id="cifras"></div>
@@ -62,7 +84,8 @@
         <h2 data-t="tramo_h2">El tramo muestreado</h2>
         <p data-t="tramo_texto"></p>
       </div>
-      <div class="tramo-grid">
+      <div class="tramo" id="tramo-barra" data-entra></div>
+      <div class="tramo-grid" style="margin-top:var(--s40)">
         <div class="tabla-env"><table id="tabla-est"></table></div>
         <div class="panel">
           <div class="panel-cab">

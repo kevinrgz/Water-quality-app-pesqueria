@@ -47,6 +47,27 @@ La página sigue su modelo de dos registros: bandas oscuras de ambiente para
 el héroe y el tramo, y bandas claras donde se ve el producto de verdad — las
 series y la matriz de la norma.
 
+## La forma: banco de trabajo
+
+La disposición viene del Copernicus Browser y de Google Earth Pro, que es el
+estándar que la gente de teledetección ya sabe usar: panel de control fijo a
+la izquierda, el mapa ocupando todo el viewport sin scroll, riel de
+herramientas a la derecha y barra de estado abajo. Esos dos programas aportan
+la disposición y nada más — ni su azul institucional, ni sus botones
+biselados, ni sus avisos amarillos, que es lo que los hace verse de la década
+pasada. La piel sigue siendo la del DESIGN.md, cuyo propio nombre es «sala de
+control de medianoche».
+
+Son dos rutas:
+
+- `/` la portada: el héroe con el globo, el tramo, las series y la norma.
+  Sirve para presentar el trabajo.
+- `/visor` el banco de trabajo: el mapa manda y no hay scroll.
+
+El globo del héroe viene del héroe de la app de Streamlit. Encaja con el
+DESIGN.md casi literalmente, porque la firma de esa referencia es una esfera
+central con halo y un solo degradado radial detrás.
+
 ## Estructura
 
     DESIGN.md          el sistema de diseño, tal como lo entrega UXKIN
@@ -54,6 +75,8 @@ series y la matriz de la norma.
     backend/textos.py  es / en / pt — faltantes() falla si falta una traducción
     backend/main.py    la API y los archivos estáticos
     web/css/tokens.css el sistema de diseño
+    web/visor.html     el banco de trabajo
+    web/js/visor.js    mapa, estaciones, semáforo por fecha y medición
     web/js/tramo.js    la barra del tramo: eje del río, selector y leyenda
     web/js/grafica.js  series en SVG, sin librería
 

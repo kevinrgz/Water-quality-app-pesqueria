@@ -41,9 +41,22 @@ T: dict[str, dict[str, str]] = {
               "imagens Sentinel-2 que cobrem cada data de amostragem. A medição de campo "
               "calibra a imagem; a imagem estende a medição ao resto do canal."},
     "hero_accion": {
-        "es": "Ver el tramo", "en": "View the reach", "pt": "Ver o trecho"},
+        "es": "Abrir el visor", "en": "Open the viewer", "pt": "Abrir o visor"},
     "hero_accion_2": {
         "es": "Leer el método", "en": "Read the method", "pt": "Ler o método"},
+    "insignia_gee": {"es": "GEE", "en": "GEE", "pt": "GEE"},
+    "sede": {
+        "es": "UANL · Geomática · Nuevo León, México",
+        "en": "UANL · Geomatics · Nuevo León, Mexico",
+        "pt": "UANL · Geomática · Nuevo León, México"},
+    "globo_alt": {
+        "es": "Globo terrestre con la cuenca del Pesquería señalada",
+        "en": "Globe with the Pesquería basin marked",
+        "pt": "Globo terrestre com a bacia do Pesquería assinalada"},
+    "pill_calidad": {
+        "es": "Calidad del agua", "en": "Water quality", "pt": "Qualidade da água"},
+    "pill_indices": {
+        "es": "Índices espectrales", "en": "Spectral indices", "pt": "Índices espectrais"},
 
     # Cifras
     "cifra_estaciones": {"es": "estaciones", "en": "stations", "pt": "estações"},
@@ -156,6 +169,51 @@ T: dict[str, dict[str, str]] = {
         "pt": "Dados: campanha de campo 2016-2019 · Copernicus Sentinel-2 (ESA) · "
               "NOAA OISST v2.1"},
     "idioma": {"es": "Idioma", "en": "Language", "pt": "Idioma"},
+
+    # ── El visor ─────────────────────────────────────────────────────────
+    "visor": {"es": "Visor", "en": "Viewer", "pt": "Visor"},
+    "volver": {"es": "Volver a la portada", "en": "Back to the front page",
+               "pt": "Voltar à capa"},
+    "p_area": {"es": "Área de estudio", "en": "Study area", "pt": "Área de estudo"},
+    "p_fecha": {"es": "Fecha", "en": "Date", "pt": "Data"},
+    "p_capa": {"es": "Capa", "en": "Layer", "pt": "Camada"},
+    "p_parametro": {"es": "Parámetro", "en": "Parameter", "pt": "Parâmetro"},
+    "p_estaciones": {"es": "Estaciones", "en": "Stations", "pt": "Estações"},
+    "mapa_base": {"es": "Mapa base", "en": "Basemap", "pt": "Mapa base"},
+    "base_satelite": {"es": "Satélite", "en": "Satellite", "pt": "Satélite"},
+    "base_oscuro": {"es": "Gris oscuro", "en": "Dark grey", "pt": "Cinza escuro"},
+    "base_relieve": {"es": "Relieve", "en": "Terrain", "pt": "Relevo"},
+    "ver_cauce": {"es": "Trazo del tramo", "en": "Reach line", "pt": "Traço do trecho"},
+    "ajustar": {"es": "Ajustar al tramo", "en": "Zoom to the reach",
+                "pt": "Ajustar ao trecho"},
+    "medir": {"es": "Medir distancia", "en": "Measure distance", "pt": "Medir distância"},
+    "medir_ayuda": {
+        "es": "Haz clic para marcar puntos. Doble clic para terminar.",
+        "en": "Click to drop points. Double-click to finish.",
+        "pt": "Clique para marcar pontos. Duplo clique para terminar."},
+    "limpiar": {"es": "Limpiar", "en": "Clear", "pt": "Limpar"},
+    "lectura_en": {"es": "Lecturas del", "en": "Readings of", "pt": "Leituras de"},
+    "elige_estacion": {
+        "es": "Elige una estación en el mapa para ver sus lecturas.",
+        "en": "Pick a station on the map to see its readings.",
+        "pt": "Escolha uma estação no mapa para ver as suas leituras."},
+    "serie_completa": {
+        "es": "Serie completa", "en": "Full series", "pt": "Série completa"},
+    "zoom": {"es": "Zoom", "en": "Zoom", "pt": "Zoom"},
+    "escala": {"es": "Escala", "en": "Scale", "pt": "Escala"},
+    "capas_gee": {
+        "es": "Capas de Earth Engine", "en": "Earth Engine layers",
+        "pt": "Camadas do Earth Engine"},
+    "gee_falta": {
+        "es": "Este servidor no tiene credenciales de Earth Engine, así que las "
+              "capas de Sentinel-2 no se pueden pedir. Todo lo que ves sale del "
+              "muestreo de campo.",
+        "en": "This server has no Earth Engine credentials, so the Sentinel-2 "
+              "layers cannot be requested. Everything you see comes from the "
+              "field campaign.",
+        "pt": "Este servidor não tem credenciais do Earth Engine, por isso as "
+              "camadas Sentinel-2 não podem ser pedidas. Tudo o que vê vem da "
+              "campanha de campo."},
 }
 
 # Nombre largo de cada parámetro, aparte de T para poder recorrerlo entero

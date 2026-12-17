@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es" data-tipo="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor — Calidad del Agua, Río Pesquería</title>
+<meta name="description" content="Visor geoespacial de calidad del agua del Río Pesquería: estaciones de muestreo, cumplimiento de la NOM-001 por fecha y capas Sentinel-2.">
+<meta name="theme-color" content="#00052e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2300052e'/%3E%3Cpath d='M2 10c2-3 4 2 6-1s4 2 6-1' stroke='%2334fcff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Inter:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/visor.css">
+</head>
+<body class="oscuro">
+
+<a class="saltar" href="#mapa" data-t="saltar">Saltar al contenido</a>
+
+<div class="banco">
+
+  <header class="banco-cab">
+    <a class="marca" href="/">
+      <b data-t="marca">Calidad del Agua</b>
+      <span data-t="marca_sub">Río Pesquería</span>
+    </a>
+    <span class="rotulo divisor" data-t="visor">Visor</span>
+    <a class="volver" href="/" data-t="volver">Volver a la portada</a>
+    <span class="insignia punto-estado" id="gee-insignia">GEE</span>
+    <select class="idioma" id="idioma" aria-label="Idioma"></select>
+  </header>
+
+  <!-- Panel de control ------------------------------------------------- -->
+  <aside class="panel-izq" aria-label="Controles">
+
+    <section class="grupo">
+      <h2 class="rotulo" data-t="p_fecha">Fecha</h2>
+      <select id="sel-fecha" class="control"></select>
+    </section>
+
+    <section class="grupo">
+      <h2 class="rotulo" data-t="p_parametro">Parámetro</h2>
+      <select id="sel-param" class="control"></select>
+      <ul class="leyenda-v" id="leyenda-v"></ul>
+    </section>
+
+    <section class="grupo">
+      <h2 class="rotulo" data-t="p_capa">Capa</h2>
+      <div class="radios" id="bases" role="radiogroup" aria-label="Mapa base"></div>
+      <label class="casilla">
+        <input type="checkbox" id="chk-cauce" checked>
+        <span data-t="ver_cauce">Trazo del tramo</span>
+      </label>
+    </section>
+
+    <section class="grupo">
+      <h2 class="rotulo" data-t="capas_gee">Capas de Earth Engine</h2>
+      <p class="nota" id="gee-nota"></p>
+    </section>
+
+    <section class="grupo crece">
+      <h2 class="rotulo" data-t="p_estaciones">Estaciones</h2>
+      <ul class="lista-est" id="lista-est"></ul>
+    </section>
+
+  </aside>
+
+  <!-- Mapa ------------------------------------------------------------- -->
+  <main class="lienzo" id="mapa"></main>
+
+  <!-- Riel de herramientas --------------------------------------------- -->
+  <nav class="riel" aria-label="Herramientas">
+    <button class="htool" id="t-ajustar" type="button">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4M6.5 10h7"/></svg>
+      <span class="htool-txt" data-t="ajustar">Ajustar al tramo</span>
+    </button>
+    <button class="htool" id="t-medir" type="button" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 12.5 12.5 2.5l5 5-10 10zM6 9l1.5 1.5M9 6l1.5 1.5M12 9l1.5 1.5"/></svg>
+      <span class="htool-txt" data-t="medir">Medir distancia</span>
+    </button>
+    <button class="htool" id="t-limpiar" type="button">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6.5 6l.8 10h5.4l.8-10"/></svg>
+      <span class="htool-txt" data-t="limpiar">Limpiar</span>
+    </button>
+  </nav>
+
+  <!-- Panel de lectura -------------------------------------------------- -->
+  <aside class="panel-der" id="panel-der" aria-label="Lecturas" hidden>
+    <div class="panel-der-cab">
+      <h2 id="pd-titulo">…</h2>
+      <button class="cerrar" id="pd-cerrar" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <div class="panel-der-cuerpo" id="pd-cuerpo"></div>
+  </aside>
+
+  <!-- Barra de estado --------------------------------------------------- -->
+  <footer class="estado">
+    <span class="dato" id="e-coord">—</span>
+    <span class="dato" id="e-zoom">—</span>
+    <span class="dato" id="e-escala">—</span>
+    <span class="dato" id="e-fecha">—</span>
+    <span class="dato creditos" id="e-cred"></span>
+  </footer>
+
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module" src="/js/visor.js"></script>
+</body>
+</html>

@@ -93,6 +93,26 @@ def salud():
             "textos_faltantes": textos.faltantes()}
 
 
+# Los logos viven en la raiz del repositorio porque los usa tambien la app de
+# Streamlit. Se sirven de uno en uno y no montando la carpeta: ahi estan
+# tambien el CSV de campo y el pickle de 77 MB.
+LOGOS = {"uanl": "logo_uanl.png", "fic": "logo_fic.png",
+         "geomatica": "logo_geomatica.png"}
+
+
+@app.get("/logo/{cual}")
+def logo(cual: str):
+    nombre = LOGOS.get(cual)
+    if not nombre:
+        raise HTTPException(404, "logo desconocido")
+    return FileResponse(os.path.join(data.RAIZ, nombre), media_type="image/png")
+
+
+@app.get("/visor")
+def visor():
+    return FileResponse(os.path.join(WEB, "visor.html"))
+
+
 @app.get("/")
 def raiz():
     return FileResponse(os.path.join(WEB, "index.html"))

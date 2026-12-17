@@ -23,6 +23,11 @@ function pintarTextos() {
     if (s == null) continue;
     n.textContent = n.dataset.t === "hero_h1" ? s.replace("{km}", E.resumen.km) : s;
   }
+  // Lo que no es texto visible pero si lo lee alguien: alt y aria-label
+  for (const n of document.querySelectorAll("[data-t-alt]")) {
+    const s = E.t[n.dataset.tAlt];
+    if (s) n.setAttribute(n.tagName === "IMG" ? "alt" : "aria-label", s);
+  }
   document.title = `${E.t.marca} — ${E.t.marca_sub}`;
 }
 
@@ -42,6 +47,8 @@ function pintarCifras() {
   const gee = $("#gee-estado");
   gee.textContent = E.gee.ok ? E.t.gee_activo : E.t.gee_inactivo;
   gee.toggleAttribute("data-off", !E.gee.ok);
+  $("#gee-insignia").toggleAttribute("data-off", !E.gee.ok);
+  $("#gee-insignia").title = E.gee.ok ? E.t.gee_activo : E.t.gee_inactivo;
   // El periodo se dice una vez, bajo las cifras, y no se repite en cada tarjeta
   $("#cifras").insertAdjacentHTML("afterend",
     `<p class="rotulo" style="margin-top:var(--e3)">${E.t.periodo} · ${d(r.desde)} — ${d(r.hasta)}</p>`);
@@ -208,7 +215,7 @@ async function arrancar(lang) {
   $("#sel-fecha").onchange = dibujarNorma;
 
   pintarTablaEstaciones();
-  mandoTramo = tramo($("#tramo-hero"), E.estaciones, { t: E.t, onElegir: pintarEstacion });
+  mandoTramo = tramo($("#tramo-barra"), E.estaciones, { t: E.t, onElegir: pintarEstacion });
   mandoTramo.elegir(0);
 
   espiarSecciones();
