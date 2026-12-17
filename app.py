@@ -106,6 +106,12 @@ FECHAS_CAMPO = [
     "1/14/2019"
 ]
 
+# CARTO empezo a exigir clave y sus teselas salen marcadas "KEY REQUIRED";
+# Esri Dark Gray Canvas es gratuito y del mismo proveedor que los otros mapas base.
+TILES_OSCURO = ("https://server.arcgisonline.com/ArcGIS/rest/services/"
+                "Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}")
+ATTR_OSCURO  = "Esri — Dark Gray Canvas"
+
 def make_cmap(pal):
     return LinearSegmentedColormap.from_list("wq", pal, N=256)
 
@@ -117,6 +123,13 @@ if "lang" not in st.session_state:
     st.session_state["lang"] = "es"
 LANG = st.session_state["lang"]
 st.set_page_config(page_title=f"Water Quality RF — {t('rio_pesqueria', LANG)}", page_icon="💧", layout="wide")
+
+
+def _nav_secciones(*items):
+    """Barra fija con enlaces a las secciones visibles de la pagina."""
+    enlaces = "".join(f'<a href="#{sid}">{t(clave, LANG)}</a>' for sid, clave in items)
+    return (f'<nav class="sec-nav"><span class="sec-nav-label">{t("nav_label", LANG)}</span>'
+            f'{enlaces}</nav>')
 
 
 def _punto_lbl(nombre):
@@ -1071,6 +1084,78 @@ table.data-tbl td.punto-col{color:rgba(255,255,255,.45)}
 /* ── RADIO LABEL SIZE ── */
 [data-testid="stRadio"] label p{font-size:.72rem!important;line-height:1.3!important}
 [data-testid="stRadio"] label{gap:5px!important;padding:1px 0!important}
+
+/* ── NAVEGACIÓN DE SECCIONES (fija) ──────────────────────────────────────── */
+/* La barra solo puede fijarse dentro de su padre, y el contenedor que Streamlit
+   le da mide lo mismo que ella; por eso se fija el contenedor, cuyo padre si
+   abarca toda la pagina. Los tres selectores cubren las versiones de Streamlit. */
+.element-container:has(.sec-nav),
+[data-testid="element-container"]:has(.sec-nav),
+[data-testid="stElementContainer"]:has(.sec-nav){
+  /* 60px = alto de la barra propia de Streamlit, que es fija y opaca */
+  position:sticky!important;top:60px!important;z-index:90!important;
+  background:var(--bg)!important;
+}
+.sec-nav{
+  display:flex;align-items:center;gap:2px;flex-wrap:wrap;
+  margin:0 0 1.4rem;padding:7px 10px;
+  background:rgba(2,6,14,.94);
+  border:1px solid var(--border);
+  border-bottom-color:rgba(34,211,238,.14);
+  border-radius:4px;
+}
+.sec-nav-label{
+  font-family:var(--f-mono)!important;font-size:.55rem;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.22);
+  padding-right:10px;margin-right:4px;
+  border-right:1px solid rgba(255,255,255,.07);flex-shrink:0;
+}
+.sec-nav a{
+  font-family:var(--f-mono)!important;font-size:.6rem;letter-spacing:.12em;
+  text-transform:uppercase;text-decoration:none;white-space:nowrap;
+  color:rgba(255,255,255,.42);
+  padding:5px 11px;border-radius:3px;border:1px solid transparent;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.sec-nav a:hover{
+  color:rgba(34,211,238,.95);
+  border-color:rgba(34,211,238,.28);
+  background:rgba(34,211,238,.07);
+}
+/* el ancla no debe quedar tapada por la barra fija */
+.sec-t[id]{scroll-margin-top:128px}
+
+/* ── EXPANDERS (quitar el aspecto por defecto de Streamlit) ──────────────── */
+[data-testid="stExpander"]{
+  border:1px solid var(--border)!important;
+  border-radius:var(--r)!important;
+  background:rgba(255,255,255,.012)!important;
+  overflow:hidden!important;
+}
+[data-testid="stExpander"] details{border:none!important;background:transparent!important}
+[data-testid="stExpander"] summary{
+  padding:.72rem 1.1rem!important;
+  background:rgba(255,255,255,.022)!important;
+  border-bottom:1px solid transparent!important;
+  transition:background .15s!important;
+}
+[data-testid="stExpander"] details[open]>summary{
+  border-bottom-color:rgba(255,255,255,.06)!important;
+}
+[data-testid="stExpander"] summary:hover{background:rgba(34,211,238,.05)!important}
+[data-testid="stExpander"] summary p{
+  font-family:var(--f-mono)!important;font-size:.63rem!important;font-weight:700!important;
+  letter-spacing:.14em!important;text-transform:uppercase!important;
+  color:rgba(255,255,255,.62)!important;
+}
+[data-testid="stExpander"] summary:hover p{color:rgba(34,211,238,.92)!important}
+[data-testid="stExpander"] summary svg{fill:rgba(34,211,238,.6)!important}
+
+/* ── CIFRAS: ancho fijo para que las columnas numericas alineen ─────────── */
+table.data-tbl td,table.nom-table td,.stat-val,.metric-value,.nom-val{
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -3200,7 +3285,7 @@ def _plot_enso_chart(serie_enso):
 def _render_enso_section():
     """Sección ENSO: mapa SST + serie histórica Niño 3.4. Sin shapefile requerido."""
     st.markdown('<hr class="divider">', unsafe_allow_html=True)
-    st.markdown(f'<div class="sec-t">{t("enso_titulo", LANG)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="sec-t" id="sec-enso">{t("enso_titulo", LANG)}</div>', unsafe_allow_html=True)
     _enso_intro = (t("enso_intro", LANG)
                    .replace("<b>", '<b style="color:rgba(255,255,255,.7)">')
                    .format(nino='<span style="color:#EF4444">El Niño</span>',
@@ -3466,6 +3551,10 @@ def _render_enso_section():
 
 # ── PANTALLA INICIAL ──────────────────────────────────────────────────────────
 if not correr:
+    st.markdown(_nav_secciones(("sec-area", "nav_area"), ("sec-parametros", "nav_parametros"),
+                               ("sec-datos", "nav_datos"), ("sec-serie", "nav_serie"),
+                               ("sec-enso", "nav_enso"), ("sec-autor", "nav_autor")),
+                unsafe_allow_html=True)
     _step_icons = [
         # Upload / folder
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(34,211,238,.6)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
@@ -3512,7 +3601,7 @@ if not correr:
                 st.error(f'{t("error_generico", LANG)}: {e}'); wmask_prev = None
 
         if wmask_prev is not None:
-            st.markdown(f'<div class="sec-t">{t("previsualizacion_titulo", LANG)}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="sec-t" id="sec-area">{t("previsualizacion_titulo", LANG)}</div>', unsafe_allow_html=True)
 
             tile_urls, s2_info = {}, {}
             if GEE_OK:
@@ -3929,8 +4018,9 @@ if not correr:
                                 import folium as _fl
                                 _ctr_lat = (bbox_prev[1]+bbox_prev[3])/2
                                 _ctr_lon = (bbox_prev[0]+bbox_prev[2])/2
-                                _m_mcda = _fl.Map(location=[_ctr_lat, _ctr_lon], zoom_start=11,
-                                                  tiles="CartoDB.DarkMatter")
+                                _m_mcda = _fl.Map(location=[_ctr_lat, _ctr_lon], zoom_start=11, tiles=None)
+                                _fl.TileLayer(tiles=TILES_OSCURO, attr=ATTR_OSCURO,
+                                              name=ATTR_OSCURO, control=False).add_to(_m_mcda)
                                 _fl.TileLayer(
                                     tiles=_res_mcda["tile_url"],
                                     name=t("mcda_capa", LANG), attr="GEE/S2", opacity=0.85
@@ -4114,14 +4204,14 @@ if not correr:
           </div>
           <div class="empty-coords">{t("empty_coords", LANG)}</div>
         </div>""", unsafe_allow_html=True)
-        st.markdown(f'<div class="sec-t">{t("puntos_titulo", LANG)}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sec-t" id="sec-area">{t("puntos_titulo", LANG)}</div>', unsafe_allow_html=True)
         # Mapa Folium con marcadores animados
         _pts = list(COORDS.items())
         _lats = [c[1] for _,c in _pts]; _lons = [c[0] for _,c in _pts]
         _center = [sum(_lats)/len(_lats), sum(_lons)/len(_lons)]
         _mapa_pts = folium.Map(location=_center, zoom_start=11, tiles=None,
                                width="100%", height=320)
-        folium.TileLayer("CartoDB dark_matter", name="Dark", attr="CARTO").add_to(_mapa_pts)
+        folium.TileLayer(tiles=TILES_OSCURO, attr=ATTR_OSCURO, name=ATTR_OSCURO).add_to(_mapa_pts)
         # Línea del río (conecta puntos ordenados por longitud)
         _sorted_pts = sorted(_pts, key=lambda x: x[1][0])
         folium.PolyLine(
@@ -4249,7 +4339,7 @@ if not correr:
                         st.error(f'{t("form_error_conexion", LANG)} {_ex}')
 
     st.markdown('<hr class="divider">', unsafe_allow_html=True)
-    st.markdown(f'<div class="sec-t">{t("parametros_seccion_titulo", LANG)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="sec-t" id="sec-parametros">{t("parametros_seccion_titulo", LANG)}</div>', unsafe_allow_html=True)
     for col,cfg in PARAMS.items():
         label_t = get_param_label(col, LANG)
         desc_t  = get_param_desc(col, LANG)
@@ -4273,7 +4363,7 @@ if not correr:
 
     # ── TABLA DE DATOS HISTÓRICOS EXPORTABLE ──────────────────────────────────
     if df_global is not None:
-        st.markdown(f'<div class="sec-t">{t("hist_titulo", LANG)}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sec-t" id="sec-datos">{t("hist_titulo", LANG)}</div>', unsafe_allow_html=True)
         _param_cols = [c for c in ["P_TOT","N_NH3","N_TOT","N_TOTK"] if c in df_global.columns]
         _df_show = df_global[["target_date","nombre"] + _param_cols].copy()
         _df_show["target_date"] = pd.to_datetime(_df_show["target_date"]).dt.strftime("%Y-%m-%d")
@@ -4312,7 +4402,7 @@ if not correr:
     st.markdown('<hr class="divider">', unsafe_allow_html=True)
 
     # ── Reporte de Serie Temporal Completa (opcional) ──────────────────────────
-    st.markdown(f'<div class="sec-t">{t("serie_titulo", LANG)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="sec-t" id="sec-serie">{t("serie_titulo", LANG)}</div>', unsafe_allow_html=True)
     st.markdown(
         f'<div class="step-box"><div class="step-b">{t("serie_caption", LANG)}</div></div>',
         unsafe_allow_html=True
@@ -4413,7 +4503,7 @@ if not correr:
 
     st.markdown('<hr class="divider">', unsafe_allow_html=True)
 
-    st.markdown(f'<div class="sec-t">{t("investigador_titulo", LANG)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="sec-t" id="sec-autor">{t("investigador_titulo", LANG)}</div>', unsafe_allow_html=True)
     photo_src = f"data:image/png;base64,{PHOTO_B64}" if PHOTO_B64 else ""
     st.markdown(f"""<div class="researcher-card">
       <img class="rphoto" src="{photo_src}">
@@ -4607,13 +4697,16 @@ st.markdown(f"""<div class="status-row" style="margin-bottom:.8rem">
 # Streamlit fue renombrando el ancho de st.image (use_column_width -> use_container_width)
 # y retirando el anterior; la version la instala Streamlit Cloud, asi que se consulta la firma
 # en vez de fijar un nombre. Si no esta ninguno, la imagen sale sin estirar pero no rompe.
+st.markdown(_nav_secciones(("sec-nom", "nav_nom"), ("sec-stats", "nav_stats"),
+                           ("sec-enso", "nav_enso"), ("sec-autor", "nav_autor")),
+            unsafe_allow_html=True)
 _img_params = inspect.signature(st.image).parameters
 _img_kw = ({"use_container_width": True} if "use_container_width" in _img_params else
            {"use_column_width": True} if "use_column_width" in _img_params else {})
 st.image(buf_panel, caption=t("panel_caption", LANG), **_img_kw)
 
 # ── NOM-001 ALERT TABLE ──────────────────────────────────────────────────────
-st.markdown(f'<div class="sec-t">{t("nom_titulo", LANG)}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-t" id="sec-nom">{t("nom_titulo", LANG)}</div>', unsafe_allow_html=True)
 _nom_cols_active = [c for c in params_sel if c in mapas]
 _leg = f'<div class="nom-legend"><div class="nom-leg-item"><div class="nom-leg-dot" style="background:rgba(16,185,129,.8)"></div>OK</div><div class="nom-leg-item"><div class="nom-leg-dot" style="background:rgba(245,158,11,.8)"></div>{t("hist_badge_warn", LANG)}</div><div class="nom-leg-item"><div class="nom-leg-dot" style="background:rgba(239,68,68,.8)"></div>{t("hist_badge_err", LANG)}</div></div>'
 _nom_th = f'<th>{t("hist_col_punto", LANG)}</th><th>{t("coordenadas", LANG)}</th>' + "".join(
@@ -4674,7 +4767,7 @@ with dl3:
             st.error(f'{t("error_pdf", LANG)} {e}')
 
 st.markdown('<hr class="divider">',unsafe_allow_html=True)
-st.markdown(f'<div class="sec-t">{t("estadisticas_espaciales", LANG)}</div>',unsafe_allow_html=True)
+st.markdown(f'<div class="sec-t" id="sec-stats">{t("estadisticas_espaciales", LANG)}</div>',unsafe_allow_html=True)
 _stat_cards_html = '<div class="stat-grid">'
 for param, info in mapas.items():
     d = info["data"][np.isfinite(info["data"])]
@@ -4709,7 +4802,7 @@ st.markdown(_stat_cards_html, unsafe_allow_html=True)
 _render_enso_section()
 
 st.markdown('<hr class="divider">',unsafe_allow_html=True)
-st.markdown(f'<div class="sec-t">{t("investigador_titulo", LANG)}</div>',unsafe_allow_html=True)
+st.markdown(f'<div class="sec-t" id="sec-autor">{t("investigador_titulo", LANG)}</div>',unsafe_allow_html=True)
 st.markdown(f"""<div class="researcher-card">
   <img class="rphoto" src="data:image/png;base64,{PHOTO_B64}">
   <div><div class="rname">Kevin David Rodríguez González</div>

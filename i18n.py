@@ -176,9 +176,9 @@ T = {
 
     # ── Contribuir punto ───────────────────────────────────────────────────────
     "contribuir_expander": {
-        "es": "➕  Contribuir un punto de muestreo",
-        "en": "➕  Contribute a sampling point",
-        "pt": "➕  Contribuir com um ponto de amostragem",
+        "es": "Contribuir un punto de muestreo",
+        "en": "Contribute a sampling point",
+        "pt": "Contribuir com um ponto de amostragem",
     },
     "contribuir_desc": {
         "es": "Ayuda a expandir el modelo aportando datos de campo verificados. Cada contribución es revisada antes de ser incluida.",
@@ -367,8 +367,8 @@ T = {
 
     # ── Reportes duales: Calidad de Agua vs Índices Espectrales ───────────────
     "reportes_titulo": {
-        "es": "📄 Generar Reporte PDF", "en": "📄 Generate PDF Report",
-        "pt": "📄 Gerar Relatório PDF",
+        "es": "Generar Reporte PDF", "en": "Generate PDF Report",
+        "pt": "Gerar Relatório PDF",
     },
     "reportes_caption": {
         "es": "Elige el tipo de reporte que necesitas: calidad de agua "
@@ -476,9 +476,9 @@ T = {
 
     # ── Previsualización / mapa ────────────────────────────────────────────────
     "previsualizacion_titulo": {
-        "es": "🛰️ Previsualización del Área de Estudio",
-        "en": "🛰️ Study Area Preview",
-        "pt": "🛰️ Pré-visualização da Área de Estudo",
+        "es": "Previsualización del Área de Estudio",
+        "en": "Study Area Preview",
+        "pt": "Pré-visualização da Área de Estudo",
     },
     "buscando_imagen": {
         "es": "Buscando imagen Sentinel-2 y calculando índices espectrales...",
@@ -486,9 +486,9 @@ T = {
         "pt": "Buscando imagem Sentinel-2 e calculando índices espectrais...",
     },
     "imagen_satelital_titulo": {
-        "es": "🛰️ Imagen Satelital — Río Pesquería",
-        "en": "🛰️ Satellite Imagery — Pesquería River",
-        "pt": "🛰️ Imagem de Satélite — Rio Pesquería",
+        "es": "Imagen Satelital — Río Pesquería",
+        "en": "Satellite Imagery — Pesquería River",
+        "pt": "Imagem de Satélite — Rio Pesquería",
     },
     "sin_imagenes": {
         "es": "❌ Sin imágenes en este rango con menos nubes que el umbral",
@@ -527,16 +527,16 @@ T = {
               "e NDTI (turbidez) — a mesma imagem que o modelo usará.",
     },
     "indices_disponibles_titulo": {
-        "es": "📡 Índices Espectrales Disponibles en el Mapa",
-        "en": "📡 Spectral Indices Available on the Map",
-        "pt": "📡 Índices Espectrais Disponíveis no Mapa",
+        "es": "Índices Espectrales Disponibles en el Mapa",
+        "en": "Spectral Indices Available on the Map",
+        "pt": "Índices Espectrais Disponíveis no Mapa",
     },
 
     # ── Descarga TIFF ──────────────────────────────────────────────────────────
     "tiff_titulo": {
-        "es": "⬇️ Descargar Capas en GeoTIFF",
-        "en": "⬇️ Download Layers as GeoTIFF",
-        "pt": "⬇️ Baixar Camadas em GeoTIFF",
+        "es": "Descargar Capas en GeoTIFF",
+        "en": "Download Layers as GeoTIFF",
+        "pt": "Baixar Camadas em GeoTIFF",
     },
     "tiff_caption": {
         "es": "Descarga cada banda/índice como archivo .tif georreferenciado "
@@ -559,9 +559,9 @@ T = {
 
     # ── Animación GIF Sentinel-2 ───────────────────────────────────────────────
     "gif_titulo": {
-        "es": "🎬 Animación Temporal Sentinel-2 (GIF)",
-        "en": "🎬 Sentinel-2 Time-lapse Animation (GIF)",
-        "pt": "🎬 Animação Temporal Sentinel-2 (GIF)",
+        "es": "Animación Temporal Sentinel-2 (GIF)",
+        "en": "Sentinel-2 Time-lapse Animation (GIF)",
+        "pt": "Animação Temporal Sentinel-2 (GIF)",
     },
     "gif_caption": {
         "es": "Genera un GIF animado con imágenes Sentinel-2 reales del rango de "
@@ -639,9 +639,9 @@ T = {
 
     # ── Sección de parámetros detallada ───────────────────────────────────────
     "parametros_seccion_titulo": {
-        "es": "📊 Parámetros Fisicoquímicos del Modelo",
-        "en": "📊 Model Physicochemical Parameters",
-        "pt": "📊 Parâmetros Físico-Químicos do Modelo",
+        "es": "Parámetros Fisicoquímicos del Modelo",
+        "en": "Model Physicochemical Parameters",
+        "pt": "Parâmetros Físico-Químicos do Modelo",
     },
     "param_validado": {
         "es": "Validado ✓", "en": "Validated ✓", "pt": "Validado ✓",
@@ -653,8 +653,8 @@ T = {
 
     # ── Puntos de muestreo ─────────────────────────────────────────────────────
     "puntos_titulo": {
-        "es": "📍 Puntos de Muestreo", "en": "📍 Sampling Points",
-        "pt": "📍 Pontos de Amostragem",
+        "es": "Puntos de Muestreo", "en": "Sampling Points",
+        "pt": "Pontos de Amostragem",
     },
     "sube_wmask_para_ver": {
         "es": "⬅️  Sube tu wmask.zip para ver la imagen Sentinel-2 real del área.",
@@ -722,8 +722,8 @@ T = {
         "pt": "Erro ao gerar PDF:",
     },
     "estadisticas_espaciales": {
-        "es": "📊 Estadísticas espaciales", "en": "📊 Spatial statistics",
-        "pt": "📊 Estatísticas espaciais",
+        "es": "Estadísticas espaciales", "en": "Spatial statistics",
+        "pt": "Estatísticas espaciais",
     },
     "stat_media": {"es": "Media", "en": "Mean", "pt": "Média"},
     "stat_maximo": {"es": "Máximo", "en": "Maximum", "pt": "Máximo"},
@@ -731,8 +731,8 @@ T = {
 
     # ── Investigador ───────────────────────────────────────────────────────────
     "investigador_titulo": {
-        "es": "👨‍🔬 Investigador Principal", "en": "👨‍🔬 Principal Investigator",
-        "pt": "👨‍🔬 Pesquisador Principal",
+        "es": "Investigador Principal", "en": "Principal Investigator",
+        "pt": "Pesquisador Principal",
     },
     "investigador_cargo": {
         "es": "PhD Student · Environmental Water Quality & Remote Sensing",
@@ -747,9 +747,9 @@ T = {
 
     # ── Reporte serie temporal ─────────────────────────────────────────────────
     "serie_titulo": {
-        "es": "📈 Reporte de Serie Temporal Completa",
-        "en": "📈 Full Time Series Report",
-        "pt": "📈 Relatório de Série Temporal Completa",
+        "es": "Reporte de Serie Temporal Completa",
+        "en": "Full Time Series Report",
+        "pt": "Relatório de Série Temporal Completa",
     },
     "serie_caption": {
         "es": "Genera un PDF con la evolución 2016–2019 de los parámetros "
@@ -1662,8 +1662,8 @@ T = {
     "csv_fecha_valor": {"es": "fecha,valor", "en": "date,value", "pt": "data,valor"},
 
     # ── Serie temporal de índices (panel GEE) ─────────────────────────────────
-    "ts_titulo": {"es": "📈 Serie temporal de índices (GEE)", "en": "📈 Index time series (GEE)",
-                  "pt": "📈 Série temporal de índices (GEE)"},
+    "ts_titulo": {"es": "Serie temporal de índices (GEE)", "en": "Index time series (GEE)",
+                  "pt": "Série temporal de índices (GEE)"},
     "ts_caption": {
         "es": "Evolución temporal del índice seleccionado en tu área de estudio — cada punto representa la media zonal de una imagen Sentinel-2.",
         "en": "Temporal evolution of the selected index over your study area — each point is the zonal mean of one Sentinel-2 image.",
@@ -1847,8 +1847,8 @@ T = {
     "enso_conecta_gee": {"es": "Conecta a Google Earth Engine para visualizar el mapa SST.",
                          "en": "Connect to Google Earth Engine to view the SST map.",
                          "pt": "Conecte-se ao Google Earth Engine para visualizar o mapa SST."},
-    "enso_expander_serie": {"es": "📈 Serie histórica Índice Niño 3.4 (1982–2025)", "en": "📈 Niño 3.4 index historical series (1982–2025)",
-                            "pt": "📈 Série histórica do índice Niño 3.4 (1982–2025)"},
+    "enso_expander_serie": {"es": "Serie histórica Índice Niño 3.4 (1982–2025)", "en": "Niño 3.4 index historical series (1982–2025)",
+                            "pt": "Série histórica do índice Niño 3.4 (1982–2025)"},
     "enso_serie_nota": {
         "es": "El cálculo incluye ~528 imágenes mensuales. La primera carga puede tomar ~30–60 s; el resultado se almacena en caché 24 h.",
         "en": "The calculation covers ~528 monthly images. The first load can take ~30–60 s; the result is cached for 24 h.",
@@ -2281,8 +2281,18 @@ T = {
     },
     "pdf_enso_h_fuentes": {"es": "Fuentes de Datos y Referencias", "en": "Data Sources and References",
                            "pt": "Fontes de Dados e Referências"},
+    # ── Barra de navegacion de secciones ──────────────────────────────────────
+    "nav_label": {"es": "Ir a", "en": "Jump to", "pt": "Ir para"},
+    "nav_area": {"es": "Área", "en": "Area", "pt": "Área"},
+    "nav_parametros": {"es": "Parámetros", "en": "Parameters", "pt": "Parâmetros"},
+    "nav_datos": {"es": "Datos", "en": "Data", "pt": "Dados"},
+    "nav_serie": {"es": "Serie", "en": "Series", "pt": "Série"},
+    "nav_enso": {"es": "ENSO", "en": "ENSO", "pt": "ENSO"},
+    "nav_autor": {"es": "Autor", "en": "Author", "pt": "Autor"},
+    "nav_mapas": {"es": "Mapas", "en": "Maps", "pt": "Mapas"},
+    "nav_nom": {"es": "NOM-001", "en": "NOM-001", "pt": "NOM-001"},
+    "nav_stats": {"es": "Estadísticas", "en": "Statistics", "pt": "Estatísticas"},
 }
-
 
 
 def t(key, lang="es"):
