@@ -211,6 +211,20 @@ que se esté viendo y no del tramo por defecto.
 
 ## Cifras del área
 
+**Cuidado con el nombre de la clave que devuelve `reduceRegion`.** Earth Engine
+la bautiza según el reductor: con uno **combinado** sale `banda_mean`, con uno
+**solo** sale `banda` a secas. Pedir la forma que no es devuelve `None`, y un
+`or 0` detrás lo convierte en un cero que se publica como si fuera una
+medición. Pasó con la estacionalidad del JRC: estuvo saliendo **0 meses al
+año** desde el primer día, cuando el valor real sobre el tramo es **6,6**.
+
+Dos cosas lo evitan ahora: un solo `reduceRegion` con reductor combinado sobre
+las dos bandas, para que no convivan dos convenios de nombres; y `_cifra()`,
+que busca las dos formas y devuelve `None` si no hay valor. Quien llama
+**omite la cifra** en vez de inventarla, y tanto el visor como el PDF se saltan
+la fila que falte. Nunca un `or 0` sobre un dato medido.
+
+
 `GET /api/estadisticas?bbox=` devuelve la ocurrencia de agua del JRC (media,
 máxima y estacionalidad) y el reparto de uso de suelo de WorldCover. Salen en
 el panel de contexto del visor y, si se pide, en el PDF.

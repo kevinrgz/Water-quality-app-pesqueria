@@ -339,12 +339,20 @@ def campana(lang: str = "es", fecha: str | None = None,
                         styles["CuerpoTexto"]))
             if e.get("jrc"):
                 j = e["jrc"]
-                H += [S(1, 0.3 * m.cm),
-                      P_(T["rep_agua_hist"], styles["SubseccionTitulo"]),
-                      P_(f"{T['rep_occ_media']}: {j['ocurrencia_media']} % · "
-                         f"{T['rep_occ_max']}: {j['ocurrencia_max']} % · "
-                         f"{T['rep_estacionalidad']}: {j['estacionalidad']}",
-                         styles["CuerpoTexto"])]
+                # Solo las cifras que vinieron: el backend omite la que no
+                # pudo medir, y rellenar el hueco con un 0 la daria por buena.
+                trozos = []
+                if j.get("ocurrencia_media") is not None:
+                    trozos.append(f"{T['rep_occ_media']}: {j['ocurrencia_media']} %")
+                if j.get("ocurrencia_max") is not None:
+                    trozos.append(f"{T['rep_occ_max']}: {j['ocurrencia_max']} %")
+                if j.get("estacionalidad") is not None:
+                    trozos.append(f"{T['rep_estacionalidad']}: "
+                                  f"{j['estacionalidad']} {T['meses_al_anio']}")
+                if trozos:
+                    H += [S(1, 0.3 * m.cm),
+                          P_(T["rep_agua_hist"], styles["SubseccionTitulo"]),
+                          P_(" · ".join(trozos), styles["CuerpoTexto"])]
             if e.get("lulc"):
                 wc = textos.worldcover(lang)
                 filas = [[T["rep_clase"], T["rep_superficie"]]]

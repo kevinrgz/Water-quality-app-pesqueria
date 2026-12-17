@@ -517,10 +517,18 @@ async function pedirCifras(boton) {
     const d = await api("estadisticas", { bbox: bboxActual().join(",") });
     const n = new Intl.NumberFormat(E.lang, { maximumFractionDigits: 1 });
     const filas = [[E.t.rep_area_calc, `${n.format(d.area_km2)} km²`]];
-    if (d.jrc) filas.push(
-      [E.t.rep_occ_media, `${n.format(d.jrc.ocurrencia_media)} %`],
-      [E.t.rep_occ_max, `${n.format(d.jrc.ocurrencia_max)} %`],
-      [E.t.rep_estacionalidad, n.format(d.jrc.estacionalidad)]);
+    // Cada cifra solo si vino. El backend omite la que no pudo medir, y
+    // pintar "0" o "undefined" en su hueco seria peor que no pintar la fila.
+    if (d.jrc) {
+      const j = d.jrc;
+      if (j.ocurrencia_media != null)
+        filas.push([E.t.rep_occ_media, `${n.format(j.ocurrencia_media)} %`]);
+      if (j.ocurrencia_max != null)
+        filas.push([E.t.rep_occ_max, `${n.format(j.ocurrencia_max)} %`]);
+      if (j.estacionalidad != null)
+        filas.push([E.t.rep_estacionalidad,
+                    `${n.format(j.estacionalidad)} ${E.t.meses_al_anio}`]);
+    }
     let html = `<dl class="cifras-lista">${filas.map(([k, v]) =>
       `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
     if (d.lulc) {

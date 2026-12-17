@@ -334,6 +334,8 @@ T: dict[str, dict[str, str]] = {
                       "pt": "Ocorrência média"},
     "rep_occ_max": {"es": "Ocurrencia máxima", "en": "Maximum occurrence",
                     "pt": "Ocorrência máxima"},
+    "meses_al_anio": {"es": "meses al año", "en": "months per year",
+                      "pt": "meses por ano"},
     "rep_estacionalidad": {"es": "Estacionalidad media",
                            "en": "Mean seasonality", "pt": "Sazonalidade média"},
     "rep_area_calc": {"es": "Área analizada", "en": "Area analysed",

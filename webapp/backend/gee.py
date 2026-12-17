@@ -597,6 +597,24 @@ def oceano(cual: str, anio: int, mes: int) -> dict:
             **extra}
 
 
+def _cifra(crudo: dict, banda: str, reductor: str) -> float | None:
+    """Saca una cifra de un reduceRegion sin fiarse del nombre de la clave.
+
+    Earth Engine la nombra segun el reductor: con uno combinado sale
+    "banda_mean", con uno solo sale "banda" a secas. Pedir la forma que no es
+    devuelve None, y un `or 0` detras convierte ese None en un cero que se
+    publica como si fuera una medicion. Paso de verdad con la estacionalidad.
+
+    Devuelve None cuando no hay valor, y quien llame decide: omitir la cifra,
+    nunca inventarla.
+    """
+    for clave in (f"{banda}_{reductor}", banda):
+        v = crudo.get(clave)
+        if v is not None:
+            return round(v, 1)
+    return None
+
+
 def estadisticas(bbox: list[float] | None = None) -> dict:
     """Cifras del área: cuánta agua hubo y en qué se usa el suelo.
 
@@ -616,17 +634,20 @@ def estadisticas(bbox: list[float] | None = None) -> dict:
     # por que dejar sin cifras al uso de suelo.
     try:
         jrc = ee.Image(CONTEXTO["JRC"]["coleccion"]).clip(geom)
-        occ = jrc.select("occurrence").reduceRegion(
+        # Un solo reduceRegion con el reductor combinado sobre las dos bandas:
+        # asi las claves salen todas con sufijo y no hay dos convenios de
+        # nombres conviviendo, que es justo lo que se colo la primera vez.
+        crudo = jrc.select(["occurrence", "seasonality"]).reduceRegion(
             reducer=ee.Reducer.mean().combine(ee.Reducer.max(), sharedInputs=True),
             geometry=geom, scale=30, maxPixels=int(1e8)).getInfo()
-        seas = jrc.select("seasonality").reduceRegion(
-            reducer=ee.Reducer.mean(), geometry=geom, scale=30,
-            maxPixels=int(1e8)).getInfo()
-        res["jrc"] = {
-            "ocurrencia_media": round(occ.get("occurrence_mean") or 0, 1),
-            "ocurrencia_max": round(occ.get("occurrence_max") or 0, 1),
-            "estacionalidad": round(seas.get("seasonality_mean") or 0, 1),
+        cifras = {
+            "ocurrencia_media": _cifra(crudo, "occurrence", "mean"),
+            "ocurrencia_max": _cifra(crudo, "occurrence", "max"),
+            "estacionalidad": _cifra(crudo, "seasonality", "mean"),
         }
+        # Sin el valor, fuera la clave. Publicar un 0 por no encontrarlo seria
+        # dar por medido lo que no se midio.
+        res["jrc"] = {k: v for k, v in cifras.items() if v is not None}
     except Exception as e:
         res["jrc_error"] = f"{type(e).__name__}"
 
