@@ -100,6 +100,24 @@ def _cifra(v) -> str:
     return "—" if v is None else f"{v:,.2f}"
 
 
+# El idioma manda tambien en la fecha: "17 dic 2026" y "Dec 17, 2026" son la
+# misma fecha, y una cita con el mes en otro idioma canta.
+_MESES = {
+    "es": ["ene", "feb", "mar", "abr", "may", "jun",
+           "jul", "ago", "sep", "oct", "nov", "dic"],
+    "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "pt": ["jan", "fev", "mar", "abr", "mai", "jun",
+           "jul", "ago", "set", "out", "nov", "dez"],
+}
+
+
+def _hoy_texto(lang: str) -> str:
+    h = datetime.now()
+    mes = _MESES.get(lang, _MESES["es"])[h.month - 1]
+    return f"{h.day} {mes} {h.year}" if lang != "en" else f"{mes} {h.day}, {h.year}"
+
+
 def campana(lang: str = "es", fecha: str | None = None,
             secciones: list[str] | None = None,
             bbox: list[float] | None = None) -> bytes:
@@ -374,6 +392,15 @@ def campana(lang: str = "es", fecha: str | None = None,
                          ("enso", "rep_nota_enso"), ("contexto", "rep_nota_contexto")):
         if clave in sec:
             H += [S(1, 0.25 * m.cm), P_(T[pieza], styles["CuerpoTexto"])]
+    # ── Como citar ──────────────────────────────────────────────────────────
+    # Va siempre, como la portada y la nota: un PDF circula suelto y quien lo
+    # reciba tiene que poder citarlo sin volver a la pagina a buscar como.
+    H += [S(1, 0.5 * m.cm),
+          P_(T["rep_citar"], styles["SubseccionTitulo"]),
+          P_(T["rep_cita_obra"], styles["CuerpoTexto"]),
+          S(1, 0.2 * m.cm),
+          P_(f"{T['rep_consultado']} {_hoy_texto(lang)}.",
+             styles["CuerpoTextoChico"])]
     H += [
           S(1, 0.4 * m.cm),
           P_(T["pie_fuentes"], styles["CuerpoTextoChico"])]

@@ -258,6 +258,29 @@ T: dict[str, dict[str, str]] = {
     "rep_nota": {
         "es": "Nota metodológica", "en": "Methodological note",
         "pt": "Nota metodológica"},
+    "rep_citar": {"es": "Cómo citar este reporte", "en": "How to cite this report",
+                  "pt": "Como citar este relatório"},
+    # La cita no se traduce: una referencia bibliografica se escribe igual en
+    # cualquier idioma, y cambiarla por idioma daria tres citas distintas del
+    # mismo trabajo. Solo el encabezado y la linea de "consultado el" cambian.
+    "rep_cita_obra": {
+        "es": "Rodríguez González, K. D., y Yépez Rincón, F. D. "
+              "Water Quality Mapping: monitoreo de la calidad del agua en ríos "
+              "urbanos basado en Machine Learning y herramientas geoespaciales. "
+              "Universidad Autónoma de Nuevo León, Facultad de Ingeniería Civil, "
+              "Departamento de Geomática, Monterrey, Nuevo León, México.",
+        "en": "Rodríguez González, K. D., y Yépez Rincón, F. D. "
+              "Water Quality Mapping: monitoreo de la calidad del agua en ríos "
+              "urbanos basado en Machine Learning y herramientas geoespaciales. "
+              "Universidad Autónoma de Nuevo León, Facultad de Ingeniería Civil, "
+              "Departamento de Geomática, Monterrey, Nuevo León, México.",
+        "pt": "Rodríguez González, K. D., y Yépez Rincón, F. D. "
+              "Water Quality Mapping: monitoreo de la calidad del agua en ríos "
+              "urbanos basado en Machine Learning y herramientas geoespaciales. "
+              "Universidad Autónoma de Nuevo León, Facultad de Ingeniería Civil, "
+              "Departamento de Geomática, Monterrey, Nuevo León, México."},
+    "rep_consultado": {"es": "Reporte generado el", "en": "Report generated on",
+                       "pt": "Relatório gerado em"},
     "rep_nota_base": {
         "es": "Las mediciones de este reporte son de campo, de la campaña "
               "2016–2019. No contiene predicciones del modelo.",
