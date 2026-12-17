@@ -96,13 +96,30 @@ def _caja(bbox: str | None) -> list[float] | None:
     return caja
 
 
+def _recorte(bbox: str | None, area_clave: str | None):
+    """Por donde se recorta: el poligono subido si lo hay, o el rectangulo.
+
+    Devuelve (recorte, exacto). `exacto` es False cuando se pidio recortar por
+    un area pero su geometria ya no esta —el servidor se reinicio— y hubo que
+    caer al rectangulo. Se dice en la respuesta en vez de callarlo: un
+    rectangulo donde se esperaba un contorno cambia las cifras.
+    """
+    figura = area.recuperar(area_clave)
+    if figura is not None:
+        return figura, True
+    return _caja(bbox), not area_clave
+
+
 @app.get("/api/capa")
 def capa(indice: str = Query(...), inicio: str = Query(...), fin: str = Query(...),
          nubes: int = Query(60, ge=0, le=100),
-         bbox: str | None = Query(None, description="lon_min,lat_min,lon_max,lat_max")):
+         bbox: str | None = Query(None, description="lon_min,lat_min,lon_max,lat_max"),
+         area_clave: str | None = Query(None, alias="area")):
     """Plantilla XYZ de un compuesto de Sentinel-2 para encimar al mapa base."""
     try:
-        return gee.teselas(indice, inicio, fin, nubes, _caja(bbox))
+        recorte, exacto = _recorte(bbox, area_clave)
+        return {**gee.teselas(indice, inicio, fin, nubes, recorte),
+                "recorte_exacto": exacto}
     except RuntimeError as e:
         # Sin credenciales no es un error del cliente: es una capacidad que
         # este servidor no tiene, y el visor ya sabe decirlo.
@@ -128,10 +145,13 @@ def perfil(indice: str = Query(...), lat: float = Query(..., ge=-90, le=90),
 @app.get("/api/descarga")
 def descarga(indice: str = Query(...), inicio: str = Query(...),
              fin: str = Query(...), nubes: int = Query(60, ge=0, le=100),
-             bbox: str | None = Query(None)):
+             bbox: str | None = Query(None),
+             area_clave: str | None = Query(None, alias="area")):
     """URL de descarga del compuesto como GeoTIFF."""
     try:
-        return gee.descarga(indice, inicio, fin, _caja(bbox), nubes)
+        recorte, exacto = _recorte(bbox, area_clave)
+        return {**gee.descarga(indice, inicio, fin, recorte, nubes),
+                "recorte_exacto": exacto}
     except RuntimeError as e:
         raise HTTPException(503, str(e))
     except ValueError as e:
@@ -142,10 +162,13 @@ def descarga(indice: str = Query(...), inicio: str = Query(...),
 def animacion(indice: str = Query(...), inicio: str = Query(...),
               fin: str = Query(...), nubes: int = Query(60, ge=0, le=100),
               fps: int = Query(3, ge=1, le=10),
-              bbox: str | None = Query(None)):
+              bbox: str | None = Query(None),
+              area_clave: str | None = Query(None, alias="area")):
     """GIF con un compuesto mensual del periodo."""
     try:
-        return gee.animacion(indice, inicio, fin, _caja(bbox), nubes, fps)
+        recorte, exacto = _recorte(bbox, area_clave)
+        return {**gee.animacion(indice, inicio, fin, recorte, nubes, fps),
+                "recorte_exacto": exacto}
     except RuntimeError as e:
         raise HTTPException(503, str(e))
     except ValueError as e:
@@ -153,10 +176,13 @@ def animacion(indice: str = Query(...), inicio: str = Query(...),
 
 
 @app.get("/api/descarga_contexto")
-def descarga_contexto(capa: str = Query(...), bbox: str | None = Query(None)):
+def descarga_contexto(capa: str = Query(...), bbox: str | None = Query(None),
+                      area_clave: str | None = Query(None, alias="area")):
     """GeoTIFF de una capa de contexto. No lleva periodo: no depende de el."""
     try:
-        return gee.descarga_contexto(capa, _caja(bbox))
+        recorte, exacto = _recorte(bbox, area_clave)
+        return {**gee.descarga_contexto(capa, recorte),
+                "recorte_exacto": exacto}
     except ValueError as e:
         raise HTTPException(400, str(e))
     except RuntimeError as e:
@@ -164,10 +190,12 @@ def descarga_contexto(capa: str = Query(...), bbox: str | None = Query(None)):
 
 
 @app.get("/api/contexto")
-def contexto(capa: str = Query(...), bbox: str | None = Query(None)):
+def contexto(capa: str = Query(...), bbox: str | None = Query(None),
+             area_clave: str | None = Query(None, alias="area")):
     """Capas de referencia: ocurrencia de agua y uso de suelo."""
     try:
-        return gee.contexto(capa, _caja(bbox))
+        recorte, exacto = _recorte(bbox, area_clave)
+        return {**gee.contexto(capa, recorte), "recorte_exacto": exacto}
     except RuntimeError as e:
         raise HTTPException(503, str(e))
     except ValueError as e:
@@ -187,10 +215,12 @@ def oceano(capa: str = Query(...), anio: int = Query(..., ge=1982, le=2100),
 
 
 @app.get("/api/estadisticas")
-def estadisticas(bbox: str | None = Query(None)):
+def estadisticas(bbox: str | None = Query(None),
+                 area_clave: str | None = Query(None, alias="area")):
     """Cifras del área: ocurrencia de agua y reparto del uso de suelo."""
     try:
-        return gee.estadisticas(_caja(bbox))
+        recorte, exacto = _recorte(bbox, area_clave)
+        return {**gee.estadisticas(recorte), "recorte_exacto": exacto}
     except RuntimeError as e:
         raise HTTPException(503, str(e))
     except ValueError as e:
@@ -215,14 +245,16 @@ async def subir_area(archivo: UploadFile = File(...)):
 def pdf_reporte(lang: str = Query("es"), fecha: str | None = Query(None),
                 secciones: str | None = Query(
                     None, description="lista separada por comas; vacío = todas"),
-                bbox: str | None = Query(None)):
+                bbox: str | None = Query(None),
+                area_clave: str | None = Query(None, alias="area")):
     """Reporte PDF a la carta: el cliente dice qué secciones quiere."""
     # secciones ausente -> None (todas). Presente pero vacio -> [], que el
     # armador rechaza en vez de interpretarlo como "todas".
     pedidas = (None if secciones is None
                else [x.strip() for x in secciones.split(",") if x.strip()])
     try:
-        pdf = reporte.campana(lang, fecha, pedidas, _caja(bbox))
+        recorte, _ = _recorte(bbox, area_clave)
+        pdf = reporte.campana(lang, fecha, pedidas, recorte)
     except ValueError as e:
         # Pedir una seccion que no existe es una peticion mal hecha, y hay que
         # decir cual: un 500 generico no deja arreglarla.

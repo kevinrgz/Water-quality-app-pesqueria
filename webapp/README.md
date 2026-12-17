@@ -209,6 +209,30 @@ El selector vive en `web/js/reporte.js` y lo usan la portada y el visor. El
 visor manda además su `bbox`, para que las cifras de contexto sean del área
 que se esté viendo y no del tramo por defecto.
 
+## El recorte es por el contorno, no por su rectángulo
+
+Si subes el contorno de tu municipio, las capas y las cifras salen de **esa
+figura**, no del rectángulo que la envuelve. La diferencia no es cosmética:
+un corredor diagonal de 221 km² tiene un rectángulo envolvente de 1215 km²
+—5,5 veces más— y recortando por él la ocurrencia de agua salía 34,1 % en
+vez de 22,6 %. Eran las cifras de otra superficie.
+
+Un contorno municipal son miles de vértices, así que no cabe en la URL. Al
+subir el archivo el servidor guarda la figura y devuelve una **clave corta**;
+el cliente la manda en `area=` y el servidor pone la geometría. Caben 64
+áreas a la vez y se descarta la más vieja.
+
+Si el servidor se reinicia pierde las figuras. En ese caso recorta por el
+rectángulo y **lo dice** en `recorte_exacto: false`, y el visor pide que se
+vuelva a subir el archivo. Callarlo sería dar por buena una medida de otra
+superficie.
+
+**Un GeoTIFF se mide por su caja, no por su figura.** La escala de descarga
+se calcula sobre el rectángulo envolvente: el archivo es rectangular aunque
+el recorte no lo sea. Midiendo el polígono, un contorno estrecho daba una
+escala cinco veces más fina de la que cabe y Earth Engine devolvía un 500.
+Con rectángulos las dos medidas coincidían y por eso no se había visto.
+
 ## Rásteres propios de alta resolución
 
 Se nombran solos. El patrón `zona_anio_AAAAMMDD_producto_resolucion.tif`

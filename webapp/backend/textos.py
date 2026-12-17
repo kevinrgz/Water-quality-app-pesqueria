@@ -234,6 +234,16 @@ T: dict[str, dict[str, str]] = {
               "area you are viewing.",
         "pt": "Copernicus DEM GLO-30, 30 m. A faixa de cor se ajusta à área "
               "que você está vendo."},
+    "recorte_perdido": {
+        "es": "El servidor perdió el contorno del área. Vuelve a subir el "
+              "archivo: mientras tanto se recorta al rectángulo y las cifras "
+              "incluyen terreno de fuera.",
+        "en": "The server lost the area outline. Upload the file again: "
+              "meanwhile the clip falls back to the bounding box and the "
+              "figures include land outside it.",
+        "pt": "O servidor perdeu o contorno da área. Envie o arquivo "
+              "novamente: enquanto isso o recorte usa o retângulo e os "
+              "números incluem terreno de fora."},
     "campo_fuera": {
         "es": "No hay estaciones de muestreo en esta área. Las capas de "
               "satélite funcionan igual; los parámetros medidos en campo son "

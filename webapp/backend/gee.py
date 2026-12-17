@@ -25,6 +25,24 @@ config.cargar()
 # El bbox por defecto: el tramo muestreado con un margen de ~0.05°
 BBOX_PESQUERIA = [-100.62, 25.72, -100.05, 25.95]
 
+
+def _geometria(recorte, ee):
+    """La geometria del area, sea un rectangulo o el poligono de verdad.
+
+    Si quien usa el visor sube el contorno de su municipio y la capa se
+    recorta al rectangulo que lo envuelve, se lleva media cuenca vecina
+    dentro. Las cifras salen de ese sobrante tambien, y entonces el "48 % de
+    agua permanente" no es el de su municipio. Por eso, cuando llega una
+    geometria, se recorta por ella.
+
+    Acepta: lista de cuatro numeros (bbox), dict GeoJSON (Feature o geometria
+    a secas), o None para el tramo de siempre.
+    """
+    if isinstance(recorte, dict):
+        g = recorte.get("geometry", recorte)
+        return ee.Geometry(g, None, False)   # geodesico=False: ya viene en grados
+    return ee.Geometry.Rectangle(recorte or BBOX_PESQUERIA)
+
 # ── Índices ─────────────────────────────────────────────────────────────────
 # Copiados de app.py. `vis` son los mismos min/max y la misma paleta, para que
 # un NDWI aquí y un NDWI allá se vean del mismo color.
@@ -190,7 +208,7 @@ def teselas(indice: str, inicio: str, fin: str, nubes: int = 60,
 
     import ee
 
-    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    geom = _geometria(bbox, ee)
     # El mismo criterio que app.py: umbral de escena generoso, porque la
     # mascara QA60 ya descarta la nube real pixel a pixel. Filtrar fuerte por
     # el porcentaje de la escena entera tira imagenes utiles.
@@ -339,7 +357,7 @@ def _preparar(indice: str, inicio: str, fin: str, bbox: list[float] | None,
     if not ok:
         raise RuntimeError(detalle or "sin_credenciales")
     import ee
-    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    geom = _geometria(bbox, ee)
     return ee, geom, _coleccion_de(geom, indice, inicio, fin, nubes)
 
 
@@ -421,7 +439,14 @@ def _escala_para(geom, ee, bandas: int = 1) -> tuple[int, int]:
     or equal to 50331648" y el boton de GeoTIFF daba un 500 cada vez que la
     capa era color natural. Las tres bandas ocupan tres veces.
     """
-    area = geom.area(maxError=1).getInfo()
+    # El area del RECTANGULO que envuelve la figura, no la de la figura. Un
+    # GeoTIFF es rectangular: recortar por un poligono pone sin-dato fuera de
+    # el, pero el archivo sigue cubriendo su caja. Midiendo el poligono, un
+    # contorno estrecho y diagonal daba una escala cinco veces mas fina de lo
+    # que cabe, y Earth Engine devolvia "Total request size ... must be less
+    # than or equal to 50331648" con un 500 detras. Con rectangulos las dos
+    # medidas coincidian y por eso no se habia visto.
+    area = geom.bounds(maxError=1).area(maxError=1).getInfo()
     techo = MAX_PIXELES / max(int(bandas), 1)
     for s in ESCALAS:
         if area / (s * s) <= techo:
@@ -598,7 +623,7 @@ def descarga_contexto(cual: str, bbox: list[float] | None = None) -> dict:
         raise RuntimeError(detalle or "sin_credenciales")
 
     import ee
-    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    geom = _geometria(bbox, ee)
     cfg = CONTEXTO[cual]
 
     if cual == "DEM":
@@ -629,7 +654,7 @@ def contexto(cual: str, bbox: list[float] | None = None) -> dict:
         raise RuntimeError(detalle or "sin_credenciales")
 
     import ee
-    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    geom = _geometria(bbox, ee)
     cfg = CONTEXTO[cual]
 
     if cual == "DEM":
@@ -770,7 +795,7 @@ def estadisticas(bbox: list[float] | None = None) -> dict:
         raise RuntimeError(detalle or "sin_credenciales")
 
     import ee
-    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    geom = _geometria(bbox, ee)
     res: dict = {"area_km2": round(geom.area(maxError=1).getInfo() / 1e6, 2)}
 
     # Cada bloque va por separado: que falle la ocurrencia de agua no tiene

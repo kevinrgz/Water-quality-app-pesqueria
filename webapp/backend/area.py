@@ -12,6 +12,8 @@ El archivo que llega es dato ajeno, así que se trata como tal:
 from __future__ import annotations
 
 import json
+import secrets
+from collections import OrderedDict
 import os
 import tempfile
 
@@ -22,6 +24,36 @@ EXTENSIONES = {".zip", ".geojson", ".json", ".kml", ".kmz", ".gpkg", ".gml"}
 
 class AreaInvalida(Exception):
     """El archivo llegó, pero no se puede usar como área de estudio."""
+
+
+# Las geometrias subidas se guardan aqui para recortar por el poligono y no
+# por su rectangulo. No van en la URL porque un contorno municipal son miles
+# de vertices; el cliente manda una clave corta y el servidor pone la figura.
+# Tope por memoria: cada entrada son unos pocos cientos de KB como mucho.
+_GUARDADAS: "OrderedDict[str, dict]" = OrderedDict()
+MAX_GUARDADAS = 64
+
+
+def guardar(geojson: dict) -> str:
+    clave = secrets.token_urlsafe(9)
+    _GUARDADAS[clave] = geojson
+    while len(_GUARDADAS) > MAX_GUARDADAS:
+        _GUARDADAS.popitem(last=False)      # fuera la mas vieja
+    return clave
+
+
+def recuperar(clave: str | None) -> dict | None:
+    """La geometria de esa clave, o None si no esta.
+
+    Puede no estar si el servidor se reinicio desde que se subio el archivo.
+    Quien llama decide que hacer; aqui no se inventa una figura.
+    """
+    if not clave:
+        return None
+    g = _GUARDADAS.get(clave)
+    if g is not None:
+        _GUARDADAS.move_to_end(clave)       # usada: que no caiga la primera
+    return g
 
 
 def _ruta_gdal(ruta: str, nombre: str) -> str:
@@ -144,7 +176,10 @@ def leer(nombre: str, datos: bytes) -> dict:
 
         minx, miny, maxx, maxy = union.bounds
         from shapely.geometry import mapping
+        figura = {"type": "Feature", "properties": {},
+                  "geometry": json.loads(json.dumps(mapping(union)))}
         return {
+            "clave": guardar(figura),
             "geojson": {"type": "Feature", "properties": {},
                         "geometry": json.loads(json.dumps(mapping(union)))},
             "bbox": [round(minx, 6), round(miny, 6), round(maxx, 6), round(maxy, 6)],

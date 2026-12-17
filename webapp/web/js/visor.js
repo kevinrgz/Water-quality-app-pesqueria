@@ -204,6 +204,30 @@ function elegir(id, volar = true) {
 }
 
 // ── Área de estudio ─────────────────────────────────────────────────────────
+// Lo que define el area en una peticion. Va la clave del archivo subido
+// cuando la hay: con ella el servidor recorta por el contorno de verdad y no
+// por el rectangulo que lo envuelve. El bbox se manda igual, porque si el
+// servidor se reinicio y perdio la figura, con el rectangulo al menos
+// responde algo — y lo dice en "recorte_exacto".
+function recorte() {
+  const r = { bbox: bboxActual().join(",") };
+  if (areaSubida && areaSubida.clave) r.area = areaSubida.clave;
+  return r;
+}
+
+// Si se pidio recortar por el area subida y el servidor ya no tiene su
+// figura —se reinicio—, responde con el rectangulo. Hay que decirlo: las
+// cifras de un rectangulo no son las del contorno, y callarlo seria dar por
+// buena una medida de otra superficie.
+function avisarRecorte(d) {
+  if (!areaSubida || !areaSubida.clave) return;
+  const info = $("#area-info");
+  if (d && d.recorte_exacto === false) {
+    info.setAttribute("data-mal", "");
+    info.textContent = E.t.recorte_perdido;
+  }
+}
+
 function bboxActual() {
   return areaSubida ? areaSubida.bbox : E.gee.bbox;
 }
@@ -541,7 +565,7 @@ async function pedirSalida(cual, boton) {
   try {
     const d = await api(cual, { indice: capaGEE.indice, inicio: ini, fin,
                                 nubes: $("#sel-nubes").value,
-                                bbox: bboxActual().join(",") });
+                                ...recorte() });
     if (d.vacio) { salida.textContent = E.t.capa_vacia; return; }
     // El enlace lo abre el usuario: es su descarga, no una que yo dispare.
     const abrir = `<a href="${d.url}" target="_blank" rel="noopener">${E.t.abrir}</a>`;
@@ -682,7 +706,7 @@ async function descargarDEM(boton) {
   salida.textContent = E.t.gee_trabajando;
   try {
     const d = await api("descarga_contexto",
-                        { capa: "DEM", bbox: bboxActual().join(",") });
+                        { capa: "DEM", ...recorte() });
     const abrir = `<a href="${d.url}" target="_blank" rel="noopener">${E.t.abrir}</a>`;
     salida.innerHTML = `${E.t.tif_listo} · ` +
       `${E.t.tif_escala.replace("{s}", d.escala).replace("{crs}", "EPSG:4326")}` +
@@ -700,7 +724,8 @@ async function capaContexto(cual, encendida) {
   const caja = $("#" + cfg.caja);
   if (!encendida) { quitarCapa(id); caja.hidden = true; return; }
   try {
-    const d = await api("contexto", { capa: cual, bbox: bboxActual().join(",") });
+    const d = await api("contexto", { capa: cual, ...recorte() });
+    avisarRecorte(d);
     ponerRaster(id, d.url, cfg.opacidad);
     caja.hidden = false;
     cfg.pinta(d);
@@ -774,7 +799,8 @@ async function pedirCifras(boton) {
   caja.hidden = false;
   caja.innerHTML = `<p class="nota">${E.t.gee_trabajando}</p>`;
   try {
-    const d = await api("estadisticas", { bbox: bboxActual().join(",") });
+    const d = await api("estadisticas", recorte());
+  avisarRecorte(d);
     const n = new Intl.NumberFormat(E.lang, { maximumFractionDigits: 1 });
     const filas = [[E.t.rep_area_calc, `${n.format(d.area_km2)} km²`]];
     // Cada cifra solo si vino. El backend omite la que no pudo medir, y
@@ -840,7 +866,7 @@ async function pedirCapa() {
   try {
     const d = await api("capa", { indice, inicio: ini, fin,
                                   nubes: $("#sel-nubes").value,
-                                  bbox: bboxActual().join(",") });
+                                  ...recorte() });
     if (mia !== peticionGEE) return;
     info.toggleAttribute("data-cargando", false);
     if (d.vacio) {
@@ -1046,7 +1072,7 @@ async function arrancar(lang) {
   $("#t-reporte").onclick = () => {
     abrirPanelLibre(E.t.rep_descargar, '<div class="armar-reporte"></div>');
     montarReporte($("#pd-cuerpo .armar-reporte"), E,
-                  () => ({ bbox: bboxActual().join(",") }));
+                  () => recorte());
   };
 
   $("#b-perfil").onclick = () => modoPerfil(!eligiendoPunto);
