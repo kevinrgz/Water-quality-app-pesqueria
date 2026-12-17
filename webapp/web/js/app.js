@@ -1,6 +1,7 @@
 import { tramo } from "./tramo.js";
 import { grafica } from "./grafica.js";
 import { grafica as ensoGrafica, tabla as ensoTabla } from "./enso.js";
+import { montar as montarReporte } from "./reporte.js";
 
 const $ = s => document.querySelector(s);
 const api = (ruta, qs) =>
@@ -187,9 +188,7 @@ async function arrancar(lang) {
   pintarTextos();
   pintarCifras();
 
-  // El reporte se pide en el idioma que se esta viendo, no en el del servidor
-  for (const a of document.querySelectorAll('a[href="/api/reporte"]'))
-    a.href = `/api/reporte?lang=${E.lang}`;
+    montarReporte($("#armar-reporte"), E);
 
   const si = $("#idioma");
   si.innerHTML = Object.entries(E.idiomas)

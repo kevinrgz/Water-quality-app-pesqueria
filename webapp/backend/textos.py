@@ -241,35 +241,112 @@ T: dict[str, dict[str, str]] = {
     "rep_nota": {
         "es": "Nota metodológica", "en": "Methodological note",
         "pt": "Nota metodológica"},
-    "rep_nota_texto": {
-        "es": "Este reporte contiene exclusivamente mediciones de campo de la "
-              "campaña 2016–2019, contrastadas contra los límites de la "
-              "NOM-001-SEMARNAT-2021. No contiene predicciones del modelo ni "
-              "estimaciones derivadas de imágenes de satélite. Donde la norma "
-              "no fija un límite para un parámetro, la celda aparece sin "
-              "calificar. El cumplimiento es binario en el límite: un máximo "
-              "rebasado excede, aunque sea por poco. La banda de vigilancia "
-              "queda del lado que cumple y marca lo que llega al 20 % del "
-              "límite sin haberlo pasado; es un criterio de este trabajo y no "
-              "de la norma.",
-        "en": "This report contains only field measurements from the 2016–2019 "
-              "campaign, checked against the limits of NOM-001-SEMARNAT-2021. "
-              "It contains no model predictions and no satellite-derived "
-              "estimates. Where the standard sets no limit for a parameter, "
-              "the cell is left unrated. Compliance is binary at the limit: a "
-              "maximum that is passed is exceeded, however narrowly. The watch "
-              "band sits on the compliant side and marks values that come "
-              "within 20 % of the limit without passing it; it is a criterion "
-              "of this work, not of the standard.",
-        "pt": "Este relatório contém exclusivamente medições de campo da "
-              "campanha de 2016–2019, confrontadas com os limites da "
-              "NOM-001-SEMARNAT-2021. Não contém previsões do modelo nem "
-              "estimativas derivadas de imagens de satélite. Onde a norma não "
-              "fixa um limite para um parâmetro, a célula fica sem "
-              "classificação. O cumprimento é binário no limite: um máximo "
-              "ultrapassado excede, ainda que por pouco. A faixa de vigilância "
-              "fica do lado que cumpre e assinala o que chega a 20 % do limite "
-              "sem o ultrapassar; é um critério deste trabalho, não da norma."},
+    "rep_nota_base": {
+        "es": "Las mediciones de este reporte son de campo, de la campaña "
+              "2016–2019. No contiene predicciones del modelo.",
+        "en": "The measurements in this report are field measurements from "
+              "the 2016–2019 campaign. It contains no model predictions.",
+        "pt": "As medições deste relatório são de campo, da campanha "
+              "2016–2019. Não contém previsões do modelo."},
+    "rep_nota_norma": {
+        "es": "Frente a la NOM-001-SEMARNAT-2021: donde la norma no fija "
+              "límite, la celda aparece sin calificar. El cumplimiento es "
+              "binario en el límite, de modo que un máximo rebasado excede "
+              "aunque sea por poco. La banda de vigilancia queda del lado que "
+              "cumple y marca lo que llega al 20 % del límite sin pasarlo; es "
+              "un criterio de este trabajo y no de la norma.",
+        "en": "Against NOM-001-SEMARNAT-2021: where the standard sets no "
+              "limit, the cell is left unrated. Compliance is binary at the "
+              "limit, so a maximum that is passed is exceeded however "
+              "narrowly. The watch band sits on the compliant side and marks "
+              "values within 20 % of the limit without passing it; it is a "
+              "criterion of this work, not of the standard.",
+        "pt": "Face à NOM-001-SEMARNAT-2021: onde a norma não fixa limite, a "
+              "célula fica sem classificação. O cumprimento é binário no "
+              "limite, pelo que um máximo ultrapassado excede ainda que por "
+              "pouco. A faixa de vigilância fica do lado que cumpre e "
+              "assinala o que chega a 20 % do limite sem o passar; é um "
+              "critério deste trabalho, não da norma."},
+    "rep_nota_series": {
+        "es": "La tendencia de cada serie es una prueba de Mann-Kendall sobre "
+              "la media espacial de cada fecha.",
+        "en": "The trend of each series is a Mann-Kendall test on the spatial "
+              "mean of each date.",
+        "pt": "A tendência de cada série é um teste de Mann-Kendall sobre a "
+              "média espacial de cada data."},
+    "rep_nota_enso": {
+        "es": "La sección de ENSO usa el índice ONI del CPC de NOAA. Se "
+              "contrasta El Niño contra neutral sobre la media espacial de "
+              "cada fecha, porque las siete estaciones de un mismo día no son "
+              "observaciones independientes. La Niña queda fuera de las "
+              "pruebas por tener solo dos fechas. La columna q corrige por "
+              "las catorce comparaciones (Benjamini-Hochberg) y es la que hay "
+              "que leer.",
+        "en": "The ENSO section uses NOAA CPC's ONI index. El Niño is tested "
+              "against neutral on the spatial mean of each date, because the "
+              "seven stations of a single day are not independent "
+              "observations. La Niña is left out of the tests, having only "
+              "two dates. The q column corrects for the fourteen comparisons "
+              "(Benjamini-Hochberg) and is the one to read.",
+        "pt": "A secção de ENSO usa o índice ONI do CPC da NOAA. Contrasta-se "
+              "El Niño com neutral sobre a média espacial de cada data, "
+              "porque as sete estações de um mesmo dia não são observações "
+              "independentes. La Niña fica fora dos testes por ter apenas "
+              "duas datas. A coluna q corrige as catorze comparações "
+              "(Benjamini-Hochberg) e é a que importa ler."},
+    "rep_nota_contexto": {
+        "es": "La sección de contexto NO es medición de campo: son capas "
+              "derivadas de satélite (ESA WorldCover 2021 y JRC Global "
+              "Surface Water 1984–2021), calculadas sobre el área indicada en "
+              "esa misma sección.",
+        "en": "The context section is NOT field measurement: these are "
+              "satellite-derived layers (ESA WorldCover 2021 and JRC Global "
+              "Surface Water 1984–2021), computed over the area stated in "
+              "that same section.",
+        "pt": "A secção de contexto NÃO é medição de campo: são camadas "
+              "derivadas de satélite (ESA WorldCover 2021 e JRC Global "
+              "Surface Water 1984–2021), calculadas sobre a área indicada "
+              "nessa mesma secção."},
+    "cifras_area": {"es": "Cifras del área", "en": "Area figures",
+                    "pt": "Números da área"},
+    "cifras_pedir": {"es": "Calcular", "en": "Compute", "pt": "Calcular"},
+    "rep_contexto_falta": {
+        "es": "Este servidor no tiene credenciales de Earth Engine, así que "
+              "no se pudieron calcular las cifras de uso de suelo ni de agua "
+              "histórica. El resto del reporte no depende de ellas.",
+        "en": "This server has no Earth Engine credentials, so the land-cover "
+              "and historical-water figures could not be computed. The rest "
+              "of the report does not depend on them.",
+        "pt": "Este servidor não tem credenciais do Earth Engine, pelo que "
+              "não foi possível calcular os valores de uso do solo nem de "
+              "água histórica. O resto do relatório não depende deles."},
+    "rep_contexto": {"es": "Contexto del área", "en": "Area context",
+                     "pt": "Contexto da área"},
+    "rep_enso_sec": {"es": "El Niño y La Niña", "en": "El Niño and La Niña",
+                     "pt": "El Niño e La Niña"},
+    "rep_lulc": {"es": "Uso de suelo", "en": "Land cover", "pt": "Uso do solo"},
+    "rep_clase": {"es": "Clase", "en": "Class", "pt": "Classe"},
+    "rep_superficie": {"es": "Superficie", "en": "Share", "pt": "Superfície"},
+    "rep_agua_hist": {"es": "Agua histórica (JRC, 1984–2021)",
+                      "en": "Historical water (JRC, 1984–2021)",
+                      "pt": "Água histórica (JRC, 1984–2021)"},
+    "rep_occ_media": {"es": "Ocurrencia media", "en": "Mean occurrence",
+                      "pt": "Ocorrência média"},
+    "rep_occ_max": {"es": "Ocurrencia máxima", "en": "Maximum occurrence",
+                    "pt": "Ocorrência máxima"},
+    "rep_estacionalidad": {"es": "Estacionalidad media",
+                           "en": "Mean seasonality", "pt": "Sazonalidade média"},
+    "rep_area_calc": {"es": "Área analizada", "en": "Area analysed",
+                      "pt": "Área analisada"},
+    "rep_siempre": {
+        "es": "La portada y la nota metodológica van siempre: un PDF circula "
+              "suelto y tiene que decir de dónde salió.",
+        "en": "The cover and the methodological note are always included: a "
+              "PDF travels on its own and has to say where it came from.",
+        "pt": "A capa e a nota metodológica vão sempre: um PDF circula "
+              "sozinho e tem de dizer de onde veio."},
+    "rep_secciones": {"es": "Qué incluir", "en": "What to include",
+                      "pt": "O que incluir"},
     "rep_generado": {"es": "Generado el", "en": "Generated on", "pt": "Gerado a"},
     "rep_col_lat": {"es": "Latitud", "en": "Latitude", "pt": "Latitude"},
     "rep_col_lon": {"es": "Longitud", "en": "Longitude", "pt": "Longitude"},

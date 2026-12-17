@@ -339,3 +339,17 @@ html, body { height: 100%; overflow: hidden; }
                 background: var(--c); border: 1px solid rgb(0 0 0 / 0.35); }
 /* El recuadro de Niño 3.4, para ver de dónde sale el índice */
 .nino-caja { font: var(--peso-reg) 10px var(--mono); }
+
+/* El selector de secciones, dentro del panel de lectura */
+.panel-der .armar-reporte { border: 0; padding: 0; margin: 0; max-width: none; }
+.panel-der .secciones { list-style: none; margin: var(--s10) 0 var(--s15);
+                        padding: 0; display: grid; gap: 6px; }
+.panel-der .btn.apagado { opacity: 0.35; pointer-events: none; }
+
+.cifras-lista { margin: var(--s10) 0; display: grid; gap: 4px; }
+.cifras-lista div { display: flex; justify-content: space-between; gap: var(--s10);
+                    font: var(--peso-reg) 10px/1.4 var(--mono); }
+.cifras-lista dt { color: var(--acero); }
+.cifras-lista dd { margin: 0; color: var(--blanco); font-variant-numeric: tabular-nums; }
+.leyenda-wc .pct { margin-inline-start: auto; color: var(--blanco);
+                   font-variant-numeric: tabular-nums; }

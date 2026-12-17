@@ -125,6 +125,42 @@ Todo lo que se le hace al archivo aparece en el panel: si se reparó, si se
 simplificó, y en qué CRS venía. Si lo dibujado no es exactamente lo que
 subieron, tienen que saberlo.
 
+## Reporte PDF, a la carta
+
+`GET /api/reporte?lang=&fecha=&secciones=&bbox=` arma el PDF con lo que el
+cliente pida. Secciones: `resumen`, `estaciones`, `norma`, `series`, `enso`,
+`contexto`. Sin el parámetro van todas; con una lista vacía **falla**, porque
+«no quiero nada» no es lo mismo que «no me dijeron nada» y devolverle el
+reporte entero a quien lo desmarcó todo sería ignorarle.
+
+La portada y la nota metodológica **van siempre**. Un PDF se imprime y circula
+suelto, sin la pantalla al lado que lo explique, así que tiene que decir
+siempre de dónde salió.
+
+**La nota se arma con lo que el reporte lleve de verdad.** Cada pieza entra
+solo si su sección está: una nota que explica algo que el lector no tiene
+delante sobra, y una que calla algo que sí tiene delante engaña. Si va
+`contexto`, la nota dice que esa sección **no es medición de campo** sino
+capas derivadas de satélite; si va `enso`, explica lo de La Niña y la
+corrección por comparaciones múltiples; si va `norma`, el criterio del
+semáforo.
+
+El selector vive en `web/js/reporte.js` y lo usan la portada y el visor. El
+visor manda además su `bbox`, para que las cifras de contexto sean del área
+que se esté viendo y no del tramo por defecto.
+
+## Cifras del área
+
+`GET /api/estadisticas?bbox=` devuelve la ocurrencia de agua del JRC (media,
+máxima y estacionalidad) y el reparto de uso de suelo de WorldCover. Salen en
+el panel de contexto del visor y, si se pide, en el PDF.
+
+El reparto de uso de suelo se devuelve como **lista de pares, no como
+diccionario**: JavaScript reordena numéricamente las claves de objeto que
+parecen enteros, así que un `dict` con códigos de clase llegaba al navegador
+ordenado por código en vez de por superficie, deshaciendo en silencio el orden
+que el backend había puesto. Con lista, el orden sobrevive.
+
 ## Reporte PDF
 
 `GET /api/reporte?lang=&fecha=` arma el reporte de la campaña de campo:

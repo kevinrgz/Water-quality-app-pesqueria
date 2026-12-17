@@ -125,6 +125,9 @@
       <label class="casilla"><input type="checkbox" id="chk-wc">
         <span data-t="cap_WORLDCOVER"></span></label>
       <ul class="leyenda-wc" id="leyenda-wc" hidden></ul>
+      <button type="button" id="b-cifras" class="accion"
+              data-t="cifras_pedir">Calcular</button>
+      <div id="cifras" hidden></div>
     </section>
 
     <section class="grupo">
@@ -164,10 +167,10 @@
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 12.5 12.5 2.5l5 5-10 10zM6 9l1.5 1.5M9 6l1.5 1.5M12 9l1.5 1.5"/></svg>
       <span class="htool-txt" data-t="medir">Medir distancia</span>
     </button>
-    <a class="htool" id="t-reporte" href="/api/reporte" target="_blank" rel="noopener">
+    <button class="htool" id="t-reporte" type="button">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 2H5.5A1.5 1.5 0 0 0 4 3.5v13A1.5 1.5 0 0 0 5.5 18h9a1.5 1.5 0 0 0 1.5-1.5V7zM11 2v5h5M7 11h6M7 14h4"/></svg>
       <span class="htool-txt" data-t="rep_descargar">Reporte PDF</span>
-    </a>
+    </button>
     <button class="htool" id="t-limpiar" type="button">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6.5 6l.8 10h5.4l.8-10"/></svg>
       <span class="htool-txt" data-t="limpiar">Limpiar</span>

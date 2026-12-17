@@ -563,3 +563,58 @@ def oceano(cual: str, anio: int, mes: int) -> dict:
             "vis": {"min": cfg["vis"]["min"], "max": cfg["vis"]["max"],
                     "palette": cfg["vis"]["palette"]},
             **extra}
+
+
+def estadisticas(bbox: list[float] | None = None) -> dict:
+    """Cifras del área: cuánta agua hubo y en qué se usa el suelo.
+
+    Las capas se pueden mirar, pero un trabajo necesita el número. Sale del
+    mismo recorte que se está viendo, así que si hay un área subida, las
+    cifras son de esa área y no del tramo por defecto.
+    """
+    ok, detalle = disponible()
+    if not ok:
+        raise RuntimeError(detalle or "sin_credenciales")
+
+    import ee
+    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    res: dict = {"area_km2": round(geom.area(maxError=1).getInfo() / 1e6, 2)}
+
+    # Cada bloque va por separado: que falle la ocurrencia de agua no tiene
+    # por que dejar sin cifras al uso de suelo.
+    try:
+        jrc = ee.Image(CONTEXTO["JRC"]["coleccion"]).clip(geom)
+        occ = jrc.select("occurrence").reduceRegion(
+            reducer=ee.Reducer.mean().combine(ee.Reducer.max(), sharedInputs=True),
+            geometry=geom, scale=30, maxPixels=int(1e8)).getInfo()
+        seas = jrc.select("seasonality").reduceRegion(
+            reducer=ee.Reducer.mean(), geometry=geom, scale=30,
+            maxPixels=int(1e8)).getInfo()
+        res["jrc"] = {
+            "ocurrencia_media": round(occ.get("occurrence_mean") or 0, 1),
+            "ocurrencia_max": round(occ.get("occurrence_max") or 0, 1),
+            "estacionalidad": round(seas.get("seasonality_mean") or 0, 1),
+        }
+    except Exception as e:
+        res["jrc_error"] = f"{type(e).__name__}"
+
+    try:
+        wc = ee.ImageCollection(CONTEXTO["WORLDCOVER"]["coleccion"]).first().clip(geom)
+        hist = wc.reduceRegion(reducer=ee.Reducer.frequencyHistogram(),
+                               geometry=geom, scale=10,
+                               maxPixels=int(1e9)).getInfo()
+        crudo = hist.get("Map") or {}
+        total = sum(crudo.values()) or 1
+        # Lista de pares y no diccionario: JavaScript reordena las claves de
+        # objeto que parecen enteros, asi que un dict con codigos de clase
+        # llegaria al navegador ordenado por codigo y no por superficie.
+        # Ordenado de mayor a menor: lo primero que alguien quiere saber es
+        # que domina el area, no cual es la clase numero 10.
+        res["lulc"] = sorted(
+            ([int(k), round(v / total * 100, 1)] for k, v in crudo.items() if v > 0),
+            key=lambda x: -x[1])
+        res["lulc_pixeles"] = int(total)
+    except Exception as e:
+        res["lulc_error"] = f"{type(e).__name__}"
+
+    return res

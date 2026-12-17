@@ -4,6 +4,8 @@
 // sus teselas salen marcadas "KEY REQUIRED"; la app de Streamlit ya tuvo que
 // cambiarse por eso mismo.
 
+import { montar as montarReporte } from "./reporte.js";
+
 const $ = s => document.querySelector(s);
 const api = (ruta, qs) =>
   fetch(`/api/${ruta}${qs ? "?" + new URLSearchParams(qs) : ""}`)
@@ -506,6 +508,37 @@ async function capaOceano() {
   }
 }
 
+async function pedirCifras(boton) {
+  const caja = $("#cifras");
+  boton.setAttribute("aria-busy", "true");
+  caja.hidden = false;
+  caja.innerHTML = `<p class="nota">${E.t.gee_trabajando}</p>`;
+  try {
+    const d = await api("estadisticas", { bbox: bboxActual().join(",") });
+    const n = new Intl.NumberFormat(E.lang, { maximumFractionDigits: 1 });
+    const filas = [[E.t.rep_area_calc, `${n.format(d.area_km2)} km²`]];
+    if (d.jrc) filas.push(
+      [E.t.rep_occ_media, `${n.format(d.jrc.ocurrencia_media)} %`],
+      [E.t.rep_occ_max, `${n.format(d.jrc.ocurrencia_max)} %`],
+      [E.t.rep_estacionalidad, n.format(d.jrc.estacionalidad)]);
+    let html = `<dl class="cifras-lista">${filas.map(([k, v]) =>
+      `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+    if (d.lulc) {
+      // Con su color al lado: la misma barra que la leyenda del mapa, para
+      // que el porcentaje y lo que se ve encima sean la misma cosa.
+      html += `<ul class="leyenda-wc">${d.lulc.map(([c, v]) =>
+        `<li><i style="--c:${E.gee.wc_colores[c]}"></i>` +
+        `${E.gee.worldcover[c] || c}<b class="pct">${n.format(v)} %</b></li>`
+      ).join("")}</ul>`;
+    }
+    caja.innerHTML = html;
+  } catch {
+    caja.innerHTML = `<p class="nota">${E.t.capa_error}</p>`;
+  } finally {
+    boton.removeAttribute("aria-busy");
+  }
+}
+
 async function pedirCapa() {
   const indice = $("#sel-indice").value;
   const info = $("#gee-info");
@@ -715,10 +748,17 @@ async function arrancar(lang) {
   mapa.on("dblclick", ev => { if (midiendo) { ev.preventDefault(); modoMedir(false); } });
 
   // Controles
+  $("#b-cifras").onclick = ev => pedirCifras(ev.currentTarget);
   $("#chk-jrc").onchange = ev => capaContexto("JRC", ev.target.checked);
   $("#chk-wc").onchange = ev => capaContexto("WORLDCOVER", ev.target.checked);
   $("#sel-oceano").onchange = capaOceano;
   $("#sel-mes").onchange = () => { if ($("#sel-oceano").value) capaOceano(); };
+
+  $("#t-reporte").onclick = () => {
+    abrirPanelLibre(E.t.rep_descargar, '<div class="armar-reporte"></div>');
+    montarReporte($("#pd-cuerpo .armar-reporte"), E,
+                  () => ({ bbox: bboxActual().join(",") }));
+  };
 
   $("#b-perfil").onclick = () => modoPerfil(!eligiendoPunto);
   $("#b-tif").onclick = ev => pedirSalida("descarga", ev.currentTarget);

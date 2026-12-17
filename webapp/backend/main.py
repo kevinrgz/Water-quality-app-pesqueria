@@ -165,6 +165,17 @@ def oceano(capa: str = Query(...), anio: int = Query(..., ge=1982, le=2100),
         raise HTTPException(400, str(e))
 
 
+@app.get("/api/estadisticas")
+def estadisticas(bbox: str | None = Query(None)):
+    """Cifras del área: ocurrencia de agua y reparto del uso de suelo."""
+    try:
+        return gee.estadisticas(_caja(bbox))
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @app.post("/api/area")
 async def subir_area(archivo: UploadFile = File(...)):
     """Lee el área de estudio que sube quien usa el visor.
@@ -180,10 +191,23 @@ async def subir_area(archivo: UploadFile = File(...)):
 
 
 @app.get("/api/reporte")
-def pdf_reporte(lang: str = Query("es"), fecha: str | None = Query(None)):
-    """Reporte PDF de la campaña de campo, en el idioma pedido."""
+def pdf_reporte(lang: str = Query("es"), fecha: str | None = Query(None),
+                secciones: str | None = Query(
+                    None, description="lista separada por comas; vacío = todas"),
+                bbox: str | None = Query(None)):
+    """Reporte PDF a la carta: el cliente dice qué secciones quiere."""
+    # secciones ausente -> None (todas). Presente pero vacio -> [], que el
+    # armador rechaza en vez de interpretarlo como "todas".
+    pedidas = (None if secciones is None
+               else [x.strip() for x in secciones.split(",") if x.strip()])
     try:
-        pdf = reporte.campana(lang, fecha)
+        pdf = reporte.campana(lang, fecha, pedidas, _caja(bbox))
+    except ValueError as e:
+        # Pedir una seccion que no existe es una peticion mal hecha, y hay que
+        # decir cual: un 500 generico no deja arreglarla.
+        raise HTTPException(400, str(e))
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, f"no se pudo armar el reporte: {type(e).__name__}")
     nombre = f"campana-pesqueria-{fecha or data.resumen()['hasta']}-{lang}.pdf"

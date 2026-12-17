@@ -520,3 +520,16 @@ td.celda { padding: var(--s10) var(--s16); }
 .oni-muestra[data-fase="nina"]    { fill: #38bdf8; }
 
 #tabla-enso td.q[data-sig] { color: var(--ok); font-weight: var(--peso-bold); }
+
+/* ── Armar el reporte ─────────────────────────────────────────────────────── */
+.armar-reporte {
+  margin-top: var(--s30); padding: var(--s20) var(--s25);
+  border: 1px solid var(--filete); border-radius: var(--r-card);
+  max-width: 520px;
+}
+.secciones { list-style: none; margin: var(--s10) 0 var(--s15); padding: 0;
+             display: grid; gap: 6px; }
+.armar-reporte .nota { margin-bottom: var(--s20); }
+/* Sin secciones no hay nada que pedir: el enlace se apaga en vez de mandar
+   una petición que el servidor rechazaría */
+.btn.apagado { opacity: 0.35; pointer-events: none; }

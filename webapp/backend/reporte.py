@@ -74,8 +74,45 @@ def _tinta_estado(m, estado: str):
     }.get(estado, m.PDF_GREY)
 
 
-def campana(lang: str = "es", fecha: str | None = None) -> bytes:
-    """Arma el reporte completo y lo devuelve en bytes."""
+# Lo que el cliente puede pedir. La portada y la nota metodologica no estan
+# aqui: van siempre. Un PDF se imprime y circula suelto, sin la pantalla al
+# lado, asi que tiene que decir siempre de donde salio y que no es.
+SECCIONES = ("resumen", "estaciones", "norma", "series", "enso", "contexto")
+
+
+def _tabla(m, filas, anchos=None):
+    """Tabla con el estilo del reporte. Era el de estaciones, repetido."""
+    t = m.Table(filas, colWidths=anchos, repeatRows=1, hAlign="LEFT")
+    t.setStyle(m.TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), m.PDF_BLUE),
+        ("TEXTCOLOR", (0, 0), (-1, 0), m.colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8.2),
+        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [m.colors.white, m.PDF_LIGHT]),
+        ("GRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#D0D8E0")),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+    return t
+
+
+def _cifra(v) -> str:
+    return "—" if v is None else f"{v:,.2f}"
+
+
+def campana(lang: str = "es", fecha: str | None = None,
+            secciones: list[str] | None = None,
+            bbox: list[float] | None = None) -> bytes:
+    """Arma el reporte con las secciones pedidas y lo devuelve en bytes."""
+    # None es "no me dijeron nada", y entonces va todo. Una lista vacia es
+    # "no quiero nada", que es otra cosa y tiene que fallar: devolver el
+    # reporte entero a quien lo desmarco todo seria ignorarle.
+    sec = set(SECCIONES) if secciones is None else set(secciones)
+    desconocidas = sec - set(SECCIONES)
+    if desconocidas:
+        raise ValueError(f"secciones desconocidas: {sorted(desconocidas)}")
+    if not sec:
+        raise ValueError("hay que pedir al menos una sección")
     m = _pdfmod()
     T = textos.paquete(lang)
     P = textos.params(lang)
@@ -126,136 +163,210 @@ def campana(lang: str = "es", fecha: str | None = None) -> bytes:
           S(1, 0.7 * m.cm)]
 
     # ── Resumen ─────────────────────────────────────────────────────────────
-    H.append(P_(T["rep_resumen"], styles["SeccionTitulo"]))
-    cifras = [(res["estaciones"], T["cifra_estaciones"]),
-              (res["muestras"], T["cifra_muestras"]),
-              (res["parametros"], T["cifra_parametros"]),
-              (res["fechas"], T["cifra_fechas"])]
-    t = m.Table([[P_(f"<b>{v}</b>", styles["SubseccionTitulo"]) for v, _ in cifras],
-                 [P_(e, styles["CuerpoTextoChico"]) for _, e in cifras]],
-                colWidths=[4.2 * m.cm] * 4)
-    t.setStyle(m.TableStyle([
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("BOX", (0, 0), (-1, -1), 0.6, m.colors.HexColor("#D0D8E0")),
-        ("INNERGRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#E5EAF0")),
-        ("TOPPADDING", (0, 0), (-1, -1), 7),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 7)]))
-    H += [t, S(1, 0.5 * m.cm)]
+    if "resumen" in sec:
+        H.append(P_(T["rep_resumen"], styles["SeccionTitulo"]))
+        cifras = [(res["estaciones"], T["cifra_estaciones"]),
+                  (res["muestras"], T["cifra_muestras"]),
+                  (res["parametros"], T["cifra_parametros"]),
+                  (res["fechas"], T["cifra_fechas"])]
+        t = m.Table([[P_(f"<b>{v}</b>", styles["SubseccionTitulo"]) for v, _ in cifras],
+                     [P_(e, styles["CuerpoTextoChico"]) for _, e in cifras]],
+                    colWidths=[4.2 * m.cm] * 4)
+        t.setStyle(m.TableStyle([
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("BOX", (0, 0), (-1, -1), 0.6, m.colors.HexColor("#D0D8E0")),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#E5EAF0")),
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7)]))
+        H += [t, S(1, 0.5 * m.cm)]
 
     # ── Estaciones ──────────────────────────────────────────────────────────
-    H.append(P_(T["rep_estaciones"], styles["SeccionTitulo"]))
-    cab = [T["estacion"], T["rep_col_lat"], T["rep_col_lon"], T["rep_col_km"]]
-    filas = [[f"{T['estacion']} {e['numero']}", f"{e['lat']:.5f}",
-              f"{e['lon']:.5f}", f"{e['km']:.1f}"] for e in est]
-    t = m.Table([cab] + filas, colWidths=[4.6 * m.cm, 3.6 * m.cm,
-                                          3.6 * m.cm, 3.6 * m.cm], repeatRows=1)
-    t.setStyle(m.TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), m.PDF_BLUE),
-        ("TEXTCOLOR", (0, 0), (-1, 0), m.colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.2),
-        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1),
-         [m.colors.white, m.PDF_LIGHT]),
-        ("GRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#D0D8E0")),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
-    H += [t, S(1, 0.3 * m.cm),
-          P_(T["tramo_texto"], styles["CuerpoTextoChico"])]
+    if "estaciones" in sec:
+        H.append(P_(T["rep_estaciones"], styles["SeccionTitulo"]))
+        cab = [T["estacion"], T["rep_col_lat"], T["rep_col_lon"], T["rep_col_km"]]
+        filas = [[f"{T['estacion']} {e['numero']}", f"{e['lat']:.5f}",
+                  f"{e['lon']:.5f}", f"{e['km']:.1f}"] for e in est]
+        t = m.Table([cab] + filas, colWidths=[4.6 * m.cm, 3.6 * m.cm,
+                                              3.6 * m.cm, 3.6 * m.cm], repeatRows=1)
+        t.setStyle(m.TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), m.PDF_BLUE),
+            ("TEXTCOLOR", (0, 0), (-1, 0), m.colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8.2),
+            ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+             [m.colors.white, m.PDF_LIGHT]),
+            ("GRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#D0D8E0")),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+        H += [t, S(1, 0.3 * m.cm),
+              P_(T["tramo_texto"], styles["CuerpoTextoChico"])]
 
     # ── Cumplimiento ────────────────────────────────────────────────────────
-    H.append(m.PageBreak())
-    H.append(P_(T["rep_cumplimiento"], styles["SeccionTitulo"]))
-    H.append(P_(f"{T['p_fecha']}: <b>{norma['fecha']}</b> · {T['norma_texto']}",
-                styles["CuerpoTexto"]))
+    if "norma" in sec:
+        H.append(m.PageBreak())
+        H.append(P_(T["rep_cumplimiento"], styles["SeccionTitulo"]))
+        H.append(P_(f"{T['p_fecha']}: <b>{norma['fecha']}</b> · {T['norma_texto']}",
+                    styles["CuerpoTexto"]))
 
-    por_param: dict[str, dict] = {}
-    for f in norma["filas"]:
-        por_param.setdefault(f["parametro"], {})[f["estacion"]] = f
+        por_param: dict[str, dict] = {}
+        for f in norma["filas"]:
+            por_param.setdefault(f["parametro"], {})[f["estacion"]] = f
 
-    cab = [T["rep_col_param"], T["rep_col_limite"]] + [str(e["numero"]) for e in est]
-    cuerpo, estilos_celda = [cab], []
-    for i, (clave, por_est) in enumerate(por_param.items(), start=1):
-        info = data.PARAMETROS.get(clave, {})
-        unidad = info.get("unidad", "")
-        fila = [P_(P.get(clave, clave), styles["CuerpoTextoChico"]),
-                _limite_texto(info, T)]
-        for e in est:
-            d = por_est.get(e["id"])
-            if d is None:
-                fila.append("—")
-                continue
-            v = d["valor"]
-            fila.append(f"{v:.0f}" if abs(v) >= 100 else f"{v:.2f}")
-            estilos_celda += [
-                ("BACKGROUND", (2 + e["numero"] - 1, i),
-                 (2 + e["numero"] - 1, i), _estado_color(m, d["estado"])),
-                ("TEXTCOLOR", (2 + e["numero"] - 1, i),
-                 (2 + e["numero"] - 1, i), _tinta_estado(m, d["estado"]))]
-        cuerpo.append(fila)
+        cab = [T["rep_col_param"], T["rep_col_limite"]] + [str(e["numero"]) for e in est]
+        cuerpo, estilos_celda = [cab], []
+        for i, (clave, por_est) in enumerate(por_param.items(), start=1):
+            info = data.PARAMETROS.get(clave, {})
+            unidad = info.get("unidad", "")
+            fila = [P_(P.get(clave, clave), styles["CuerpoTextoChico"]),
+                    _limite_texto(info, T)]
+            for e in est:
+                d = por_est.get(e["id"])
+                if d is None:
+                    fila.append("—")
+                    continue
+                v = d["valor"]
+                fila.append(f"{v:.0f}" if abs(v) >= 100 else f"{v:.2f}")
+                estilos_celda += [
+                    ("BACKGROUND", (2 + e["numero"] - 1, i),
+                     (2 + e["numero"] - 1, i), _estado_color(m, d["estado"])),
+                    ("TEXTCOLOR", (2 + e["numero"] - 1, i),
+                     (2 + e["numero"] - 1, i), _tinta_estado(m, d["estado"]))]
+            cuerpo.append(fila)
 
-    t = m.Table(cuerpo, repeatRows=1,
-                colWidths=[4.0 * m.cm, 2.1 * m.cm] + [1.42 * m.cm] * len(est))
-    t.setStyle(m.TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), m.PDF_BLUE),
-        ("TEXTCOLOR", (0, 0), (-1, 0), m.colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 7.4),
-        ("ALIGN", (1, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("GRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#D0D8E0")),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5)] + estilos_celda))
-    H += [t, S(1, 0.3 * m.cm)]
+        t = m.Table(cuerpo, repeatRows=1,
+                    colWidths=[4.0 * m.cm, 2.1 * m.cm] + [1.42 * m.cm] * len(est))
+        t.setStyle(m.TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), m.PDF_BLUE),
+            ("TEXTCOLOR", (0, 0), (-1, 0), m.colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 7.4),
+            ("ALIGN", (1, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("GRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#D0D8E0")),
+            ("TOPPADDING", (0, 0), (-1, -1), 3.5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5)] + estilos_celda))
+        H += [t, S(1, 0.3 * m.cm)]
 
-    leyenda = [[P_(f"<b>{T[k]}</b>", styles["CuerpoTextoChico"])
-                for k in ("cumple", "vigilancia", "excede", "sin_norma")]]
-    tl = m.Table(leyenda, colWidths=[4.0 * m.cm] * 4)
-    tl.setStyle(m.TableStyle([
-        ("BACKGROUND", (0, 0), (0, 0), _estado_color(m, "cumple")),
-        ("BACKGROUND", (1, 0), (1, 0), _estado_color(m, "vigilancia")),
-        ("BACKGROUND", (2, 0), (2, 0), _estado_color(m, "excede")),
-        ("BACKGROUND", (3, 0), (3, 0), _estado_color(m, "sin_norma")),
-        ("TEXTCOLOR", (0, 0), (0, 0), _tinta_estado(m, "cumple")),
-        ("TEXTCOLOR", (1, 0), (1, 0), _tinta_estado(m, "vigilancia")),
-        ("TEXTCOLOR", (2, 0), (2, 0), _tinta_estado(m, "excede")),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("GRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#D0D8E0")),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
-    H.append(tl)
+        leyenda = [[P_(f"<b>{T[k]}</b>", styles["CuerpoTextoChico"])
+                    for k in ("cumple", "vigilancia", "excede", "sin_norma")]]
+        tl = m.Table(leyenda, colWidths=[4.0 * m.cm] * 4)
+        tl.setStyle(m.TableStyle([
+            ("BACKGROUND", (0, 0), (0, 0), _estado_color(m, "cumple")),
+            ("BACKGROUND", (1, 0), (1, 0), _estado_color(m, "vigilancia")),
+            ("BACKGROUND", (2, 0), (2, 0), _estado_color(m, "excede")),
+            ("BACKGROUND", (3, 0), (3, 0), _estado_color(m, "sin_norma")),
+            ("TEXTCOLOR", (0, 0), (0, 0), _tinta_estado(m, "cumple")),
+            ("TEXTCOLOR", (1, 0), (1, 0), _tinta_estado(m, "vigilancia")),
+            ("TEXTCOLOR", (2, 0), (2, 0), _tinta_estado(m, "excede")),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("GRID", (0, 0), (-1, -1), 0.4, m.colors.HexColor("#D0D8E0")),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+        H.append(tl)
 
     # ── Series ──────────────────────────────────────────────────────────────
-    H.append(m.PageBreak())
-    H.append(P_(T["rep_series"], styles["SeccionTitulo"]))
-    # Solo los parametros que la norma acota, sea con un tope o con un rango:
-    # son los que se pueden leer contra algo. Los demas quedan en la matriz de
-    # arriba, con su valor pero sin calificar, que es todo lo que se puede
-    # decir de ellos honestamente.
-    con_limite = [k for k, v in data.PARAMETROS.items()
-                  if v.get("limite") is not None or v.get("rango")]
-    for clave in con_limite:
-        puntos = data.serie(clave)
-        if not puntos:
-            continue
-        por_fecha: dict[str, list[float]] = {}
-        for p in puntos:
-            por_fecha.setdefault(p["fecha"], []).append(p["valor"])
-        fechas = sorted(por_fecha)
-        medias = [sum(por_fecha[f]) / len(por_fecha[f]) for f in fechas]
-        maximos = [max(por_fecha[f]) for f in fechas]
-        info = data.PARAMETROS[clave]
-        img = m._figura_serie_param(fechas, medias, maximos,
-                                    P.get(clave, clave), info.get("unidad", ""),
-                                    lang=lang)
-        H.append(m.KeepTogether([
-            m.RLImage(img, width=16.0 * m.cm, height=6.2 * m.cm),
-            S(1, 0.25 * m.cm)]))
+    if "series" in sec:
+        H.append(m.PageBreak())
+        H.append(P_(T["rep_series"], styles["SeccionTitulo"]))
+        # Solo los parametros que la norma acota, sea con un tope o con un rango:
+        # son los que se pueden leer contra algo. Los demas quedan en la matriz de
+        # arriba, con su valor pero sin calificar, que es todo lo que se puede
+        # decir de ellos honestamente.
+        con_limite = [k for k, v in data.PARAMETROS.items()
+                      if v.get("limite") is not None or v.get("rango")]
+        for clave in con_limite:
+            puntos = data.serie(clave)
+            if not puntos:
+                continue
+            por_fecha: dict[str, list[float]] = {}
+            for p in puntos:
+                por_fecha.setdefault(p["fecha"], []).append(p["valor"])
+            fechas = sorted(por_fecha)
+            medias = [sum(por_fecha[f]) / len(por_fecha[f]) for f in fechas]
+            maximos = [max(por_fecha[f]) for f in fechas]
+            info = data.PARAMETROS[clave]
+            img = m._figura_serie_param(fechas, medias, maximos,
+                                        P.get(clave, clave), info.get("unidad", ""),
+                                        lang=lang)
+            H.append(m.KeepTogether([
+                m.RLImage(img, width=16.0 * m.cm, height=6.2 * m.cm),
+                S(1, 0.25 * m.cm)]))
+
+    # ── ENSO ────────────────────────────────────────────────────────────────
+    if "enso" in sec:
+        from . import enso as _enso
+        a = _enso.analisis()
+        H += [m.PageBreak(), P_(T["rep_enso_sec"], styles["SeccionTitulo"]),
+              P_(T["enso_texto"], styles["CuerpoTexto"]), S(1, 0.3 * m.cm)]
+        H.append(P_(" · ".join(
+            f"{a['cuenta'][f]} {T['fase_' + f]}" for f in ("nino", "neutral", "nina")),
+            styles["CuerpoTexto"]))
+        corta = a["excluidas"][0] if a["excluidas"] else None
+        if corta:
+            H += [S(1, 0.2 * m.cm),
+                  P_(T["enso_aviso_n"].replace("{n}", str(a["cuenta"][corta]))
+                     .replace("La Niña", T["fase_" + corta]),
+                     styles["CuerpoTextoChico"])]
+        filas = [[T["rep_col_param"], T["fase_nino"], T["fase_neutral"],
+                  T["fase_nina"], "p", "q"]]
+        for f in sorted(a["parametros"],
+                        key=lambda x: x.get("prueba", {}).get("q", 9)):
+            g, pr = f["grupos"], f.get("prueba")
+            filas.append([P.get(f["parametro"], f["parametro"]),
+                          _cifra(g["nino"]["media"]),
+                          _cifra(g["neutral"]["media"]),
+                          _cifra(g["nina"]["media"]),
+                          f"{pr['p']:.4f}" if pr else "—",
+                          f"{pr['q']:.4f}" if pr else "—"])
+        t = _tabla(m, filas, [5.2 * m.cm] + [2.0 * m.cm] * 5)
+        H += [S(1, 0.4 * m.cm), t]
+
+    # ── Contexto ────────────────────────────────────────────────────────────
+    if "contexto" in sec:
+        from . import gee as _gee
+        H += [m.PageBreak(), P_(T["rep_contexto"], styles["SeccionTitulo"])]
+        try:
+            e = _gee.estadisticas(bbox)
+        except Exception:
+            e = None
+        if not e:
+            # Sin Earth Engine no hay cifras. Se dice, en vez de dejar la
+            # seccion muda o, peor, inventar una tabla vacia.
+            H.append(P_(T["rep_contexto_falta"], styles["CuerpoTexto"]))
+        else:
+            H.append(P_(f"{T['rep_area_calc']}: {e['area_km2']:,.2f} km²",
+                        styles["CuerpoTexto"]))
+            if e.get("jrc"):
+                j = e["jrc"]
+                H += [S(1, 0.3 * m.cm),
+                      P_(T["rep_agua_hist"], styles["SubseccionTitulo"]),
+                      P_(f"{T['rep_occ_media']}: {j['ocurrencia_media']} % · "
+                         f"{T['rep_occ_max']}: {j['ocurrencia_max']} % · "
+                         f"{T['rep_estacionalidad']}: {j['estacionalidad']}",
+                         styles["CuerpoTexto"])]
+            if e.get("lulc"):
+                wc = textos.worldcover(lang)
+                filas = [[T["rep_clase"], T["rep_superficie"]]]
+                filas += [[wc.get(str(k), str(k)), f"{v:.1f} %"]
+                          for k, v in e["lulc"]]
+                t = _tabla(m, filas, [8 * m.cm, 3 * m.cm])
+                H += [S(1, 0.3 * m.cm),
+                      P_(T["rep_lulc"], styles["SubseccionTitulo"]),
+                      S(1, 0.2 * m.cm), t]
 
     # ── Nota ────────────────────────────────────────────────────────────────
     H += [m.PageBreak(),
           P_(T["rep_nota"], styles["SeccionTitulo"]),
-          P_(T["rep_nota_texto"], styles["CuerpoTexto"]),
+          P_(T["rep_nota_base"], styles["CuerpoTexto"])]
+    # Cada pieza entra solo si su seccion esta: una nota que explica algo que
+    # el lector no tiene delante sobra, y una que calla algo que si tiene
+    # delante engana.
+    for clave, pieza in (("norma", "rep_nota_norma"), ("series", "rep_nota_series"),
+                         ("enso", "rep_nota_enso"), ("contexto", "rep_nota_contexto")):
+        if clave in sec:
+            H += [S(1, 0.25 * m.cm), P_(T[pieza], styles["CuerpoTexto"])]
+    H += [
           S(1, 0.4 * m.cm),
           P_(T["pie_fuentes"], styles["CuerpoTextoChico"])]
 
