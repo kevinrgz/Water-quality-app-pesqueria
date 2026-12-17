@@ -11,9 +11,12 @@ líneas y el despliegue no necesita dos paquetes más.
 """
 from __future__ import annotations
 
+import datetime as _dt
 import io
+import json
 import math
 import os
+import re
 import threading
 from pathlib import Path
 
@@ -36,6 +39,34 @@ def _limites_tesela(z: int, x: int, y: int) -> tuple[float, float, float, float]
     return izq, arr - lado, izq + lado, arr
 
 
+# Nombres legibles, por si el archivo se llama "amm_2026_...". Se editan sin
+# tocar codigo: rasters/nombres.json, con una entrada por prefijo y un texto
+# por idioma. Lo que no este ahi sale con su propia clave.
+def _nombres() -> dict:
+    ruta = CARPETA / "nombres.json"
+    if not ruta.is_file():
+        return {}
+    try:
+        return json.loads(ruta.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+# amm_2026_20260319_TCI_2.5m -> zona "amm", fecha 2026-03-19
+_PATRON = re.compile(r"^(?P<zona>[a-zA-Z]+)_\d{4}_(?P<fecha>\d{8})_")
+
+
+def _descifrar(clave: str) -> tuple[str | None, str | None]:
+    m = _PATRON.match(clave)
+    if not m:
+        return None, None
+    try:
+        f = _dt.datetime.strptime(m.group("fecha"), "%Y%m%d").date()
+    except ValueError:
+        return m.group("zona"), None
+    return m.group("zona"), f.isoformat()
+
+
 _catalogo: list[dict] | None = None
 
 
@@ -54,9 +85,11 @@ def catalogo(refrescar: bool = False) -> list[dict]:
     import rasterio
     from rasterio.warp import transform_bounds
 
+    etiquetas = _nombres()
     salida = []
     for ruta in sorted(CARPETA.glob("*.tif")):
         try:
+            zona, fecha = _descifrar(ruta.stem)
             with rasterio.open(ruta) as d:
                 caja = transform_bounds(d.crs, "EPSG:4326", *d.bounds)
                 salida.append({
@@ -73,9 +106,13 @@ def catalogo(refrescar: bool = False) -> list[dict]:
                     # las teselas del anterior: con un ano de cache por
                     # delante, sin esto se quedaria con las viejas.
                     "v": str(int(ruta.stat().st_mtime)),
+                    "zona": zona, "fecha": fecha,
+                    "nombre": etiquetas.get(zona or "", None),
                 })
         except Exception:
             continue          # un archivo ilegible no tumba el catalogo entero
+    # La mas reciente primero: es la que casi siempre se quiere ver encima.
+    salida.sort(key=lambda r: (r.get("fecha") or "", r["clave"]), reverse=True)
     _catalogo = salida
     return _catalogo
 

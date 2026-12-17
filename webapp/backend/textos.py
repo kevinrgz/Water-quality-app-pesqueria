@@ -17,9 +17,9 @@ T: dict[str, dict[str, str]] = {
     "marca": {"es": "Geospatial Mapping", "en": "Geospatial Mapping",
               "pt": "Geospatial Mapping"},
     "marca_sub": {
-        "es": "Monitoreo de agua por satélite",
-        "en": "Satellite water monitoring",
-        "pt": "Monitoramento de água por satélite"},
+        "es": "Observación de la Tierra",
+        "en": "Earth observation",
+        "pt": "Observação da Terra"},
     "nav_tramo": {"es": "El tramo", "en": "The reach", "pt": "O trecho"},
     "nav_series": {"es": "Series", "en": "Series", "pt": "Séries"},
     "nav_norma": {"es": "Norma", "en": "Standard", "pt": "Norma"},
@@ -29,13 +29,13 @@ T: dict[str, dict[str, str]] = {
 
     # Primera pantalla
     "hero_h1": {
-        "es": "Teledetección del agua superficial a escala global",
-        "en": "Global remote sensing of surface water",
-        "pt": "Sensoriamento remoto da água superficial em escala global"},
+        "es": "Observación de la Tierra a escala global",
+        "en": "Earth observation at global scale",
+        "pt": "Observação da Terra em escala global"},
     "hero_entrada": {
-        "es": "Índices espectrales de Sentinel-2 y Landsat, elevación del terreno, ocurrencia histórica de agua desde 1984 y uso de suelo, sobre el área que elijas: sube un archivo o usa lo que estés viendo en el mapa. Descarga el compuesto en GeoTIFF o el informe en PDF. El río Pesquería, en Nuevo León, es el caso con medición de campo que calibra el método.",
-        "en": "Spectral indices from Sentinel-2 and Landsat, terrain elevation, historical water occurrence since 1984 and land cover, over the area you choose: upload a file or use what you are looking at on the map. Download the composite as GeoTIFF or the report as PDF. The Pesquería river, in Nuevo León, is the case with field measurements that calibrates the method.",
-        "pt": "Índices espectrais de Sentinel-2 e Landsat, elevação do terreno, ocorrência histórica de água desde 1984 e uso do solo, sobre a área que você escolher: envie um arquivo ou use o que estiver vendo no mapa. Baixe o composto em GeoTIFF ou o relatório em PDF. O rio Pesquería, em Nuevo León, é o caso com medição de campo que calibra o método."},
+        "es": "Agua, vegetación, temperatura, elevación y uso de suelo sobre el área que elijas: sube un archivo o usa lo que estés viendo en el mapa. Índices espectrales de Sentinel-2 y Landsat desde 2013, ocurrencia histórica de agua desde 1984, Copernicus DEM e imágenes propias de alta resolución. Descarga el compuesto en GeoTIFF o el informe en PDF.",
+        "en": "Water, vegetation, temperature, elevation and land cover over the area you choose: upload a file or use what you are looking at on the map. Spectral indices from Sentinel-2 and Landsat since 2013, historical water occurrence since 1984, Copernicus DEM and high-resolution own imagery. Download the composite as GeoTIFF or the report as PDF.",
+        "pt": "Água, vegetação, temperatura, elevação e uso do solo sobre a área que você escolher: envie um arquivo ou use o que estiver vendo no mapa. Índices espectrais de Sentinel-2 e Landsat desde 2013, ocorrência histórica de água desde 1984, Copernicus DEM e imagens próprias de alta resolução. Baixe o composto em GeoTIFF ou o relatório em PDF."},
     "hero_accion": {
         "es": "Abrir el visor", "en": "Open the viewer", "pt": "Abrir o visor"},
     "hero_accion_2": {
@@ -222,6 +222,7 @@ T: dict[str, dict[str, str]] = {
               "downloadable.",
         "pt": "Imagens de alta resolução do projeto. Podem ser vistas no "
               "mapa; não podem ser baixadas."},
+    "propias_opacidad": {"es": "Opacidad", "en": "Opacity", "pt": "Opacidade"},
     "propias_detalle": {"es": "{r} m por píxel", "en": "{r} m per pixel",
                         "pt": "{r} m por pixel"},
     "cap_DEM": {"es": "Elevación del terreno", "en": "Terrain elevation",

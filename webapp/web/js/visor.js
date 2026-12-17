@@ -622,27 +622,56 @@ function montarPropias() {
   const lista = E.propias || [];
   if (!lista.length) return;
   $("#grupo-propias").hidden = false;
+
+  // El nombre sale de rasters/nombres.json y la fecha del propio archivo, en
+  // el formato del idioma. Mostrar "amm_2026_20260319_TCI_2.5m" sirve para
+  // quien hizo el archivo y para nadie mas.
+  const titulo = r => {
+    const n = r.nombre ? (r.nombre[E.lang] || r.nombre.es) : null;
+    const base = n || r.clave.replace(/_/g, " ");
+    return r.fecha ? `${base} · ${fechaCorta(r.fecha)}` : base;
+  };
+
   $("#lista-propias").innerHTML = lista.map(r => `
     <label class="casilla"><input type="checkbox" data-propia="${r.clave}">
-      <span>${r.clave.replace(/_/g, " ")}</span></label>
+      <span>${titulo(r)}</span></label>
     <p class="nota nota-propia">${
       E.t.propias_detalle.replace("{r}", r.resolucion)}</p>`).join("");
+
+  const encendidas = () =>
+    [...document.querySelectorAll("[data-propia]")].filter(c => c.checked);
 
   for (const chk of document.querySelectorAll("[data-propia]")) {
     chk.onchange = ev => {
       const clave = ev.target.dataset.propia;
       const r = lista.find(x => x.clave === clave);
       const id = "propia-" + clave;
-      if (!ev.target.checked) { quitarCapa(id); return; }
-      ponerRaster(id,
-        `/api/propia/${encodeURIComponent(clave)}/{z}/{x}/{y}.png?v=${r.v}`,
-        1, r.zoom_max);
-      const [o, s_, e, n] = r.bbox;
-      mapa.fitBounds(new maplibregl.LngLatBounds([o, s_], [e, n]),
-                     { padding: 40 });
+      if (!ev.target.checked) {
+        quitarCapa(id);
+      } else {
+        ponerRaster(id,
+          `/api/propia/${encodeURIComponent(clave)}/{z}/{x}/{y}.png?v=${r.v}`,
+          opacidadPropias(), r.zoom_max);
+        const [o, s_, e, n] = r.bbox;
+        mapa.fitBounds(new maplibregl.LngLatBounds([o, s_], [e, n]),
+                       { padding: 40 });
+      }
+      $("#propias-opacidad").hidden = encendidas().length === 0;
     };
   }
+
+  // Con dos fechas del mismo sitio, bajarle la opacidad a la de encima es la
+  // forma mas directa de ver que cambio entre una y otra.
+  $("#rng-propias").oninput = () => {
+    const v = opacidadPropias();
+    for (const chk of encendidas()) {
+      const id = "propia-" + chk.dataset.propia;
+      if (mapa.getLayer(id)) mapa.setPaintProperty(id, "raster-opacity", v);
+    }
+  };
 }
+
+const opacidadPropias = () => Number($("#rng-propias").value) / 100;
 
 // El DEM no depende del periodo ni del indice, asi que no pasa por
 // pedirSalida: no tiene escenas que contar ni fechas que mandar.

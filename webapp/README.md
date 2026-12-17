@@ -211,6 +211,15 @@ que se esté viendo y no del tramo por defecto.
 
 ## Rásteres propios de alta resolución
 
+Se nombran solos. El patrón `zona_anio_AAAAMMDD_producto_resolucion.tif`
+—`amm_2026_20260319_TCI_2.5m.tif`— da zona y fecha, y la lista sale ordenada
+de más reciente a más antigua. El nombre legible de cada zona vive en
+`rasters/nombres.json`, con un texto por idioma: se edita sin tocar código.
+Un archivo que no siga el patrón sale con su propia clave y no rompe nada.
+
+Cuando hay dos fechas del mismo sitio, el deslizador de opacidad es la forma
+más directa de ver qué cambió entre una y otra.
+
 En `webapp/rasters/` se dejan GeoTIFF propios y aparecen solos en el visor,
 bajo «Imágenes propias». Los sirve `backend/propias.py` como teselas XYZ en
 `/api/propia/{clave}/{z}/{x}/{y}.png`.
