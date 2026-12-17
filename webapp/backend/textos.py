@@ -341,6 +341,52 @@ T: dict[str, dict[str, str]] = {
         "es": "ONI desde la copia local: NOAA no respondió",
         "en": "ONI from the local copy: NOAA did not answer",
         "pt": "ONI a partir da cópia local: a NOAA não respondeu"},
+    # ── Perfil, descarga y animacion ─────────────────────────────────────
+    "gee_acciones": {"es": "Con esta capa", "en": "With this layer",
+                     "pt": "Com esta camada"},
+    "perfil_modo": {"es": "Perfil en un punto", "en": "Profile at a point",
+                    "pt": "Perfil num ponto"},
+    "perfil_pide": {"es": "Haz clic en el mapa para leer el punto.",
+                    "en": "Click the map to read the point.",
+                    "pt": "Clique no mapa para ler o ponto."},
+    "perfil_titulo": {"es": "Perfil espectral", "en": "Spectral profile",
+                      "pt": "Perfil espectral"},
+    "perfil_escenas": {"es": "{v} de {n} escenas con dato",
+                       "en": "{v} of {n} scenes with data",
+                       "pt": "{v} de {n} cenas com dado"},
+    "perfil_nota": {
+        "es": "Una fecha por escena, sin promediar: un hueco quiere decir que "
+              "ese día había nube sobre el punto.",
+        "en": "One date per scene, not averaged: a gap means there was cloud "
+              "over the point that day.",
+        "pt": "Uma data por cena, sem média: uma lacuna significa que nesse "
+              "dia havia nuvem sobre o ponto."},
+    "perfil_vacio": {"es": "Ninguna escena deja ver este punto.",
+                     "en": "No scene can see this point.",
+                     "pt": "Nenhuma cena deixa ver este ponto."},
+    "descargar_tif": {"es": "Descargar GeoTIFF", "en": "Download GeoTIFF",
+                      "pt": "Descarregar GeoTIFF"},
+    "tif_listo": {"es": "GeoTIFF listo", "en": "GeoTIFF ready",
+                  "pt": "GeoTIFF pronto"},
+    "tif_escala": {"es": "{s} m por píxel · {crs}",
+                   "en": "{s} m per pixel · {crs}",
+                   "pt": "{s} m por píxel · {crs}"},
+    "tif_remuestreo": {
+        "es": "No es la resolución nativa de 10 m: el área pedida no cabe en "
+              "el límite de descarga de Earth Engine.",
+        "en": "Not the native 10 m resolution: the requested area does not "
+              "fit within Earth Engine's download limit.",
+        "pt": "Não é a resolução nativa de 10 m: a área pedida não cabe no "
+              "limite de descarga do Earth Engine."},
+    "animacion_gif": {"es": "Animación GIF", "en": "GIF animation",
+                      "pt": "Animação GIF"},
+    "gif_cuadros": {"es": "{n} cuadros, uno por mes con escenas",
+                    "en": "{n} frames, one per month with scenes",
+                    "pt": "{n} quadros, um por mês com cenas"},
+    "gee_trabajando": {"es": "Earth Engine está calculando…",
+                       "en": "Earth Engine is computing…",
+                       "pt": "O Earth Engine está a calcular…"},
+    "abrir": {"es": "Abrir", "en": "Open", "pt": "Abrir"},
     "idioma": {"es": "Idioma", "en": "Language", "pt": "Idioma"},
 
     # ── El visor ─────────────────────────────────────────────────────────

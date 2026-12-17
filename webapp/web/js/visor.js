@@ -33,6 +33,7 @@ const BASES = {
 let E = null, mapa = null, base = "satelite", estados = {}, elegida = null;
 let midiendo = false, medidos = [];
 let capaGEE = null, peticionGEE = 0, areaSubida = null;
+let eligiendoPunto = false;
 
 const idiomaInicial = () =>
   new URLSearchParams(location.search).get("lang")
@@ -168,6 +169,12 @@ function aplicarParametro() {
 }
 
 // ── Panel de lectura ────────────────────────────────────────────────────────
+function abrirPanelLibre(titulo, html) {
+  $("#panel-der").hidden = false;
+  $("#pd-titulo").textContent = titulo;
+  $("#pd-cuerpo").innerHTML = html;
+}
+
 function abrirPanel(id) {
   const e = E.estaciones.find(x => x.id === id);
   if (!e) return;
@@ -288,12 +295,116 @@ function rampa(vis) {
   $("#rampa-max").textContent = vis.max;
 }
 
+
+// ── Perfil, GeoTIFF y GIF sobre la capa puesta ──────────────────────────────
+// Las tres salen del mismo compuesto que se esta viendo, asi que no tienen
+// sentido sin capa: se apagan en cuanto no hay.
+
+function accionesCapa(hay) {
+  for (const id of ["b-tif", "b-gif"]) $("#" + id).disabled = !hay;
+  $("#b-perfil").disabled = !hay || !perfilPosible();
+  if (!hay) {
+    modoPerfil(false);
+    $("#capa-salida").hidden = true;
+    $("#capa-aviso").hidden = true;
+  }
+}
+
+function modoPerfil(on) {
+  eligiendoPunto = on;
+  $("#b-perfil").setAttribute("aria-pressed", String(on));
+  document.querySelector(".banco").classList.toggle("eligiendo", on);
+  const aviso = $("#capa-aviso");
+  aviso.hidden = !on;
+  if (on) aviso.textContent = E.t.perfil_pide;
+}
+
+// RGB no es un indice: tres bandas no dan una serie de un solo numero. El
+// boton se apaga en vez de dejar que el servidor conteste 400.
+function perfilPosible() {
+  return capaGEE && capaGEE.indice !== "RGB";
+}
+
+async function pedirPerfil(lngLat) {
+  modoPerfil(false);
+  const [ini, fin] = $("#sel-periodo").value.split("/");
+  abrirPanelLibre(E.t.perfil_titulo, `<p class="nota">${E.t.gee_trabajando}</p>`);
+  try {
+    const d = await api("perfil", {
+      indice: capaGEE.indice, lat: lngLat.lat.toFixed(5),
+      lon: lngLat.lng.toFixed(5), inicio: ini, fin,
+      nubes: $("#sel-nubes").value });
+    abrirPanelLibre(E.t.perfil_titulo, d.vacio || !d.puntos.length
+      ? `<p class="nota">${E.t.perfil_vacio}</p>`
+      : perfilHTML(d));
+  } catch {
+    abrirPanelLibre(E.t.perfil_titulo, `<p class="nota">${E.t.capa_error}</p>`);
+  }
+}
+
+function perfilHTML(d) {
+  // M es el margen izquierdo: tiene que caber la etiqueta del eje
+  // completa ("-0.35" son ~30 px), o el viewBox la recorta.
+  const W = 300, H = 110, M = 36;
+  const vs = d.puntos.map(p => p.valor);
+  const lo = Math.min(...vs, d.vis.min), hi = Math.max(...vs, d.vis.max);
+  const x = i => M + (i / Math.max(1, d.puntos.length - 1)) * (W - M - 6);
+  const y = v => 6 + (1 - (v - lo) / (hi - lo || 1)) * (H - 6 - M);
+  const linea = d.puntos.map((p, i) =>
+    `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.valor).toFixed(1)}`).join(" ");
+  const pts = d.puntos.map((p, i) =>
+    `<circle class="perfil-punto" cx="${x(i).toFixed(1)}" cy="${y(p.valor).toFixed(1)}" r="2">` +
+    `<title>${p.fecha} · ${p.valor}</title></circle>`).join("");
+  const n = new Intl.NumberFormat(E.lang);
+  return `
+    <p class="dato-pareja"><span>${E.t.coordenadas}</span>
+      <b>${d.lat.toFixed(4)}°, ${d.lon.toFixed(4)}°</b></p>
+    <svg class="perfil-gfx" viewBox="0 0 ${W} ${H}" role="img"
+         aria-label="${E.t.perfil_titulo}">
+      <line class="perfil-eje" x1="${M}" x2="${W - 6}" y1="${y(lo)}" y2="${y(lo)}"/>
+      <text class="gfx-rotulo" x="${M - 6}" y="11" text-anchor="end">${n.format(Math.round(hi * 100) / 100)}</text>
+      <text class="gfx-rotulo" x="${M - 6}" y="${y(lo) + 3}" text-anchor="end">${n.format(Math.round(lo * 100) / 100)}</text>
+      <path class="perfil-linea" d="${linea}"/>${pts}
+    </svg>
+    <p class="nota">${E.t.perfil_escenas.replace("{v}", d.validas).replace("{n}", d.escenas)}</p>
+    <p class="nota">${E.t.perfil_nota}</p>`;
+}
+
+async function pedirSalida(cual, boton) {
+  const [ini, fin] = $("#sel-periodo").value.split("/");
+  const salida = $("#capa-salida");
+  boton.setAttribute("aria-busy", "true");
+  salida.hidden = false;
+  salida.textContent = E.t.gee_trabajando;
+  try {
+    const d = await api(cual, { indice: capaGEE.indice, inicio: ini, fin,
+                                nubes: $("#sel-nubes").value,
+                                bbox: bboxActual().join(",") });
+    if (d.vacio) { salida.textContent = E.t.capa_vacia; return; }
+    // El enlace lo abre el usuario: es su descarga, no una que yo dispare.
+    const abrir = `<a href="${d.url}" target="_blank" rel="noopener">${E.t.abrir}</a>`;
+    if (cual === "descarga") {
+      const esc = E.t.tif_escala.replace("{s}", d.escala).replace("{crs}", d.crs);
+      salida.innerHTML = `${E.t.tif_listo} · ${esc} · ${abrir}` +
+        (d.nativa ? "" : `<br>${E.t.tif_remuestreo}`);
+    } else {
+      salida.innerHTML =
+        `${E.t.gif_cuadros.replace("{n}", d.cuadros)} · ${abrir}`;
+    }
+  } catch {
+    salida.textContent = E.t.capa_error;
+  } finally {
+    boton.removeAttribute("aria-busy");
+  }
+}
+
 async function pedirCapa() {
   const indice = $("#sel-indice").value;
   const info = $("#gee-info");
   if (!indice) {
     capaGEE = null; quitarCapaGEE();
     info.hidden = true; $("#gee-rampa").hidden = true;
+    accionesCapa(false);
     $("#campo-opacidad").hidden = true;
     return;
   }
@@ -313,11 +424,13 @@ async function pedirCapa() {
     if (d.vacio) {
       capaGEE = null; quitarCapaGEE();
       info.textContent = E.t.capa_vacia;
+    accionesCapa(false);
       $("#gee-rampa").hidden = true; $("#campo-opacidad").hidden = true;
       return;
     }
     capaGEE = d;
     ponerCapaGEE(d);
+    accionesCapa(true);
     $("#campo-opacidad").hidden = false;
     rampa(d.vis);
     info.textContent = `${d.escenas} ${E.t.escenas} · ${E.t.compuesto} · ` +
@@ -328,6 +441,7 @@ async function pedirCapa() {
     info.toggleAttribute("data-cargando", false);
     info.textContent = E.t.capa_error;
     capaGEE = null; quitarCapaGEE();
+    accionesCapa(false);
   }
 }
 
@@ -461,6 +575,7 @@ async function arrancar(lang) {
   mapa.on("move", () => { $("#e-zoom").textContent = `${E.t.zoom} ${mapa.getZoom().toFixed(1)}`; });
 
   mapa.on("click", ev => {
+    if (eligiendoPunto) { pedirPerfil(ev.lngLat); return; }
     if (!midiendo) return;
     medidos.push([ev.lngLat.lng, ev.lngLat.lat]);
     pintarMedida();
@@ -468,6 +583,15 @@ async function arrancar(lang) {
   mapa.on("dblclick", ev => { if (midiendo) { ev.preventDefault(); modoMedir(false); } });
 
   // Controles
+  $("#b-perfil").onclick = () => modoPerfil(!eligiendoPunto);
+  $("#b-tif").onclick = ev => pedirSalida("descarga", ev.currentTarget);
+  $("#b-gif").onclick = ev => pedirSalida("animacion", ev.currentTarget);
+  // Esc sale del modo sin tener que volver al boton
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && eligiendoPunto) modoPerfil(false);
+  });
+  accionesCapa(false);
+
   $("#sel-fecha").onchange = cargarNorma;
   $("#sel-param").onchange = aplicarParametro;
   $("#chk-cauce").onchange = ev => {

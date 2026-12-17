@@ -185,3 +185,182 @@ def teselas(indice: str, inicio: str, fin: str, nubes: int = 60,
                 "palette": cfg["vis"].get("palette")},
         "inicio": inicio, "fin": fin, "nubes": umbral,
     }
+
+
+# ── Limites de Earth Engine que conviene respetar desde aqui ────────────────
+# getDownloadURL corta en 32 MB. Un GeoTIFF float32 de una banda son 4 bytes
+# por pixel, asi que 4 millones de pixeles van holgados y 8 ya rozan. Se
+# ajusta la escala a la superficie pedida en vez de dejar que Earth Engine
+# conteste un error que el usuario no puede interpretar.
+MAX_PIXELES = 4_000_000
+ESCALAS = [10, 20, 30, 60, 100, 200, 300, 500, 1000]
+MAX_CUADROS = 60          # un GIF mas largo que esto no lo ve nadie
+
+
+def _coleccion(geom, inicio: str, fin: str, nubes: int):
+    """La coleccion Sentinel-2 del periodo, ya sin nubes."""
+    import ee
+    umbral = max(int(nubes), 80)
+    return (ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
+            .filterBounds(geom)
+            .filterDate(inicio, fin)
+            .filter(ee.Filter.lt("CLOUDY_PIXEL_PERCENTAGE", umbral))
+            .map(_mascara_nubes))
+
+
+def _preparar(indice: str, inicio: str, fin: str, bbox: list[float] | None,
+              nubes: int):
+    """Validacion y conexion, en ese orden, comunes a las tres salidas."""
+    if indice not in INDICES:
+        raise ValueError(f"indice desconocido: {indice}")
+    ok, detalle = disponible()
+    if not ok:
+        raise RuntimeError(detalle or "sin_credenciales")
+    import ee
+    geom = ee.Geometry.Rectangle(bbox or BBOX_PESQUERIA)
+    return ee, geom, _coleccion(geom, inicio, fin, nubes)
+
+
+def _visualizar(img, indice: str):
+    cfg = INDICES[indice]
+    if indice == "RGB":
+        vis = {k: v for k, v in cfg["vis"].items() if k != "bands"}
+        return img.select(["B4", "B3", "B2"]).visualize(**vis)
+    return _calcular(img, indice).visualize(**cfg["vis"])
+
+
+def perfil(indice: str, lat: float, lon: float, inicio: str, fin: str,
+           nubes: int = 60) -> dict:
+    """El valor del indice en un punto, escena a escena.
+
+    Esto es lo que no se puede leer en un mapa: como se mueve el indice en un
+    sitio concreto a lo largo del periodo. Sirve para poner una estacion de
+    muestreo al lado de lo que el satelite vio ese dia.
+
+    Devuelve una fecha por escena, no un compuesto: aqui si interesa el dato
+    suelto, con sus huecos, porque un hueco significa que ese dia habia nube
+    sobre el punto y eso tambien es informacion.
+    """
+    if indice == "RGB":
+        raise ValueError("RGB no es un indice: no tiene perfil")
+    ee, _, coll = _preparar(indice, inicio, fin, None, nubes)
+
+    punto = ee.Geometry.Point([float(lon), float(lat)])
+    coll = coll.filterBounds(punto)
+    n = coll.size().getInfo()
+    if n == 0:
+        return {"vacio": True, "escenas": 0}
+    if n > 400:
+        raise ValueError("periodo demasiado largo para un perfil")
+
+    serie = coll.map(lambda img: _calcular(img, indice)
+                     .rename("v")
+                     .copyProperties(img, ["system:time_start"]))
+    filas = ee.ImageCollection(serie).getRegion(punto, 10).getInfo()
+
+    # La primera fila es la cabecera: [id, longitude, latitude, time, v]
+    cab = filas[0]
+    iT, iV = cab.index("time"), cab.index("v")
+    import datetime as dt
+    puntos = []
+    for f in filas[1:]:
+        if f[iV] is None:            # nube sobre el punto ese dia
+            continue
+        puntos.append({
+            "fecha": dt.datetime.fromtimestamp(
+                f[iT] / 1000, dt.timezone.utc).strftime("%Y-%m-%d"),
+            "valor": round(float(f[iV]), 4),
+        })
+    puntos.sort(key=lambda p: p["fecha"])
+
+    cfg = INDICES[indice]
+    return {
+        "vacio": not puntos,
+        "indice": indice, "lat": float(lat), "lon": float(lon),
+        "escenas": int(n), "validas": len(puntos),
+        "vis": {"min": cfg["vis"]["min"], "max": cfg["vis"]["max"]},
+        "puntos": puntos,
+    }
+
+
+def _escala_para(geom, ee) -> tuple[int, int]:
+    """La escala mas fina que cabe en el limite de descarga, y sus pixeles."""
+    area = geom.area(maxError=1).getInfo()
+    for s in ESCALAS:
+        if area / (s * s) <= MAX_PIXELES:
+            return s, int(area / (s * s))
+    return ESCALAS[-1], int(area / (ESCALAS[-1] ** 2))
+
+
+def descarga(indice: str, inicio: str, fin: str,
+             bbox: list[float] | None = None, nubes: int = 60) -> dict:
+    """URL de descarga del compuesto como GeoTIFF, para llevarlo a un SIG.
+
+    El visor sirve para mirar; para medir, recortar o cruzar con otra capa
+    hace falta el raster en el disco. Va con su CRS y su escala declaradas,
+    porque un GeoTIFF sin eso no se puede usar en un trabajo serio.
+    """
+    ee, geom, coll = _preparar(indice, inicio, fin, bbox, nubes)
+    n = coll.size().getInfo()
+    if n == 0:
+        return {"vacio": True, "escenas": 0}
+
+    escala, pixeles = _escala_para(geom, ee)
+    compuesto = coll.median().clip(geom)
+    if indice == "RGB":
+        imagen = compuesto.select(["B4", "B3", "B2"])
+    else:
+        imagen = _calcular(compuesto, indice).rename(indice)
+
+    url = imagen.getDownloadURL({
+        "region": geom, "scale": escala, "crs": "EPSG:4326",
+        "format": "GEO_TIFF", "filePerBand": False,
+    })
+    return {
+        "vacio": False, "url": url, "indice": indice, "escenas": int(n),
+        # Se dice la escala porque casi nunca es la nativa de 10 m: el tramo
+        # entero no cabe en el limite de descarga, y alguien que mida sobre
+        # el raster tiene que saber con que resolucion esta midiendo.
+        "escala": escala, "nativa": escala == 10, "pixeles": pixeles,
+        "crs": "EPSG:4326", "inicio": inicio, "fin": fin,
+    }
+
+
+def animacion(indice: str, inicio: str, fin: str,
+              bbox: list[float] | None = None, nubes: int = 60,
+              fps: int = 3) -> dict:
+    """GIF con un compuesto por mes: la evolucion del tramo en el periodo."""
+    ee, geom, coll = _preparar(indice, inicio, fin, bbox, nubes)
+    if coll.size().getInfo() == 0:
+        return {"vacio": True, "cuadros": 0}
+
+    d0, d1 = ee.Date(inicio), ee.Date(fin)
+    meses = d1.difference(d0, "month").ceil().getInfo()
+    if meses > MAX_CUADROS:
+        raise ValueError("periodo demasiado largo para una animacion")
+
+    def por_mes(i):
+        ini = d0.advance(i, "month")
+        sub = coll.filterDate(ini, ini.advance(1, "month"))
+        # Un mes sin escenas da una imagen toda enmascarada. Se marca con n
+        # para poder quitarlo: un cuadro en blanco en mitad del GIF se lee
+        # como "el rio desaparecio", que no es lo que paso.
+        return (_visualizar(sub.median().clip(geom), indice)
+                .set("n", sub.size())
+                .set("mes", ini.format("YYYY-MM")))
+
+    serie = (ee.ImageCollection(ee.List.sequence(0, meses - 1).map(por_mes))
+             .filter(ee.Filter.gt("n", 0)))
+    cuadros = serie.size().getInfo()
+    if cuadros == 0:
+        return {"vacio": True, "cuadros": 0}
+
+    url = serie.getVideoThumbURL({
+        "region": geom, "dimensions": 640, "format": "gif",
+        "framesPerSecond": max(1, min(int(fps), 10)),
+    })
+    return {
+        "vacio": False, "url": url, "indice": indice, "cuadros": int(cuadros),
+        "meses": [m for m in serie.aggregate_array("mes").getInfo()],
+        "inicio": inicio, "fin": fin,
+    }

@@ -69,24 +69,70 @@ def norma(fecha: str | None = None):
     return data.norma(fecha)
 
 
+def _caja(bbox: str | None) -> list[float] | None:
+    """lon_min,lat_min,lon_max,lat_max -> lista, o 400 si viene mal."""
+    if not bbox:
+        return None
+    try:
+        caja = [float(v) for v in bbox.split(",")]
+    except ValueError:
+        caja = []
+    if len(caja) != 4:
+        raise HTTPException(400, "bbox debe ser lon_min,lat_min,lon_max,lat_max")
+    return caja
+
+
 @app.get("/api/capa")
 def capa(indice: str = Query(...), inicio: str = Query(...), fin: str = Query(...),
          nubes: int = Query(60, ge=0, le=100),
          bbox: str | None = Query(None, description="lon_min,lat_min,lon_max,lat_max")):
     """Plantilla XYZ de un compuesto de Sentinel-2 para encimar al mapa base."""
-    caja = None
-    if bbox:
-        try:
-            caja = [float(v) for v in bbox.split(",")]
-            if len(caja) != 4:
-                raise ValueError
-        except ValueError:
-            raise HTTPException(400, "bbox debe ser lon_min,lat_min,lon_max,lat_max")
     try:
-        return gee.teselas(indice, inicio, fin, nubes, caja)
+        return gee.teselas(indice, inicio, fin, nubes, _caja(bbox))
     except RuntimeError as e:
         # Sin credenciales no es un error del cliente: es una capacidad que
         # este servidor no tiene, y el visor ya sabe decirlo.
+        raise HTTPException(503, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/perfil")
+def perfil(indice: str = Query(...), lat: float = Query(..., ge=-90, le=90),
+           lon: float = Query(..., ge=-180, le=180),
+           inicio: str = Query(...), fin: str = Query(...),
+           nubes: int = Query(60, ge=0, le=100)):
+    """El indice en un punto, escena a escena, a lo largo del periodo."""
+    try:
+        return gee.perfil(indice, lat, lon, inicio, fin, nubes)
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/descarga")
+def descarga(indice: str = Query(...), inicio: str = Query(...),
+             fin: str = Query(...), nubes: int = Query(60, ge=0, le=100),
+             bbox: str | None = Query(None)):
+    """URL de descarga del compuesto como GeoTIFF."""
+    try:
+        return gee.descarga(indice, inicio, fin, _caja(bbox), nubes)
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/animacion")
+def animacion(indice: str = Query(...), inicio: str = Query(...),
+              fin: str = Query(...), nubes: int = Query(60, ge=0, le=100),
+              fps: int = Query(3, ge=1, le=10),
+              bbox: str | None = Query(None)):
+    """GIF con un compuesto mensual del periodo."""
+    try:
+        return gee.animacion(indice, inicio, fin, _caja(bbox), nubes, fps)
+    except RuntimeError as e:
         raise HTTPException(503, str(e))
     except ValueError as e:
         raise HTTPException(400, str(e))

@@ -146,6 +146,33 @@ Dos cosas que conviene saber al tocarlo:
 - La última página dice qué contiene el reporte y qué no. Un PDF se imprime y
   se defiende suelto, sin la pantalla al lado que lo explique.
 
+## Perfil, GeoTIFF y GIF
+
+Tres salidas que parten del mismo compuesto que se está viendo, así que se
+apagan en cuanto no hay capa puesta.
+
+- `GET /api/perfil` — el índice en un punto, **escena a escena**. Esto es lo
+  que un mapa no puede enseñar: cómo se mueve el índice en un sitio concreto a
+  lo largo del periodo. No se promedia, a propósito: un hueco significa que
+  ese día había nube sobre el punto, y eso también es información. **RGB no
+  tiene perfil** —tres bandas no dan una serie de un número— y el botón se
+  apaga en vez de dejar que el servidor conteste 400.
+- `GET /api/descarga` — el compuesto como GeoTIFF, para llevarlo a QGIS o
+  ArcGIS. **Casi nunca sale a 10 m.** `getDownloadURL` corta en 32 MB y el
+  tramo entero a resolución nativa no cabe, así que la escala se ajusta a la
+  superficie pedida y **se declara en la interfaz**, con un aviso de que no es
+  la nativa: quien mida sobre el raster tiene que saber con qué resolución
+  está midiendo.
+- `GET /api/animacion` — un GIF con un compuesto por mes. Los meses sin
+  escenas se descartan: un cuadro en blanco en mitad de la animación se lee
+  como «el río desapareció», que no es lo que pasó.
+
+Nada de esto se pudo probar contra Earth Engine de verdad, porque no hay
+credenciales en esta máquina. Lo que sí está verificado: las doce rutas de
+error (400 / 422 / 503) y la interfaz completa contra un Earth Engine
+simulado. Para activarlo de verdad hacen falta `GEE_PROJECT` o
+`GEE_SERVICE_ACCOUNT` + `GEE_CREDENTIALS`.
+
 ## El semáforo de la NOM-001
 
 El cumplimiento es **binario en el límite**: si un máximo normativo se pasa,

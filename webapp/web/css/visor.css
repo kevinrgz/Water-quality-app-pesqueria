@@ -302,3 +302,30 @@ html, body { height: 100%; overflow: hidden; }
 }
 .enlace:hover { color: var(--cian); }
 #area-info[data-mal] { color: var(--falla); }
+
+/* ── Acciones sobre la capa de Earth Engine ───────────────────────────────── */
+.rotulo.sub { margin-top: var(--s15); }
+.acciones-capa { display: grid; gap: 4px; margin-top: var(--s10); }
+.accion {
+  font: var(--peso-reg) 11px/1 var(--mono); letter-spacing: 0.04em;
+  text-align: start; padding: 8px 10px; border-radius: var(--r-ctl);
+  border: 1px solid var(--filete); background: rgb(255 255 255 / 0.03);
+  color: var(--hielo); cursor: pointer;
+}
+.accion:hover:not(:disabled) { border-color: var(--filete-vivo); color: var(--blanco); }
+.accion:disabled { opacity: 0.4; cursor: default; }
+/* Tinte, nunca relleno cian: blanco sobre cian da 1.8:1 y no se lee */
+.accion[aria-pressed="true"] {
+  background: rgb(34 211 238 / 0.16); border-color: var(--filete-vivo);
+  color: var(--cian);
+}
+.accion[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+
+/* Mientras se elige un punto, el cursor lo dice en todo el lienzo */
+.banco.eligiendo .maplibregl-canvas { cursor: crosshair; }
+
+#capa-salida a { color: var(--cian); }
+.perfil-gfx { width: 100%; height: auto; display: block; margin: var(--s10) 0; }
+.perfil-linea { fill: none; stroke: var(--cian); stroke-width: 1.5; }
+.perfil-punto { fill: var(--cian); }
+.perfil-eje { stroke: var(--filete); stroke-width: 1; }
