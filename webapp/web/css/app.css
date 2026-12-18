@@ -604,3 +604,30 @@ td.celda { padding: var(--s10) var(--s16); }
   letter-spacing: .08em; text-transform: uppercase;
   color: var(--cian);
 }
+
+/* "El tramo" se partia en dos lineas al meter la etiqueta del caso: son dos
+   palabras, y el menu reparte el ancho que le queda. Un enlace de menu no se
+   parte nunca. */
+.nav a { white-space: nowrap; }
+
+/* La marca se salia del cabezal por arriba y por abajo: el nombre nuevo es
+   mas largo que el que habia, y al ser un flex sin minimo se dejaba
+   estrujar hasta 83 px, con lo que las dos lineas se partian. Que no se
+   encoja y que ninguna de las dos se parta; por debajo de 920 px el
+   subtitulo ya se oculta. */
+.marca { flex: none; }
+.marca b, .marca span { white-space: nowrap; }
+
+/* A 900 px el cabezal pedia 1089 px y solo habia 850, asi que el selector de
+   idioma se salia 299 px y quedaba fuera de alcance. Tres medidas, de menos
+   a mas drastica, para que nunca haga falta esconder el menu:
+   1) el subtitulo de la marca y la etiqueta del caso se van (181 + 123 px),
+   2) los enlaces se aprietan,
+   3) y si aun asi no cabe, el menu se encoge y se desliza en vez de empujar
+      al selector fuera del cabezal. */
+.nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+@media (max-width: 1100px) {
+  .marca span, .nav-grupo { display: none; }
+  .nav a { padding-inline: var(--s10); }
+}
