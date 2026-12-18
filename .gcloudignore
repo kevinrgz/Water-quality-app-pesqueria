@@ -1,0 +1,25 @@
+# Lo que NO se sube a Google al construir. Si este fichero no existe, gcloud
+# usa .gitignore, que deja pasar cosas que aqui no pintan nada.
+.git/
+.claude/
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Credenciales: no salen de este equipo jamas.
+webapp/.env
+.streamlit/secrets.toml
+
+# Las imagenes propias viajan aparte, a un bucket que se monta en el
+# servicio. Meterlas en la construccion serian 156 MB subidos en cada
+# despliegue y una imagen de contenedor que ya no cabe en el medio giga
+# gratuito del registro.
+webapp/rasters/*.tif
+
+# El modelo no lo usa el visor: lo que mapea son datos de campo
+# interpolados, no predicciones. Son 77 MB que no harian falta.
+modelos_rf_v3.pkl
+
+# La app de Streamlit no se despliega aqui.
+app.py
+fastapi_app/

@@ -125,25 +125,65 @@ def _conectar() -> tuple[bool, str | None]:
     clave = os.environ.get("GEE_CREDENTIALS")
     proyecto = os.environ.get("GEE_PROJECT")
 
-    via = ""
-    try:
-        if sa and clave:
-            via = "cuenta de servicio"
-            ee.Initialize(ee.ServiceAccountCredentials(sa, key_data=clave))
-        elif proyecto:
-            via = f"proyecto {proyecto}"
-            ee.Initialize(project=proyecto)
-        else:
-            return False, "sin_credenciales"
-        # Initialize no llama a nadie: el primer getInfo es el que de verdad
-        # dice si hay permiso, y conviene enterarse aqui y no en cada tesela.
-        ee.Number(1).getInfo()
-        return True, None
-    except Exception as e:
-        _log.warning("Earth Engine no conecto por %s: %s", via, type(e).__name__,
-                     exc_info=True)
-        # Solo el tipo, nunca el texto: el texto puede traer la clave dentro.
-        return False, _MOTIVOS.get(type(e).__name__, "error_de_conexion")
+    def _con_clave():
+        """Cuenta de servicio con clave explicita, para fuera de Google."""
+        ee.Initialize(ee.ServiceAccountCredentials(sa, key_data=clave))
+
+    def _con_identidad():
+        """La identidad que el propio servidor ya tiene, sin clave ninguna.
+
+        En Cloud Run, Compute Engine o Cloud Shell la cuenta de servicio va
+        colgada de la maquina, asi que no hace falta —ni conviene— guardar
+        una clave privada en ningun sitio: es lo que recomienda la guia de
+        Earth Engine. Hay que pedir el permiso de earthengine a mano, porque
+        el juego por defecto no lo trae y Initialize no se queja: falla
+        despues, al primer getInfo, y el motivo no se entiende.
+        """
+        import google.auth
+        cred, suyo = google.auth.default(scopes=[
+            "https://www.googleapis.com/auth/earthengine",
+            "https://www.googleapis.com/auth/cloud-platform"])
+        ee.Initialize(cred, project=proyecto or suyo)
+
+    def _con_proyecto():
+        """Las credenciales que dejo `earthengine authenticate` en el equipo."""
+        ee.Initialize(project=proyecto)
+
+    # Preguntar por la identidad de la maquina donde no hay ninguna cuesta
+    # 16,8 s: google.auth tantea el servidor de metadatos de Google tres
+    # veces y cada una agota su espera. Medido. Asi que solo se intenta
+    # donde puede haberla —Cloud Run pone K_SERVICE— o cuando no hay
+    # ninguna otra cosa que probar.
+    en_cloud_run = bool(os.environ.get("K_SERVICE"))
+
+    # En orden: lo que el operador pidio explicitamente, luego lo que la
+    # maquina ya es, y por ultimo lo que haya guardado en el equipo. Cada una
+    # se comprueba de verdad antes de darla por buena, porque Initialize no
+    # llama a nadie: el primer getInfo es el que dice si hay permiso, y
+    # conviene enterarse aqui y no en cada tesela.
+    intentos = []
+    if sa and clave:
+        intentos.append(("cuenta de servicio", _con_clave))
+    if en_cloud_run:
+        intentos.append(("identidad del servidor", _con_identidad))
+    if proyecto:
+        intentos.append((f"proyecto {proyecto}", _con_proyecto))
+    if not intentos:
+        intentos.append(("identidad del servidor", _con_identidad))
+
+    ultimo = "sin_credenciales"
+    for via, probar in intentos:
+        try:
+            probar()
+            ee.Number(1).getInfo()
+            _log.info("Earth Engine conecto por %s", via)
+            return True, None
+        except Exception as e:
+            _log.warning("Earth Engine no conecto por %s: %s", via,
+                         type(e).__name__, exc_info=True)
+            # Solo el tipo, nunca el texto: el texto puede traer la clave.
+            ultimo = _MOTIVOS.get(type(e).__name__, "error_de_conexion")
+    return False, ultimo
 
 
 def _mascara_nubes(imagen):
