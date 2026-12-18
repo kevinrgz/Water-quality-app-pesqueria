@@ -244,6 +244,12 @@ T: dict[str, dict[str, str]] = {
         "pt": "O servidor perdeu o contorno da área. Envie o arquivo "
               "novamente: enquanto isso o recorte usa o retângulo e os "
               "números incluem terreno de fora."},
+    "nav_caso": {"es": "Caso: Pesquería", "en": "Case: Pesquería",
+                 "pt": "Caso: Pesquería"},
+    "caso_cejilla": {
+        "es": "Caso de estudio · medición de campo",
+        "en": "Case study · field measurements",
+        "pt": "Estudo de caso · medição de campo"},
     "sub_urb": {"es": "Superficie construida, NDBI y borde urbano",
                 "en": "Built-up surface, NDBI and urban edge",
                 "pt": "Superfície construída, NDBI e borda urbana"},

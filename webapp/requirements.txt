@@ -12,6 +12,8 @@ pyproj
 scipy
 matplotlib
 Pillow
+# Lee los GeoTIFF propios y los sirve como teselas (backend/propias.py).
+rasterio
 reportlab
 imageio
 python-multipart

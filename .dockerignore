@@ -1,0 +1,7 @@
+**/__pycache__/
+**/*.pyc
+webapp/rasters/*.tif
+webapp/.env
+.streamlit/secrets.toml
+.git/
+.claude/

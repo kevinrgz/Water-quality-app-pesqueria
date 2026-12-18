@@ -209,6 +209,38 @@ El selector vive en `web/js/reporte.js` y lo usan la portada y el visor. El
 visor manda además su `bbox`, para que las cifras de contexto sean del área
 que se esté viendo y no del tramo por defecto.
 
+## Desplegar
+
+Hay `Dockerfile` en la raíz. Sin Node: el frontend son módulos ES y CSS
+escritos a mano, no hay compilación que ejecutar.
+
+```
+docker build -t wq .
+docker run -p 8000:8000 \
+  -e GEE_SERVICE_ACCOUNT=...@...iam.gserviceaccount.com \
+  -e GEE_CREDENTIALS="$(cat clave.json)" \
+  -v /ruta/a/los/tif:/datos/rasters:ro \
+  wq
+```
+
+**Las credenciales van por variable de entorno, nunca en la imagen.**
+`GEE_SERVICE_ACCOUNT` y `GEE_CREDENTIALS` (el JSON entero como texto); si no
+están, el servidor arranca igual y la página dice que Earth Engine no
+responde, en vez de caerse.
+
+**Los rásteres se montan, no se copian.** Pesan más que todo lo demás junto,
+así que `.dockerignore` los deja fuera y `RASTERS_DIR` dice dónde están. Sin
+ese volumen la sección «Imágenes propias» simplemente no aparece.
+
+**Un solo worker.** Earth Engine se inicializa una vez por proceso, y cada
+worker repetiría ese arranque y su cuota.
+
+El `.pkl` del modelo tampoco entra en la imagen: son 77 MB y el visor no lo
+usa — lo que mapea son datos de campo interpolados, no predicciones.
+
+`/api/salud` sirve de comprobación: dice si Earth Engine responde y si falta
+algún texto en algún idioma.
+
 ## Las imágenes de la portada
 
 La página era todo gráficas, tablas y un globo: ni una fotografía. Un trabajo

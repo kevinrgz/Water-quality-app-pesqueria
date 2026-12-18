@@ -585,3 +585,22 @@ td.celda { padding: var(--s10) var(--s16); }
 }
 .subindices span { color: var(--tinta-2); font-size: var(--t-caption); }
 .subindices figcaption { margin-top: var(--s24); color: var(--tinta-3); }
+
+
+/* Donde acaba la herramienta y empieza el caso. Cuatro de las cinco
+   secciones son del Pesqueria; bajo un titular que dice "cualquier lugar del
+   mundo", sin marcarlo parecen funciones de la aplicacion. */
+.nav-grupo {
+  font: var(--peso-reg) var(--t-micro)/1 var(--mono);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--tinta-3); white-space: nowrap;
+  padding-right: var(--s10); margin-right: var(--s4);
+  border-right: 1px solid var(--filete);
+}
+@media (max-width: 860px) { .nav-grupo { display: none; } }
+.cejilla {
+  margin: 0 0 var(--s15);
+  font: var(--peso-reg) var(--t-micro)/1.4 var(--mono);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--cian);
+}
